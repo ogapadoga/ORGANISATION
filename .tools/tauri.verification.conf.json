@@ -1,0 +1,14 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "ORGANISATION V3 — disposable verification",
+        "width": 1520,
+        "height": 980,
+        "minWidth": 1180,
+        "minHeight": 720,
+        "dragDropEnabled": false
+      }
+    ]
+  }
+}

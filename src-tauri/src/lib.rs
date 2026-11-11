@@ -1,0 +1,230 @@
+mod backups;
+mod boards;
+mod bulk_delete;
+mod commands;
+mod compute;
+mod contact_sheet;
+mod crops;
+#[cfg(all(
+    not(feature = "laptop"),
+    not(feature = "stress-test"),
+    any(not(debug_assertions), test)
+))]
+mod demo;
+#[cfg(any(debug_assertions, feature = "stress-test"))]
+mod devtools;
+mod diagnostics;
+mod director;
+mod duplicates;
+mod feedback;
+mod fingerprints;
+mod folders;
+mod history;
+mod image_batch;
+mod image_clipboard;
+mod image_recycle;
+mod image_viewer;
+mod keep_notes;
+mod library_lock;
+mod link_health;
+mod models;
+mod names;
+mod ordering;
+mod power;
+mod repository;
+mod restore_recovery;
+mod sections;
+#[cfg(any(feature = "stress-test", test))]
+mod stress;
+mod tags;
+mod thumbnails;
+mod tools;
+mod v3_storage;
+mod viewer_cache;
+mod viewer_decode;
+mod viewer_psd;
+use tauri::Manager;
+pub fn run() {
+    if std::env::args_os().any(|arg| arg == "--build-identity") {
+        println!(
+            "{}",
+            serde_json::to_string(&diagnostics::build_identity())
+                .expect("Build identity serialization")
+        );
+        return;
+    }
+    let mut context = tauri::generate_context!();
+    let isolated = match v3_storage::prepare_context(context.config_mut()) {
+        Ok(root) => root,
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::exit(2);
+        }
+    };
+    if let Some(path) = image_viewer::launch_request(std::env::args_os()) {
+        let startup = isolated
+            .as_deref()
+            .map(v3_storage::viewer_fixture_startup)
+            .transpose();
+        match startup {
+            Ok(startup) => image_viewer::run(context, path, startup),
+            Err(error) => {
+                eprintln!("{error}");
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+        .setup(|app| {
+            if cfg!(feature = "laptop")
+                && app.config().identifier != "com.local.organisation.v3.laptop"
+            {
+                return Err(
+                    "The laptop edition requires its separate application identifier.".into(),
+                );
+            }
+            #[cfg(feature = "stress-test")]
+            let root = stress::isolated_root(
+                &app.config().identifier,
+                std::env::var_os("ORGANISATION_V3_DATA_DIR").as_deref(),
+            )?;
+            #[cfg(not(feature = "stress-test"))]
+            let root = app.path().app_local_data_dir()?;
+            v3_storage::validate_catalogue(&root, &app.path().app_local_data_dir()?)
+                .map_err(std::io::Error::other)?;
+            let root = restore_recovery::resolve_root(&root).map_err(std::io::Error::other)?;
+            let owner = library_lock::LibraryLock::acquire(&root).map_err(std::io::Error::other)?;
+            let db = restore_recovery::startup(&root, &owner);
+            app.manage(owner);
+            // Failed recovery remains an error in AppState, never an empty DB.
+            // Keep the existing loading/error interface; do not initialize demo data.
+            if db.is_ok() {
+                std::fs::create_dir_all(root.join("thumbnails"))?;
+                app.asset_protocol_scope()
+                    .allow_directory(root.join("thumbnails"), false)?;
+            }
+            #[cfg(all(
+                not(debug_assertions),
+                not(feature = "laptop"),
+                not(feature = "stress-test")
+            ))]
+            let db = db.and_then(|mut db| {
+                demo::initialize(&mut db, &root)?;
+                Ok(db)
+            });
+            #[cfg(feature = "laptop")]
+            let db = db.and_then(|mut db| {
+                let mut values = std::collections::HashMap::new();
+                let snapshot = db.snapshot()?;
+                for id in ["blush", "powder", "cream"] {
+                    let key = format!("portrait_columns_{id}");
+                    if !snapshot.settings.contains_key(&key) {
+                        values.insert(key, serde_json::json!(6));
+                    }
+                }
+                values.insert("last_view_mode".into(), serde_json::json!("all"));
+                db.settings(Vec::new(), values)?;
+                Ok(db)
+            });
+            #[cfg(any(debug_assertions, feature = "stress-test"))]
+            let db = db.and_then(|mut db| {
+                if let Ok(count) = std::env::var("ORGANISATION_V3_SEED") {
+                    devtools::seed(
+                        &mut db,
+                        count
+                            .parse()
+                            .map_err(|_| "Invalid seed count".to_string())?,
+                    )?;
+                }
+                Ok(db)
+            });
+            let events = diagnostics::DiagnosticEvents::default();
+            events.record(if db.is_ok() {
+                "startup.ready"
+            } else {
+                "startup.recovery-required"
+            });
+            app.manage(events);
+            app.manage(commands::AppState {
+                db: std::sync::Mutex::new(db),
+                root,
+                crops: Default::default(),
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            image_viewer::open_image_viewer,
+            diagnostics::build_identity,
+            diagnostics::save_diagnostics,
+            power::power_load,
+            director::director_load,
+            director::director_save,
+            director::director_history,
+            director::director_delete,
+            director::director_image,
+            power::power_open_link,
+            power::power_reference_colour,
+            power::power_edit,
+            power::power_scan,
+            power::power_intake,
+            power::power_storage,
+            power::power_colours,
+            power::power_sheet_io,
+            commands::load_catalogue,
+            tools::catalogue_tools,
+            link_health::preview_folder_repair,
+            duplicates::find_duplicates,
+            contact_sheet::contact_sheet_sources,
+            contact_sheet::export_contact_sheet,
+            feedback::load_feedback,
+            keep_notes::load_project_notes,
+            keep_notes::save_project_note,
+            keep_notes::delete_project_note,
+            feedback::save_feedback,
+            feedback::delete_feedback,
+            feedback::move_feedback,
+            image_batch::import_portrait_batch,
+            image_batch::control_image_import,
+            commands::save_portrait,
+            commands::save_portrait_image_bytes,
+            commands::delete_portrait,
+            bulk_delete::delete_all_portraits,
+            commands::save_settings,
+            sections::delete_section,
+            tags::load_tags,
+            tags::save_tag,
+            tags::assign_tags,
+            tags::delete_tag,
+            tags::merge_tags,
+            tags::order_tags,
+            tags::move_tag_person,
+            tags::save_tag_preset,
+            tags::import_room_background,
+            names::rename_card,
+            crops::crop_import,
+            crops::crop_release,
+            crops::crop_commit,
+            crops::install_board_photo,
+            boards::load_boards,
+            boards::save_board,
+            boards::delete_board,
+            boards::move_board,
+            folders::open_folder,
+            folders::refresh_folder,
+            folders::link_folder,
+            ordering::move_portrait,
+            backups::list_backups,
+            backups::create_backup,
+            backups::export_backup,
+            backups::inspect_backup,
+            backups::verify_managed_backup,
+            backups::restore_backup,
+            backups::delete_backup,
+            backups::ensure_automatic_backup
+        ])
+        .run(context)
+        .expect("Unable to launch ORGANISATION");
+}

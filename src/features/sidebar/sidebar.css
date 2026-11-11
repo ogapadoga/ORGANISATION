@@ -1,0 +1,62 @@
+.gallery-sidebar {
+  position: relative;
+}
+.sidebar-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+.sidebar-panel-heading button {
+  min-width: 27px;
+  min-height: 27px;
+  padding: 2px 6px;
+  font-size: 20px;
+  line-height: 1;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+}
+.sidebar-resize-handle {
+  position: absolute;
+  top: var(--gallery-header-height);
+  bottom: 0;
+  right: -8px;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 4;
+}
+.sidebar-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+}
+.sidebar-resize-handle:hover::after,
+.sidebar-resize-handle:focus-visible::after {
+  background: var(--text-primary);
+  opacity: 0.7;
+}
+.sidebar-collapsed .gallery-sidebar-rail > :not(.sidebar-panel-heading) {
+  display: none;
+}
+.sidebar-collapsed .gallery-sidebar-rail {
+  padding: 8px 4px;
+}
+.sidebar-collapsed .sidebar-panel-heading {
+  justify-content: center;
+}
+.sidebar-collapsed .sidebar-panel-heading > span,
+.sidebar-collapsed .gallery-brand > div {
+  display: none;
+}
+.sidebar-collapsed .gallery-brand {
+  margin-inline: 0;
+  justify-content: center;
+}

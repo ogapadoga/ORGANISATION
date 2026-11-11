@@ -1,0 +1,60 @@
+.editing-mode-toggles {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+}
+.editing-mode-toggles .photo-install-toggle {
+  padding-block: 4px;
+  line-height: 18px;
+  min-height: 28px;
+  align-self: stretch;
+}
+.editing-mode-toggles .photo-install-state {
+  margin-left: auto;
+}
+.app.boards-page .boards-header {
+  flex-basis: 132px;
+  grid-template-rows: 66px 1fr;
+}
+.editable-name {
+  display: block;
+  width: 100%;
+}
+.editable-name[data-name-enabled] {
+  pointer-events: auto;
+  cursor: text;
+}
+.editable-name[data-name-editing] {
+  color: #c42232;
+}
+.editable-name input,
+.editable-name input:focus-visible {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 1px 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  outline: 1px solid #c4223280;
+  outline-offset: 1px;
+  color: #c42232;
+  background: #fff7f2e6;
+  font: inherit;
+  line-height: inherit;
+  text-align: center;
+  text-transform: none;
+  text-shadow: none;
+}
+.editable-name input::selection {
+  color: #c42232;
+  background: #fbe0e0;
+}
+.editable-name input[readonly] {
+  opacity: 0.65;
+}

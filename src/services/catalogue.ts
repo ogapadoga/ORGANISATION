@@ -1,0 +1,47 @@
+import { invoke } from "@tauri-apps/api/core";
+import type { Portrait, Section } from "../types/domain";
+import type { TagSnapshot } from "../features/tags/types";
+import type {
+  DeleteScope,
+  DeleteAllResult,
+} from "../features/delete-all/types";
+export interface Snapshot {
+  edition?: "desktop" | "laptop";
+  workspace?: import("../features/workspace/types").WorkspaceSnapshot;
+  doubleClickInterval?: number;
+  sections: Section[];
+  portraits: Portrait[];
+  settings: Record<string, unknown>;
+  tags?: TagSnapshot;
+}
+export interface PortraitInput {
+  id: string | null;
+  tagIds?: string[];
+  sectionId: string;
+  displayName: string;
+  linkedFolderPath: string | null;
+  notes: string;
+}
+export const catalogue = {
+  move: (id: string, sectionId: string, beforeId: string | null) =>
+    invoke<void>("move_portrait", { id, sectionId, beforeId }),
+  load: () => invoke<Snapshot>("load_catalogue"),
+  save: (input: PortraitInput, thumbnailSource: string | null = null) =>
+    invoke<string>("save_portrait", { input, thumbnailSource }),
+  saveImageBytes: (input: PortraitInput, bytes: number[]) =>
+    invoke<string>("save_portrait_image_bytes", { input, bytes }),
+  delete: (id: string) => invoke<void>("delete_portrait", { id }),
+  deleteAll: (scope: DeleteScope, password: string, expectedIds: string[]) =>
+    invoke<DeleteAllResult>("delete_all_portraits", {
+      scope,
+      password,
+      expectedIds,
+    }),
+  deleteSection: (
+    id: string,
+    destination: string | null,
+    expectedCount: number,
+  ) => invoke<void>("delete_section", { id, destination, expectedCount }),
+  settings: (values: Record<string, unknown>, sections: Section[] = []) =>
+    invoke<void>("save_settings", { sections, values }),
+};

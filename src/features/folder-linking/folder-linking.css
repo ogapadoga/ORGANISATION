@@ -1,0 +1,37 @@
+.app .masthead {
+  flex-basis: 174px;
+  grid-template-rows: 100px 1fr;
+}
+.app.boards-page .boards-header {
+  flex-basis: 174px;
+  grid-template-rows: 100px 1fr;
+}
+.app .portrait .portrait-photo[data-folder-highlight],
+.app .board-card[data-folder-highlight] {
+  outline: 3px solid #737373;
+  outline-offset: 2px;
+  cursor: pointer;
+}
+[data-folder-highlight]::after,
+[data-folder-picking]::after {
+  content: "Link folder";
+  position: absolute;
+  z-index: 4;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: #f9f9f9;
+  color: #4e4e4e;
+  font: 600 10px / 1.4 var(--org-font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 6px #00000033;
+}
+[data-folder-highlight][data-folder-linked]::after {
+  content: "Change folder";
+}
+[data-folder-picking]::after {
+  content: "Choosing…";
+}

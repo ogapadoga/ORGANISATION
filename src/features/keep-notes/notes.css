@@ -1,0 +1,514 @@
+.keep-notes-page {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  overflow: auto;
+  color: var(--project-ink, #674b58);
+  background: var(--project-bg, #fcf8f6);
+  font-family: var(--org-font-ui);
+}
+.keep-notes-page * {
+  box-sizing: border-box;
+}
+.keep-notes-page button,
+.keep-notes-page input,
+.keep-notes-page textarea {
+  font: inherit;
+  color: inherit;
+}
+.keep-notes-page button {
+  border: 1px solid var(--project-border, #ddcbd1);
+  background: var(--project-panel, #fffdfa);
+  border-radius: 8px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+.keep-notes-page button:hover {
+  border-color: #dc9a68;
+}
+.keep-notes-page button:focus-visible,
+.keep-notes-page input:focus-visible,
+.keep-notes-page textarea:focus-visible {
+  outline: 2px solid #c77491;
+  outline-offset: 2px;
+}
+.keep-notes-page button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.keep-notes-page button[aria-pressed="true"] {
+  background: var(--project-selected, #edcfda);
+  border-color: #b56c86;
+}
+.keep-notes-page input,
+.keep-notes-page textarea {
+  border: 1px solid var(--project-border, #ddcbd1);
+  background: var(--project-panel, #fffdfa);
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+.keep-notes-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 26px 36px;
+  border-bottom: 1px solid var(--project-border, #e6d8dc);
+}
+.keep-notes-page-header span {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.keep-notes-page-header h1 {
+  font:
+    500 32px "Cormorant Garamond",
+    serif;
+  margin: 5px 0 0;
+}
+.keep-notes-page kbd {
+  font-size: 11px;
+  opacity: 0.6;
+  margin-left: 12px;
+}
+.project-manager-tools,
+.project-create,
+.project-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 36px;
+}
+.project-manager-tools input {
+  min-width: 280px;
+  flex: 1;
+}
+.project-create input {
+  min-width: 220px;
+}
+.project-summary {
+  font-size: 13px;
+}
+.project-summary p {
+  margin: 0;
+}
+.project-summary p:last-child {
+  flex-basis: 100%;
+  opacity: 0.7;
+}
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 22px;
+  padding: 16px 36px 32px;
+}
+.project-card {
+  border: 1px solid var(--project-border, #dfcdd4);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--project-panel, #fffdfa);
+}
+.project-card.current {
+  outline: 2px solid #823950;
+}
+.project-cover {
+  aspect-ratio: 16/9;
+  background: linear-gradient(
+    140deg,
+    var(--project-selected, #edcfda),
+    var(--project-bg, #faf5ef)
+  );
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    64px "Cormorant Garamond",
+    serif;
+  position: relative;
+}
+.project-cover span {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font:
+    18px Inter,
+    sans-serif;
+}
+.project-card h2 {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  margin: 14px 0 8px;
+}
+.project-card p {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.project-card-actions button {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+.project-details {
+  margin: 0 36px 30px;
+  padding: 20px;
+  background: var(--project-panel, #fffdfa);
+  border: 1px solid var(--project-border, #dfcdd4);
+  border-radius: 12px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.project-error {
+  color: var(--project-error, #a4364c);
+  background: var(--project-panel, #fffdfa);
+  padding: 14px 20px;
+  border: 1px solid #bb6b7e;
+  border-radius: 8px;
+  margin: 16px 36px;
+}
+.project-empty {
+  margin: 30px 36px;
+}
+.notes-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 36px;
+  border-bottom: 1px solid var(--project-border, #e6d8dc);
+}
+.notes-toolbar input {
+  flex: 1;
+  max-width: 780px;
+}
+.notes-toolbar span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+.notes-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+.notes-layout nav {
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+}
+.notes-layout nav button {
+  text-align: left;
+  border-color: transparent;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.notes-layout nav h3 {
+  padding: 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.notes-main {
+  padding: 24px 32px;
+  min-width: 0;
+}
+.notes-main > h2 {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 26px 0 15px;
+}
+.note-composer {
+  max-width: 680px;
+  margin: 0 auto 32px;
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--project-border, #d9c8ce);
+  box-shadow: 0 3px 12px #402c3a12;
+  border-radius: 10px;
+  background: var(--project-panel, #fffdfa);
+}
+.note-composer button {
+  border: 0;
+  background: transparent;
+}
+.note-composer button:first-child {
+  flex: 1;
+  text-align: left;
+  padding: 14px;
+}
+.note-cards {
+  columns: 260px;
+  column-gap: 16px;
+}
+.note-card {
+  break-inside: avoid;
+  margin: 0 0 16px;
+  border: 1px solid var(--project-border, #d6c4cb);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.keep-notes-page .note-card-content {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 20px;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.note-card-content h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0 18px 12px 0;
+  overflow-wrap: anywhere;
+}
+.note-card-content p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.note-pin {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+.note-card-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.note-card-content li {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.checked {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+.note-card-actions,
+.note-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 10px 10px;
+}
+.note-card-actions button,
+.note-labels button {
+  font-size: 11px;
+  padding: 5px 7px;
+  background: transparent;
+  border-color: transparent;
+}
+.keep-notes-page .note-labels button {
+  border-radius: 20px;
+  background: #71606b16;
+}
+.note-list {
+  columns: 1;
+  max-width: 850px;
+  margin: auto;
+}
+.notes-empty {
+  text-align: center;
+  padding: 80px 20px;
+  opacity: 0.6;
+}
+.notes-empty > span {
+  font-size: 60px;
+}
+.notes-empty h2 {
+  font:
+    30px "Cormorant Garamond",
+    serif;
+}
+.notes-empty p {
+  font-size: 14px;
+}
+.note-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #17101877;
+  z-index: 230;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.note-editor,
+.note-delete {
+  width: min(650px, 95vw);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid var(--project-border, #d5bec8);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 20px 70px #0003;
+}
+.note-delete {
+  background: var(--project-panel, #fffdfa);
+}
+.note-editor-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.note-editor-heading input {
+  flex: 1;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.keep-notes-page .note-editor input,
+.keep-notes-page .note-editor textarea {
+  border: 0;
+  background: transparent;
+}
+.note-editor textarea {
+  width: 100%;
+  min-height: 190px;
+  resize: vertical;
+  line-height: 1.6;
+  margin: 12px 0;
+  field-sizing: content;
+  max-height: 45vh;
+}
+.note-checklist > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.note-checklist input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+}
+.note-label-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  padding-top: 12px;
+}
+.note-label-field input {
+  flex: 1;
+  min-width: 0;
+}
+.note-colors {
+  border: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px 0;
+}
+.note-colors legend {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.note-colors button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  padding: 0;
+}
+.note-editor footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--project-border, #d6c4cb);
+  padding-top: 14px;
+}
+.note-editor footer span {
+  flex: 1;
+  font-size: 12px;
+}
+.note-color-default {
+  background: var(--project-panel, #fffdfa) !important;
+}
+.note-color-rose {
+  background: var(--note-rose, #f2dce4) !important;
+}
+.note-color-peach {
+  background: var(--note-peach, #f7dfce) !important;
+}
+.note-color-yellow {
+  background: var(--note-yellow, #f6ecc0) !important;
+}
+.note-color-mint {
+  background: var(--note-mint, #dcebdc) !important;
+}
+.note-color-blue {
+  background: var(--note-blue, #dce8f3) !important;
+}
+.note-color-lavender {
+  background: var(--note-lavender, #e7def2) !important;
+}
+.note-color-gray {
+  background: var(--note-gray, #e6e3e4) !important;
+}
+[data-ui-theme="dark"] .keep-notes-page {
+  --project-ink: #ede1e7;
+  --project-bg: #211f24;
+  --project-panel: #2c2930;
+  --project-border: #56505a;
+  --project-selected: #62434f;
+  --project-error: #ffafc3;
+  --note-rose: #633d4e;
+  --note-peach: #664735;
+  --note-yellow: #5d5431;
+  --note-mint: #354e43;
+  --note-blue: #344d62;
+  --note-lavender: #4d4165;
+  --note-gray: #444249;
+}
+.collage-brand .project-switch {
+  font:
+    500 12px Inter,
+    sans-serif;
+  margin-top: 5px;
+  padding: 5px 10px;
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+}
+@media (max-width: 900px) {
+  .notes-layout {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+  .notes-main {
+    padding: 18px;
+  }
+  .keep-notes-page-header,
+  .notes-toolbar {
+    padding: 18px;
+  }
+  .notes-toolbar span {
+    display: none;
+  }
+  .project-create,
+  .project-manager-tools,
+  .project-summary {
+    margin: 16px 18px;
+  }
+  .project-cards {
+    padding: 16px 18px;
+  }
+}
+
+html[data-ui-theme="dark"] .keep-notes-page {
+  --project-bg: #292929;
+  --project-ink: #eee;
+  --project-border: #666;
+  --project-panel: #3a3a3a;
+  --project-selected: #555;
+}

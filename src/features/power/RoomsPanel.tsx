@@ -1,0 +1,250 @@
+import { useState } from "react";
+import type { Portrait } from "../../types/domain";
+import type { Tag } from "../tags/types";
+import { usePowerContext } from "./PowerContext";
+import { emptyRule, type RoomRule } from "./types";
+import { readRule, roomPeople } from "./rules";
+import { ConfirmButton } from "./ProfileExtras";
+import { PowerRoster } from "./PowerRoster";
+export function SmartRoomDoors({ onOpen }: { onOpen: (id: string) => void }) {
+  const power = usePowerContext();
+  if (!power?.data.smart_rooms.length) return null;
+  return (
+    <section aria-label="Smart Rooms">
+      <h2>Smart Rooms</h2>
+      <div className="power-doors">
+        {power.data.smart_rooms.map((room) => (
+          <button
+            key={room.id}
+            style={{ background: room.colour }}
+            onClick={() => onOpen(room.id)}
+          >
+            <strong>{room.name}</strong>
+            <span>
+              {
+                roomPeople(power.people, power.data, readRule(room.rule_json))
+                  .length
+              }{" "}
+              portraits · updates automatically →
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+export function RoomsPanel({
+  tags,
+  initialId,
+  onProfile,
+  onReview,
+}: {
+  tags: Tag[];
+  initialId?: string;
+  onProfile: (id: string) => void;
+  onReview: (people: Portrait[], projectId?: string) => void;
+}) {
+  const power = usePowerContext()!,
+    [id, setId] = useState<string | null>(initialId ?? null),
+    [name, setName] = useState(""),
+    [colour, setColour] = useState("#E3EBF1"),
+    [rule, setRule] = useState<RoomRule>({ ...emptyRule }),
+    [editor, setEditor] = useState(false);
+  const selected = power.data.smart_rooms.find((r) => r.id === id),
+    activeRule = selected ? readRule(selected.rule_json) : rule,
+    shown = roomPeople(power.people, power.data, activeRule);
+  const edit = (roomId: string | null) => {
+    const room = power.data.smart_rooms.find((r) => r.id === roomId);
+    setId(roomId);
+    setName(room?.name ?? "");
+    setColour(room?.colour ?? "#E3EBF1");
+    setRule(room ? readRule(room.rule_json) : { ...emptyRule });
+    setEditor(true);
+  };
+  return (
+    <section className="power-panel">
+      <h2>Smart Rooms</h2>
+      <p>
+        Rules select matching portraits live. Project rules use that project's
+        decisions; other Rooms use catalogue ratings.
+      </p>
+      <button onClick={() => edit(null)}>+ New Smart Room</button>
+      <SmartRoomDoors
+        onOpen={(roomId) => {
+          setId(roomId);
+          setEditor(false);
+        }}
+      />
+      {selected && (
+        <div className="power-row">
+          <h3>{selected.name}</h3>
+          <button onClick={() => edit(selected.id)}>Edit rules</button>
+          <ConfirmButton
+            deleteProtection
+            disabled={power.busy}
+            onConfirm={() =>
+              void power
+                .run({ kind: "deleteRoom", id: selected.id })
+                .then((ok) => {
+                  if (ok) {
+                    setId(null);
+                    setEditor(false);
+                  }
+                })
+            }
+          >
+            Delete Smart Room
+          </ConfirmButton>
+        </div>
+      )}
+      {editor && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void power
+              .run({ kind: "room", id, name, rule, colour })
+              .then((ok) => {
+                if (ok) setEditor(false);
+              });
+          }}
+        >
+          <label>
+            Name
+            <input
+              value={name}
+              required
+              maxLength={120}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <div className="power-row">
+            <label>
+              Colour
+              <input
+                type="color"
+                value={colour}
+                onChange={(e) => setColour(e.target.value)}
+              />
+            </label>
+            <label>
+              Search
+              <input
+                value={rule.query}
+                onChange={(e) => setRule({ ...rule, query: e.target.value })}
+              />
+            </label>
+            <label>
+              Minimum rating
+              <select
+                value={rule.minRating}
+                onChange={(e) =>
+                  setRule({ ...rule, minRating: Number(e.target.value) })
+                }
+              >
+                {[0, 1, 2, 3, 4, 5].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Decision
+              <select
+                value={rule.decision}
+                onChange={(e) =>
+                  setRule({
+                    ...rule,
+                    decision: e.target.value as RoomRule["decision"],
+                  })
+                }
+              >
+                {["any", "pick", "reject", "undecided"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Folder
+              <select
+                value={rule.folder}
+                onChange={(e) =>
+                  setRule({
+                    ...rule,
+                    folder: e.target.value as RoomRule["folder"],
+                  })
+                }
+              >
+                {["any", "available", "unavailable", "unlinked"].map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Project
+              <select
+                value={rule.projectId ?? ""}
+                onChange={(e) =>
+                  setRule({ ...rule, projectId: e.target.value || null })
+                }
+              >
+                <option value="">All catalogue portraits</option>
+                {power.data.projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <label>
+            Tag match
+            <select
+              value={rule.tagMode}
+              onChange={(e) =>
+                setRule({ ...rule, tagMode: e.target.value as "all" | "any" })
+              }
+            >
+              <option value="all">All selected tags</option>
+              <option value="any">Any selected tag</option>
+            </select>
+          </label>
+          <div className="power-checks">
+            {tags.map((tag) => (
+              <label key={tag.id}>
+                <input
+                  type="checkbox"
+                  checked={rule.tagIds.includes(tag.id)}
+                  onChange={(e) =>
+                    setRule({
+                      ...rule,
+                      tagIds: e.target.checked
+                        ? [...rule.tagIds, tag.id]
+                        : rule.tagIds.filter((t) => t !== tag.id),
+                    })
+                  }
+                />
+                {tag.name}
+              </label>
+            ))}
+          </div>
+          <p>
+            {roomPeople(power.people, power.data, rule).length} matches now.
+            Folder rules use the last link check.
+          </p>
+          <div className="power-row">
+            <button disabled={power.busy}>Save Smart Room</button>
+            <button type="button" onClick={() => setEditor(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+      {selected && !editor && (
+        <PowerRoster
+          people={shown}
+          onProfile={onProfile}
+          onReview={() => onReview(shown, activeRule.projectId ?? undefined)}
+        />
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,38 @@
+.appearance-root button.delete-all-button {
+  background: #4c4c4c;
+  color: #ffffff;
+  border: 1px solid #404040;
+  border-radius: 4px;
+  padding: 9px 14px;
+  font:
+    600 12px/1.4 Inter,
+    sans-serif;
+}
+.appearance-root button.delete-all-button:hover:not(:disabled) {
+  background: #3c3c3c;
+}
+.appearance-root button.delete-all-button:disabled {
+  background: #8e8e8e;
+  border-color: #8e8e8e;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.gallery-sidebar-rail > .delete-all-button {
+  margin: 20px 12px 0;
+  text-align: center;
+}
+.delete-all-dialog {
+  width: 520px;
+  max-width: calc(100vw - 40px);
+}
+.delete-all-dialog p {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.delete-all-scope {
+  overflow-wrap: anywhere;
+}
+.delete-all-confirm {
+  margin: 18px 0;
+  line-height: 1.6;
+}

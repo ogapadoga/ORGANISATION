@@ -1,0 +1,50 @@
+[package]
+name = "organisation-v3"
+version = "0.3.32"
+edition = "2021"
+
+default-run = "organisation-v3"
+
+
+
+
+
+[features]
+laptop = []
+stress-test = []
+
+[lib]
+name = "organisation_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+sha2 = "=0.10.9"
+tauri-build = { version = "=2.7.0", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.0", features = ["protocol-asset"] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+rusqlite = { version = "=0.40.2", features = ["bundled", "backup"] }
+uuid = { version = "=1.26.1", features = ["v4"] }
+tauri-plugin-dialog = "=2.8.0"
+tauri-plugin-clipboard-manager = "=2.4.0"
+clipboard-win = "=5.4.1"
+windows = { version = "=0.62.2", features = ["Win32_Graphics_Imaging", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
+tokio = { version = "=1.53.1", features = ["time", "sync"] }
+dunce = "=1.0.5"
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+flate2 = "=1.1.10"
+sha2 = "=0.10.9"
+aho-corasick = "=1.1.5"
+base64 = "=0.22.1"
+
+tempfile = "=3.27.0"
+
+
+
+
+
+[[bin]]
+name = "organisation-v3"
+path = "src/main.rs"

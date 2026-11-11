@@ -1,0 +1,27 @@
+.folder-link-cue {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    to right,
+    rgb(223 68 68 / 38%) 0%,
+    rgb(223 68 68 / 14%) 8%,
+    transparent 23%,
+    transparent 77%,
+    rgb(223 68 68 / 14%) 92%,
+    rgb(223 68 68 / 38%) 100%
+  );
+}
+
+.power-roster-photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid transparent;
+}
+
+.power-roster-photo > img {
+  display: block;
+}

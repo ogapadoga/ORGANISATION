@@ -1,0 +1,46 @@
+.jpg-import-dialog {
+  width: 540px;
+}
+.jpg-import-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  max-height: 240px;
+  overflow: auto;
+}
+.jpg-import-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #dadada;
+  padding: 9px 0;
+  font-size: 12px;
+}
+.jpg-import-list li span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  color: #6c6c6c;
+}
+.jpg-import-list li strong {
+  font-weight: 600;
+  text-align: right;
+  color: #313131;
+}
+.jpg-import-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+}
+.jpg-import-section select {
+  width: 100%;
+}
+.jpg-import-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.jpg-import-choice input {
+  width: auto;
+}

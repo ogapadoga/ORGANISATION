@@ -1,0 +1,53 @@
+{
+  "name": "organisation-v3",
+  "version": "0.3.32",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:desktop": "node scripts/dev-v3.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --pretty false",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "format": "prettier --write src *.json *.ts index.html",
+    "format:check": "prettier --check src *.json *.ts index.html",
+    "tauri": "tauri",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "build:portable": "tauri build --no-bundle -- --locked",
+    "build:desktop": "tauri build --bundles nsis",
+    "test:native": "node scripts/verify-v3.mjs",
+    "test:viewer": "node .tools/verify-image-viewer.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/league-spartan": "5.3.0",
+    "@fontsource-variable/manrope": "5.3.0",
+    "@fontsource/bodoni-moda": "5.3.0",
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/playfair-display": "5.3.0",
+    "@tauri-apps/api": "2.12.0",
+    "@tauri-apps/plugin-clipboard-manager": "2.4.0",
+    "@tauri-apps/plugin-dialog": "2.8.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@tauri-apps/cli": "2.12.0",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "eslint": "10.11.0",
+    "jsdom": "29.1.1",
+    "prettier": "3.9.9",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.0",
+    "vite": "8.3.1",
+    "vitest": "5.0.2"
+  }
+}

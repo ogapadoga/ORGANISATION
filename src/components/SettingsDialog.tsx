@@ -1,0 +1,117 @@
+import { useState } from "react";
+import type { Section } from "../types/domain";
+import { catalogue } from "../services/catalogue";
+import { BuildDiagnostics } from "./BuildDiagnostics";
+import { Modal } from "./Modal";
+export function SettingsDialog({
+  sections,
+  showFolder,
+  onClose,
+  onSaved,
+  boardsName,
+  onCustomise,
+}: {
+  sections: Section[];
+  showFolder: boolean;
+  onClose: () => void;
+  onSaved: () => Promise<unknown>;
+  boardsName?: string;
+  onCustomise?: () => void;
+}) {
+  const [draft, setDraft] = useState(sections);
+  const [pageName, setPageName] = useState(boardsName ?? "Boards");
+  const [show, setShow] = useState(showFolder);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try {
+      if (boardsName !== undefined)
+        await catalogue.settings({ boards_name: pageName.trim() });
+      else await catalogue.settings({ show_folder_action: show }, draft);
+      await onSaved();
+      onClose();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal
+      title="Catalogue settings"
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        {boardsName !== undefined ? (
+          <label>
+            Category name
+            <input
+              required
+              maxLength={40}
+              value={pageName}
+              onChange={(e) => setPageName(e.target.value)}
+            />
+          </label>
+        ) : (
+          <>
+            <p className="muted">Your categories, made your own.</p>
+            {draft.map((s, i) => (
+              <div className="section-edit" key={s.id}>
+                <label>
+                  Section {i + 1}
+                  <input
+                    required
+                    maxLength={40}
+                    value={s.name}
+                    onChange={(e) =>
+                      setDraft(
+                        draft.map((x) =>
+                          x.id === s.id ? { ...x, name: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                </label>
+              </div>
+            ))}
+            {onCustomise && (
+              <button type="button" onClick={onCustomise}>
+                Customise colours and appearance
+              </button>
+            )}
+            <label className="checkbox">
+              <input
+                type="checkbox"
+                checked={show}
+                onChange={(e) => setShow(e.target.checked)}
+              />
+              Show folder actions on portraits
+            </label>
+          </>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dialog-footer">
+          <button type="button" disabled={busy} onClick={onClose}>
+            Cancel
+          </button>
+          <button className="primary" disabled={busy}>
+            Save settings
+          </button>
+        </div>
+      </form>
+      <BuildDiagnostics />
+    </Modal>
+  );
+}

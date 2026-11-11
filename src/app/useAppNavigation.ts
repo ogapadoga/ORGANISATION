@@ -1,0 +1,86 @@
+import { useEffect, useRef, useState } from "react";
+import { flushFeedback } from "../features/feedback/draft";
+
+export type AppPage =
+  | "portraits"
+  | "boards"
+  | "customise"
+  | "tags"
+  | "room"
+  | "backups"
+  | "feedback"
+  | "tools"
+  | "power";
+
+interface NavigationOptions {
+  laptop: boolean;
+  beforeNavigate: () => void;
+  flushSettings: () => Promise<void>;
+  notify: (message: string) => void;
+}
+
+/** Owns page history and the persistence barrier before leaving a workspace. */
+export function useAppNavigation({
+  laptop,
+  beforeNavigate,
+  flushSettings,
+  notify,
+}: NavigationOptions) {
+  const [page, setPage] = useState<AppPage>("portraits");
+  const [boardsVisited, setBoardsVisited] = useState(false);
+  const [tagPageId, setTagPageId] = useState<string | null>(null);
+  const [tagOrigin, setTagOrigin] = useState<"tags" | "room">("tags");
+
+  const navigation = useRef(0);
+  useEffect(
+    () => () => {
+      ++navigation.current;
+    },
+    [],
+  );
+
+  function navigate(next: AppPage, commit?: () => void) {
+    if (laptop && next !== "portraits" && next !== "backups") return;
+    const request = ++navigation.current;
+    beforeNavigate();
+    void flushFeedback()
+      .then(flushSettings)
+      .then(() => {
+        if (request !== navigation.current) return;
+        commit?.();
+        if (next === "boards") setBoardsVisited(true);
+        setPage(next);
+      })
+      .catch((error: unknown) => {
+        if (request === navigation.current) notify(String(error));
+      });
+  }
+
+  function openTag(id: string) {
+    const origin =
+      page === "tags" ? tagOrigin : page === "room" ? "room" : "tags";
+    navigate("tags", () => {
+      setTagOrigin(origin);
+      setTagPageId(id);
+    });
+  }
+
+  function openTagsHub() {
+    navigate("tags", () => {
+      setTagPageId(null);
+      setTagOrigin("tags");
+    });
+  }
+
+  return {
+    page,
+    boardsVisited,
+    tagPageId,
+    setTagPageId,
+    tagOrigin,
+    setTagOrigin,
+    navigate,
+    openTag,
+    openTagsHub,
+  };
+}

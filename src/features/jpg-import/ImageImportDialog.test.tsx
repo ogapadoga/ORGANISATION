@@ -1,0 +1,115 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { ImageImportDialog } from "./ImageImportDialog";
+import { imageBatch, type BatchItem, type BatchResult } from "./batch";
+import { defaultSections } from "../../services/fixtures";
+import { flushWorkspaceTasks } from "../workspace/pending";
+vi.mock("@tauri-apps/api/core", () => ({
+  isTauri: () => false,
+  invoke: vi.fn(),
+}));
+vi.mock("./batch", () => ({
+  imageBatch: {
+    run: vi.fn(),
+    control: vi.fn(async () => undefined),
+    progress: vi.fn(async () => () => undefined),
+  },
+}));
+const result = (
+  items: BatchItem[],
+  statuses: BatchResult["results"][number]["status"][],
+): BatchResult => ({
+  workers: 12,
+  elapsedMs: 100,
+  results: items.map((item, index) => ({
+    key: item.key,
+    status: statuses[index],
+    id: statuses[index] === "saved" ? item.key : null,
+    error: statuses[index] === "error" ? "Invalid image content" : null,
+  })),
+});
+it("retries only unsaved images with stable IDs after partial native failure", async () => {
+  vi.mocked(imageBatch.run).mockReset();
+  vi.mocked(imageBatch.run)
+    .mockImplementationOnce(async (_, items) =>
+      result(items, ["saved", "error", "pending"]),
+    )
+    .mockImplementationOnce(async (_, items) =>
+      result(items, ["saved", "saved"]),
+    );
+  const closed = vi.fn(),
+    saved = vi.fn(async () => undefined);
+  render(
+    <ImageImportDialog
+      sources={[
+        "C:\\fixtures\\One.jpg",
+        "C:\\fixtures\\Two.jpg",
+        "C:\\fixtures\\Three.png",
+      ]}
+      sectionId="powder"
+      sections={defaultSections}
+      onClose={closed}
+      onSaved={saved}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Import 3 portraits" }));
+  await screen.findByText(/1 of 3 saved.*Invalid image content/);
+  const first = vi.mocked(imageBatch.run).mock.calls[0][1];
+  fireEvent.click(screen.getByRole("button", { name: "Import 2 portraits" }));
+  await waitFor(() => expect(closed).toHaveBeenCalledOnce());
+  const retry = vi.mocked(imageBatch.run).mock.calls[1][1];
+  expect(retry.map((item) => item.key)).toEqual(
+    first.slice(1).map((item) => item.key),
+  );
+  expect(retry.map((item) => item.input.displayName)).toEqual(["Two", "Three"]);
+  expect(retry.every((item) => item.input.sectionId === "powder")).toBe(true);
+});
+it("pause/resume and Stop retain the close barrier until native completion", async () => {
+  vi.mocked(imageBatch.run).mockReset();
+  vi.mocked(imageBatch.control).mockClear();
+  let finish: (result: BatchResult) => void = () => undefined;
+  let accepted: BatchItem[] = [];
+  vi.mocked(imageBatch.run).mockImplementation((_, items) => {
+    accepted = items;
+    return new Promise((resolve) => {
+      finish = resolve;
+    });
+  });
+  const closed = vi.fn();
+  render(
+    <ImageImportDialog
+      sources={["C:\\fixtures\\One.jpg", "C:\\fixtures\\Two.jpg"]}
+      sectionId="blush"
+      sections={defaultSections}
+      onClose={closed}
+      onSaved={async () => undefined}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Import 2 portraits" }));
+  await waitFor(() => expect(imageBatch.run).toHaveBeenCalledOnce());
+  let flushed = false;
+  const closing = flushWorkspaceTasks().then(() => {
+    flushed = true;
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+  await screen.findByRole("button", { name: "Resume" });
+  expect(flushed).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "Resume" }));
+  await screen.findByRole("button", { name: "Pause" });
+  fireEvent.click(screen.getByRole("button", { name: "Stop import" }));
+  await waitFor(() =>
+    expect(imageBatch.control).toHaveBeenCalledWith(
+      expect.any(String),
+      "cancel",
+    ),
+  );
+  expect(flushed).toBe(false);
+  finish(result(accepted, ["saved", "cancelled"]));
+  await screen.findByText(/Import stopped/);
+  await closing;
+  expect(flushed).toBe(true);
+  expect(closed).not.toHaveBeenCalled();
+  expect(
+    screen.getByRole("button", { name: "Import 1 portrait" }),
+  ).toBeEnabled();
+});

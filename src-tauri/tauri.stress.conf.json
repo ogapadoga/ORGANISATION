@@ -1,0 +1,36 @@
+{
+  "productName": "ORGANISATION V3 Stress Test",
+  "identifier": "com.local.organisation.v3.stresstest",
+  "app": {
+    "security": {
+      "capabilities": [
+        "main",
+        {
+          "identifier": "stress-window",
+          "windows": ["main"],
+          "permissions": [
+            "core:window:allow-set-size",
+            "core:window:allow-close",
+            "core:window:allow-title",
+            "core:window:allow-minimize",
+            "core:window:allow-unminimize",
+            "core:window:allow-maximize",
+            "core:window:allow-unmaximize"
+          ]
+        }
+      ]
+    },
+    "windows": [
+      {
+        "title": "ORGANISATION V3 Stress Test",
+        "width": 1440,
+        "height": 960,
+        "minWidth": 1180,
+        "minHeight": 720,
+        "visible": false,
+        "focus": false,
+        "dragDropEnabled": false
+      }
+    ]
+  }
+}

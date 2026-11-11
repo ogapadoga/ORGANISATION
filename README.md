@@ -1,0 +1,84 @@
+# ORGANISATION-V3
+
+This local project starts from the verified **ORGANISATION V2 0.3.32 release candidate**, source commit `db0d29ad05a084a21b8852be73d544b88c45bb15`. The source receipt is `C:\Codex\ORGANISATION-V2\artifacts\stabilization\db0d29ad05a0\candidate.json`. The portable executable and NSIS installer matched the receipt's SHA-256 hashes before the source export.
+
+V3 carries forward the offline Windows catalogue and Image Viewer, including the light grayscale interface, saved appearance and navigation, and portable backup and restore. It starts with the bundled demo catalogue. Ordinary V3 launches use the independent `com.local.organisation.v3` identity. The test launcher keeps its catalogue, app-managed media, backups and WebView data together under this checkout's `test-data`.
+
+## Build and launch
+
+From this checkout, use Node.js 24, npm 11, Rust with the MSVC Windows build tools, and the Microsoft Edge WebView2 Runtime.
+
+```powershell
+npm ci
+npm run build:portable
+& '.\Launch ORGANISATION V3.cmd'
+```
+
+The executable is `src-tauri\target\release\organisation-v3.exe`. The launcher opens `test-data\smoke\com.local.organisation.v3` and reuses that profile on subsequent launches. Run `Open Image Viewer.cmd` for the standalone viewer with the same isolated profile. Choose a fixture folder or use the Viewer from the catalogue. A bare Viewer launch starts with folder selection.
+
+To reopen a named disposable profile, pass its directory name from `test-data` as `-ProfileName`.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\launch-test.ps1 -ProfileName smoke
+```
+
+Use `npm run dev:desktop` for a fresh disposable native development profile. `npm run dev` starts the frontend at `127.0.0.1:1420`. The native desktop wrapper also accepts `ORGANISATION_V3_DEV_PORT` for a different port.
+
+## Verify
+
+```powershell
+npm run check
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo test --locked --release --manifest-path src-tauri/Cargo.toml --lib
+npm run test:native -- src-tauri/target/release/organisation-v3.exe
+npm run test:viewer -- src-tauri/target/release/organisation-v3.exe
+node .tools/verify-workflow-races.mjs src-tauri/target/release/organisation-v3.exe
+```
+
+The Image Viewer suite requires Python with Pillow. Native checks create separate disposable profiles under `test-data` and write reports under `evidence/stabilization`. The catalogue suite verifies saved settings and normal process restart, and the native workflow suite exercises portable backup and restore. Development details are in [the verification guide](scripts/README-V3.md).
+
+`npm run build:desktop -- -- --locked` can also produce an NSIS installer. Use the portable launchers for verification. Installer and Explorer registration scripts are for explicit Windows integration.
+
+## Workflows
+
+- **Catalogue:** All or one of the three configured sections; names/notes search; Add portrait; Import images. Click a portrait to open its profile; double-click or use its folder action to open a linked folder. Ctrl-click and the selection controls support batches.
+- **Edit & tools:** photo installation, name editing, folder linking, selection, Undo/Redo, advanced filters, saved views, comparison, history, Trash, bulk editing and contact sheets. The category removal action keeps its existing confirmation flow.
+- **Collections:** shared portrait memberships and independently saved visual themes. Room view offers the doorway gallery. A collection does not duplicate the people in the catalogue.
+- **Boards and Studio:** Boards retain folder/cover workflows. Studio contains projects and candidate decisions, smart rooms, explicit image inbox scans, CSV exchange, colour indexing and storage inspection.
+- **Director's Desk, Notes and Feedback:** existing local writing and planning tools, including their persistence/recovery protocols.
+- **Backups & recovery:** create, verify, export, inspect, merge and replace portable backups; automatic schedules and durable replacement recovery remain available.
+- **Appearance and Settings:** three section colours, bundled fonts, display overlays, local preferences and light/dark interface. The rail can be resized or collapsed; catalogue zoom, Navigator and Zen retain their existing behavior.
+
+Deleting a card does not delete its linked folder. Image imports make app-owned copies. Keep original files in your own folders.
+
+## V2 release history
+
+Version **0.3.31** introduces a light grayscale interface: white and soft-gray surfaces, charcoal controls, restrained borders, and a light Image Viewer. Photos, PSD previews, saved catalogue colours, note colours and collection artwork retain their colours. Fullscreen image viewing stays black.
+
+Version **0.3.30** applies the requested **League Spartan + Manrope** pairing: bold display headings and readable body/control text, with bundled offline fonts and selectable Appearance preferences.
+
+Version **0.3.29** prevents stale spreadsheet previews from overwriting newer metadata, keeps Apply batches stable, resolves failed folder opens against fresh records, and ignores obsolete read errors. The second reliability pass and its verification limits are recorded in [the pass-two audit](docs/WORKFLOW-AUDIT-PASS2-2026-11-06.md).
+
+Version **0.3.28** fixes workflow races around folder relinking, Board refreshes, tag creation, and save acknowledgements. Completed saves retry their refresh without repeating the write, and overlapping folder/Studio actions receive feedback. The audit, regression evidence, native verification and remaining limits are documented in [the workflow audit](docs/WORKFLOW-AUDIT-2026-11-06.md).
+
+Version **0.3.3** sets the catalogue's minimum zoom to **44**, matching the supplied reference view's saved zoom. Ctrl+wheel, scrub zoom, Reset view and restored settings respect this minimum; zooming in remains available. Older backups with smaller saved values remain importable and display at the new minimum.
+
+Version **0.3.2** simplifies the portrait context menu to **Link Folder**, **Delete** and **Tags**. These act on the portrait that was clicked; deletion keeps its existing confirmation and recovery behavior.
+
+Version **0.3.1** adds confirmed picture deletion to the Image Viewer: select a picture and press Delete or use the Delete button to move it to Windows Recycle Bin. It works in the browser and fullscreen, advances to the next image and preserves search/filter/sort. V1 files and application-managed media are protected. See [the viewer guide](docs/IMAGE-VIEWER.md).
+
+Version **0.3.0** adds a dark folder image viewer for Windows Explorer and V2, grouped file thumbnails, black fullscreen viewing, navigation, zoom and pan. Open **Image Viewer** in the sidebar. Portable Explorer setup and controls are documented in [docs/IMAGE-VIEWER.md](docs/IMAGE-VIEWER.md).
+
+A local Windows visual archive for portraits, linked folders, themed collections and project work. V2 keeps the existing offline Tauri / React / Rust / SQLite workflows and gives them a light, minimal grayscale interface with persistent navigation, grouped tools, clear search, and prominent Add and Import actions.
+
+Version **0.2.1** adds parallel batch image import, Pause/Resume/Stop, stable-ID retries, a shared native image executor, and a persistent content-keyed inbox fingerprint cache. Automatic concurrency uses the available logical processors, capped at 24; this machine uses 24. Foreground image jobs take queue priority. Image jobs share an estimated 4 GiB working-memory admission budget; existing per-image size and decoder allocation limits remain in force. Native SQLite commits remain serialized in source order.
+
+Import batches are bounded to 24 files and at most 32 MiB of raw dropped-image bytes. Native picker paths avoid transferring the image bytes through JavaScript. Stopping finishes/drains accepted preparation, retains committed portraits and permits remaining-only retry. Closing while paused cancels and drains the import before the existing close barrier exits. Successful imports preserve the original files.
+
+Inbox fingerprints are cached under the library's `performance-cache/fingerprints.json`. The cache is derived and rebuildable, keyed by the encoded file's SHA-256 plus an algorithm version; encoded contents are still read and checked on a cache hit. It avoids repeated pixel decoding without trusting modification timestamps. Backups do not need this derived cache. During inbox commit, the app rechecks source references and duplicate-entry constraints.
+
+Advanced local tuning can set `ORGANISATION_V2_CPU_WORKERS` to an integer from 1 through 24 for that app process; invalid/unset values use automatic selection. Twelve workers offers a lower-concurrency alternative. No CPU affinity, Windows power-plan, process-priority or clock settings are changed. Performance measurements, scope and remaining work are recorded in `docs/CPU-PERFORMANCE.md` and `evidence/cpu/`.
+
+## Historical V2 documentation
+
+The [V2 verification notes](docs/V2-VERIFICATION.md), [V2 plan](docs/V2-PLAN.md), [V2 development guide](scripts/README-V2.md) and [V1 references](docs/v1-reference) document the earlier checkouts.

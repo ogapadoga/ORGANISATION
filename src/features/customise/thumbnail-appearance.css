@@ -1,0 +1,10 @@
+/* A single display-only layer per grid image; canvases and exported files are untouched. */
+.thumbnail-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--thumbnail-tint);
+  opacity: var(--thumbnail-opacity);
+  pointer-events: none;
+  z-index: 1;
+}

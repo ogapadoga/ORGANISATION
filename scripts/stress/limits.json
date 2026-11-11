@@ -1,0 +1,6 @@
+{
+  "memoryMiB": 3072,
+  "fixtureMiB": 3072,
+  "artifactMiB": 5120,
+  "minimumFreeMiB": 5120
+}

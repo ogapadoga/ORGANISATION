@@ -1,0 +1,16 @@
+{
+  "productName": "ORGANISATION V3 Laptop",
+  "identifier": "com.local.organisation.v3.laptop",
+  "app": {
+    "windows": [
+      {
+        "title": "ORGANISATION V3 Laptop",
+        "width": 1440,
+        "height": 960,
+        "minWidth": 1180,
+        "minHeight": 720,
+        "dragDropEnabled": false
+      }
+    ]
+  }
+}

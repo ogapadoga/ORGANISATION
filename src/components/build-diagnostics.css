@@ -1,0 +1,13 @@
+.build-diagnostics {
+  margin-top: 16px;
+  font-size: 12px;
+}
+.build-diagnostics summary {
+  cursor: pointer;
+}
+.build-diagnostics code {
+  overflow-wrap: anywhere;
+}
+.build-diagnostics p {
+  line-height: 1.5;
+}

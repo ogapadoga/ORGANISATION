@@ -1,0 +1,441 @@
+/* Neutral interface surfaces only. Media, saved section colours, collection
+   artwork, note colours and colour-picker swatches retain their own colours. */
+:root:not([data-ui-theme="dark"]) {
+  color-scheme: light;
+  --org-background: #fafafa;
+  --org-ink: #242424;
+  --org-muted-ink: #686868;
+  --org-gold: #303030;
+  --org-fine-border: #dedede;
+  --org-hover-wash: #00000006;
+  --org-selection-ring: #444444;
+}
+:root:not([data-ui-theme="dark"]) .editorial-gallery {
+  --bg-app: #fafafa;
+  --bg-sidebar: #f5f5f5;
+  --text-primary: #242424;
+  --text-secondary: #686868;
+  --accent-slate: #303030;
+  --border-subtle: #dedede;
+  --shadow-panel: 0 2px 8px #00000008;
+  background: #fafafa;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .customise-page,
+    .workspace-page,
+    .backup-page,
+    .feedback-page,
+    .boards-page,
+    .power-page,
+    .keep-notes-page,
+    .director-desk
+  ) {
+  background: #fafafa;
+  color: #242424;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    dialog,
+    .context-menu,
+    .toast,
+    .customise-panel,
+    .workspace-panel,
+    .backup-panel,
+    .feedback-editor,
+    .feedback-card,
+    .power-panel,
+    .canvas-navigator,
+    .momentum-panel,
+    .v2-tool-popover
+  ) {
+  background: #ffffff;
+  color: #242424;
+  border-color: #dedede;
+  border-radius: 6px;
+  box-shadow: 0 8px 28px #0000000d;
+}
+:root:not([data-ui-theme="dark"]) dialog::backdrop {
+  background: #00000038;
+  backdrop-filter: blur(2px);
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .v2-heading h1,
+    .v2-heading h1 span,
+    .gallery-count,
+    .reset-view-button,
+    .customise-panel h2,
+    .customise-panel p,
+    .customise-nav button,
+    .backup-title-row h1,
+    .feedback-heading h1,
+    .workspace-title,
+    .power-page h1,
+    .profile-eyebrow,
+    .profile-footer,
+    .photo-install-hint
+  ) {
+  color: #303030;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .appearance-root,
+    dialog,
+    .context-menu,
+    .canvas-navigator,
+    .momentum-panel
+  )
+  :is(button, summary) {
+  border-color: #dedede;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .appearance-root,
+    dialog,
+    .context-menu,
+    .canvas-navigator,
+    .momentum-panel
+  )
+  :is(button, summary):hover:not(:disabled) {
+  background-color: #ededed;
+  color: #202020;
+}
+:root:not([data-ui-theme="dark"])
+  :is(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #444444;
+  outline-offset: 2px;
+}
+:root:not([data-ui-theme="dark"])
+  :is(.appearance-root, dialog, .canvas-navigator)
+  :is(
+    input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not(
+        [type="radio"]
+      ),
+    select,
+    textarea
+  ) {
+  background: #ffffff;
+  color: #242424;
+  border-color: #d6d6d6;
+  border-radius: 5px;
+  box-shadow: none;
+}
+:root:not([data-ui-theme="dark"]) :is(input, textarea)::placeholder {
+  color: #737373;
+}
+:root:not([data-ui-theme="dark"])
+  :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+  accent-color: #444444;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .primary,
+    .v2-primary,
+    .add-button,
+    .backup-primary-actions button:first-child,
+    .ui-theme-options button[aria-pressed="true"],
+    .workspace-tabs button[aria-selected="true"],
+    .power-page nav button[aria-selected="true"],
+    .feedback-tabs button[aria-selected="true"]
+  ) {
+  background: #303030;
+  border-color: #303030;
+  color: #ffffff;
+  box-shadow: none;
+}
+:root:not([data-ui-theme="dark"])
+  :is(.primary, .v2-primary, .add-button):hover:not(:disabled) {
+  background: #171717;
+  color: #ffffff;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .editing-mode-toggles,
+    .editorial-gallery .search,
+    .gallery-workspace-controls button,
+    .feedback-priority,
+    .backup-status,
+    .backup-kind,
+    .backup-automatic,
+    .crop-import button,
+    .crop-preview,
+    .workspace-panel button,
+    .zen-exit-button
+  ) {
+  background: #f5f5f5;
+  color: #303030;
+  border-color: #dedede;
+  box-shadow: none;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .archive-nav-item[aria-current="page"],
+    .v2-view-actions > button[aria-pressed="true"],
+    .customise-nav button[aria-current],
+    .backup-nav button[aria-current]
+  ) {
+  background: #e8e8e8;
+  color: #202020;
+}
+:root:not([data-ui-theme="dark"]) .editorial-gallery .catalogue {
+  background-color: #f5f5f5;
+  background-image:
+    linear-gradient(to right, #dedede80 1px, transparent 1px),
+    linear-gradient(to bottom, #dedede80 1px, transparent 1px);
+  border-color: #dedede;
+  scrollbar-color: #b5b5b5 #f5f5f5;
+}
+:root:not([data-ui-theme="dark"]) .navigator-map {
+  background: #eeeeee;
+  color: #777777;
+}
+:root:not([data-ui-theme="dark"]) .navigator-viewport {
+  stroke: #333333;
+}
+:root:not([data-ui-theme="dark"])
+  :is(.error, [role="alert"], .danger, .backup-error, .project-error) {
+  color: #242424;
+  border-color: #686868;
+}
+
+/* The browser is light; the photographic stage remains black. No parent or
+   image receives a grayscale filter. Folder mosaics keep full-colour previews. */
+.image-viewer {
+  background: #fafafa;
+  color: #303030;
+  color-scheme: light;
+}
+.image-viewer :is(.iv-address-row, .iv-tools, .iv-status, .iv-folders) {
+  background: #f7f7f7;
+  color: #303030;
+  border-color: #dedede;
+}
+.image-viewer
+  :is(.iv-address-row form, .iv-search, .iv-recent-panel, .iv-files) {
+  background: #ffffff;
+  color: #303030;
+  border-color: #dedede;
+}
+.image-viewer :is(.iv-files, .iv-folder-tree) {
+  scrollbar-color: #b5b5b5 #fafafa;
+}
+.image-viewer
+  :is(
+    .iv-recent-panel p,
+    .iv-tools label,
+    .iv-folder-tree p,
+    .iv-file-name,
+    .iv-folder-chevron,
+    .iv-empty,
+    .iv-empty h1,
+    .iv-group-heading span
+  ) {
+  color: #555555;
+}
+.image-viewer .iv-folders-heading {
+  background: #eeeeee;
+  color: #303030;
+}
+.image-viewer .iv-folder-current {
+  border-color: #dedede;
+}
+.image-viewer .iv-group-heading {
+  background: #f4f4f4 !important;
+  color: #444444 !important;
+  border-color: #dedede !important;
+  border-radius: 3px !important;
+}
+.image-viewer .iv-tile:is([data-viewer-image-id], .iv-psd, .iv-folder) {
+  background: #eeeeee;
+  border-color: #e3e3e3;
+}
+.image-viewer .iv-tile:hover {
+  background: #e3e3e3;
+  border-color: #b0b0b0;
+}
+.image-viewer .iv-tile.selected {
+  background: #d9d9d9;
+  border-color: #333333;
+  box-shadow: inset 0 0 0 1px #333333;
+}
+.image-viewer .iv-folder-mosaic {
+  background: #dddddd;
+  border-color: #aaaaaa;
+  box-shadow: inset 0 1px #ffffff;
+}
+.image-viewer .iv-folder-mosaic::before {
+  background: #dddddd;
+  border-color: #aaaaaa;
+}
+.image-viewer .iv-file-icon::before {
+  border-top-color: #eeeeee;
+  border-right-color: #eeeeee;
+}
+.image-viewer
+  :is(
+    button:hover,
+    .iv-folder-tree summary:hover,
+    .iv-recent-toggle[aria-expanded="true"]
+  ) {
+  background: #e8e8e8;
+  color: #242424;
+}
+.image-viewer
+  :is(.iv-folder-active, .iv-recent-panel button[aria-current="location"]) {
+  background: #dedede;
+  color: #202020;
+}
+.image-viewer .iv-breadcrumbs button:not(:disabled):is(:hover, :focus-visible) {
+  background: #dedede;
+  color: #202020;
+}
+.image-viewer :is(button, input, select):focus-visible {
+  outline-color: #333333;
+}
+.image-viewer button.iv-delete {
+  color: #303030;
+}
+.image-viewer .iv-marquee {
+  border-color: #444444;
+  background: #44444420;
+}
+.image-viewer :is(.iv-notice, .iv-error) {
+  background: #ffffff;
+  color: #242424;
+  border-color: #777777;
+  box-shadow: 0 4px 16px #00000014;
+}
+.image-viewer
+  :is(
+    .iv-folder-name > span[aria-hidden],
+    .iv-recent-panel button > span:first-child
+  ) {
+  filter: grayscale(1);
+}
+.image-viewer.iv-cinema {
+  background: #000000;
+}
+.image-viewer .iv-cinema-controls {
+  background: #ffffffed;
+  color: #242424;
+  border-color: #dedede;
+}
+.image-viewer .iv-cinema-controls button {
+  color: #242424;
+}
+.image-viewer .iv-cinema-controls button:hover {
+  background: #e8e8e8;
+}
+.image-viewer .iv-fullscreen .context-menu {
+  background: #ffffff;
+  color: #242424;
+  border-color: #dedede;
+  box-shadow: 0 6px 20px #00000020;
+}
+.image-viewer .iv-fullscreen .context-menu p {
+  color: #555555;
+  border-color: #dedede;
+}
+.image-viewer .iv-fullscreen .context-menu button:is(:hover, :focus) {
+  background: #e8e8e8;
+  color: #242424;
+}
+
+.image-viewer .iv-address-row .iv-edit-address,
+.image-viewer .iv-breadcrumbs button span {
+  color: #606060;
+}
+.image-viewer .iv-empty button {
+  background: #eeeeee;
+  color: #242424;
+  border-color: #cccccc;
+}
+
+/* Flat navigation keeps the chrome quiet; outlines remain for keyboard focus. */
+:root:not([data-ui-theme="dark"])
+  .appearance-root
+  :is(
+    .archive-nav-item,
+    .v2-catalogue-bar nav button,
+    .column-palette-trigger
+  ) {
+  border-color: transparent;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .customise-panel section:first-child,
+    .colour-field,
+    .tag-picker-options,
+    .thumbnail-picker
+  ) {
+  border-color: #dedede;
+}
+:root:not([data-ui-theme="dark"])
+  :is(
+    .customise-slider label,
+    .customise-slider output,
+    .customise-overlay .customise-colour > label,
+    .column-palette-trigger,
+    .customise-colour small
+  ) {
+  color: #686868;
+}
+:root:not([data-ui-theme="dark"]) .column-palette {
+  background: #ffffff;
+  border-color: #dedede;
+  box-shadow: 0 6px 20px #00000014;
+}
+:root:not([data-ui-theme="dark"]) .column-palette-swatch[aria-pressed="true"] {
+  outline-color: #444444;
+}
+:root:not([data-ui-theme="dark"]) .customise-switch {
+  background: #cccccc;
+}
+:root:not([data-ui-theme="dark"]) .customise-switch[aria-checked="true"] {
+  background: #444444;
+}
+:root:not([data-ui-theme="dark"]) .customise-slider input {
+  background: linear-gradient(
+    to right,
+    #555555 var(--range-progress),
+    #dddddd var(--range-progress)
+  );
+}
+:root:not([data-ui-theme="dark"])
+  .customise-slider
+  input::-webkit-slider-thumb {
+  background: #555555;
+}
+.image-viewer .iv-address-row form > span[aria-hidden] {
+  filter: grayscale(1);
+}
+
+:root:not([data-ui-theme="dark"])
+  .appearance-root
+  .v2-catalogue-bar
+  nav
+  button[aria-pressed="true"] {
+  border-bottom-color: #444444;
+}
+
+:root:not([data-ui-theme="dark"]) .keep-notes-page {
+  --project-ink: #303030;
+  --project-bg: #fafafa;
+  --project-panel: #ffffff;
+  --project-border: #dedede;
+  --project-selected: #e8e8e8;
+  --project-error: #303030;
+}
+:root:not([data-ui-theme="dark"]) .director-desk :is(button, input, textarea) {
+  background-color: #ffffff;
+  border-color: #dedede;
+  color: #303030;
+}
+:root:not([data-ui-theme="dark"]) .director-desk button[aria-pressed="true"] {
+  background-color: #e8e8e8;
+}
+
+.image-viewer :is(.iv-folder-tree summary, .iv-edit-address, .iv-empty > span) {
+  filter: grayscale(1);
+}

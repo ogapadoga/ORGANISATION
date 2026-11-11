@@ -1,0 +1,82 @@
+.photo-install-toggle {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #68605a;
+  border: 1px solid var(--org-fine-border);
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.photo-install-toggle[aria-pressed="true"],
+.top-actions .photo-install-toggle[aria-pressed="true"] {
+  color: #5f491e;
+  background: #f5ecd9;
+  border-color: #a28b55;
+}
+.photo-install-switch {
+  width: 24px;
+  height: 14px;
+  border-radius: 8px;
+  background: #bcb6b2;
+  position: relative;
+}
+.photo-install-switch::before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+  background: white;
+}
+[aria-pressed="true"] > .photo-install-switch {
+  background: #9b8147;
+}
+[aria-pressed="true"] > .photo-install-switch::before {
+  left: 12px;
+}
+.photo-install-state {
+  font-size: 10px;
+  min-width: 16px;
+}
+.app .portrait .portrait-photo[data-photo-highlight],
+.app .board-card[data-photo-highlight] {
+  outline: 3px solid #91723b;
+  outline-offset: 2px;
+  cursor: copy;
+}
+[data-photo-highlight]::before,
+[data-photo-saving]::before {
+  content: "Ctrl+V";
+  position: absolute;
+  z-index: 4;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: #fff9ed;
+  color: #4b3717;
+  font: 600 10px / 1.4 var(--org-font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 6px #0003;
+}
+[data-photo-saving]::before {
+  content: "Saving…";
+}
+.photo-install-hint {
+  color: #755b2c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+}

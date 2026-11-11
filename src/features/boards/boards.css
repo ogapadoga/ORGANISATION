@@ -1,0 +1,207 @@
+@font-face {
+  font-family: "Woodford Bourne Pro Bold";
+  src: url("../../assets/fonts/WoodfordBournePRO-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+.app[hidden] {
+  display: none;
+}
+.brand .page-link {
+  font: 10px/1.4 var(--org-font-ui);
+  padding: 2px 5px;
+  margin-left: 6px;
+  color: var(--org-muted-ink);
+  border-radius: 5px;
+}
+.brand .page-link:hover {
+  background: #e9e5e7;
+}
+.boards-page {
+  --board-font: "Woodford Bourne Pro Bold", "Segoe UI", sans-serif;
+}
+.boards-page .footer {
+  padding-block: 5px;
+}
+.boards-page .boards-header {
+  flex-basis: 118px;
+  grid-template-rows: 52px 1fr;
+}
+.brand .boards-category {
+  display: inline;
+  font: 10px/1.4 var(--org-font-ui);
+  letter-spacing: 0;
+  padding-left: 5px;
+  color: var(--org-muted-ink);
+}
+.boards-page .boards-search {
+  grid-column: 2;
+  width: 100%;
+  margin: 0 0 18px;
+  border-radius: 24px;
+  background: #ffffffa0;
+}
+.boards-page .boards-tools {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.board-sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  border: 1px solid #e2dce0;
+  background: #fff6;
+  border-radius: 16px;
+  padding-left: 12px;
+  height: 38px;
+  white-space: nowrap;
+}
+.board-sort > span {
+  color: var(--org-muted-ink);
+}
+.board-sort select {
+  border: 0;
+  background: transparent;
+  padding: 8px 6px;
+  max-width: 145px;
+  border-radius: 16px;
+}
+.boards-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #c5bdbe transparent;
+}
+.boards-grid {
+  position: relative;
+  width: 100%;
+}
+.boards-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 16px;
+}
+.board-card {
+  box-shadow: var(--thumbnail-shadow);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--org-photo-radius);
+  border: 1px solid #000;
+  container-type: inline-size;
+  outline-offset: -3px;
+  isolation: isolate;
+  cursor: pointer;
+  min-width: 0;
+  background: #f1e7df;
+}
+.board-cover,
+.board-wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board-cover {
+  object-fit: cover;
+  z-index: 0;
+}
+.board-wash {
+  background: rgba(255, 250, 248, 0.24);
+  z-index: 1;
+  pointer-events: none;
+}
+.boards-page .board-title {
+  position: absolute;
+  z-index: 2;
+  inset: 22px 24px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-family: var(--board-font);
+  font-weight: 700;
+  font-style: normal;
+  font-size: clamp(20px, 7cqw, 38px);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: #141414;
+  text-shadow: 0 1px 2px #fff7;
+  pointer-events: none;
+}
+.board-card:hover {
+  outline: 1px solid #af955d;
+}
+.board-title > span {
+  white-space: pre-line;
+}
+.board-card[aria-selected="true"],
+.board-card:focus-visible,
+.board-card.drop-target {
+  outline: 3px solid #af955d;
+}
+.board-menu,
+.board-folder {
+  position: absolute;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff9;
+  border-radius: 6px;
+}
+.board-menu {
+  top: 7px;
+  right: 7px;
+  opacity: 0;
+}
+.board-folder {
+  bottom: 7px;
+  right: 7px;
+  color: #655c50;
+}
+.board-card:hover .board-menu,
+.board-card:focus-within .board-menu {
+  opacity: 1;
+}
+.board-unavailable .board-folder {
+  color: #8b532b;
+  background: #fff2dc;
+}
+.boards-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 65vh;
+  color: var(--org-muted-ink);
+}
+.boards-empty h2 {
+  font: var(--org-heading-weight) 28px var(--org-font-display);
+  color: var(--org-ink);
+}
+@media (max-width: 1250px) {
+  .boards-page .boards-tools {
+    gap: 6px;
+  }
+  .board-sort > span {
+    display: none;
+  }
+  .board-sort {
+    padding-left: 4px;
+  }
+  .boards-page .add-button {
+    padding-inline: 10px;
+  }
+}

@@ -1,0 +1,56 @@
+:root {
+  /* Reference-sampled colours */
+  --org-blush: #fee7ef;
+  --org-powder: #d8eefe;
+  --org-cream: #fdeeca;
+  --org-gold: #af955d;
+  --org-background: #f7f2f2;
+  --org-panel-radius: 14px;
+  --org-photo-radius: 2px;
+  --org-panel-gap: 14px;
+  --org-outer-gutter: 24px;
+
+  --org-ink: #232126;
+  --org-muted-ink: #77717a;
+  --org-fine-border: rgba(30, 28, 29, 0.18);
+  --org-hover-wash: rgba(255, 255, 255, 0.22);
+  --org-selection-ring: rgba(116, 91, 42, 0.55);
+
+  --org-heading-weight: 700;
+  --org-font-heading: var(--org-font-display);
+  --org-font-display: "League Spartan Variable", sans-serif;
+  --org-font-name: "Cormorant Garamond", Georgia, serif;
+  --org-font-ui: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+
+  --org-card-width: 96px;
+  --org-card-gap-x: 12px;
+  --org-card-gap-y: 15px;
+  --org-section-gutter: 2px;
+
+  --org-fast: 140ms;
+  --org-normal: 210ms;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--org-ink);
+  font-family: var(--org-font-ui);
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

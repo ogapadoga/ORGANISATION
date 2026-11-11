@@ -1,0 +1,128 @@
+import { it, expect } from "vitest";
+import {
+  gridLayout,
+  galleryGridMetrics,
+  fixedPortraitLayout,
+} from "./gridLayout";
+it("bounds the mounted rows for 10,000 cards", () => {
+  const g = gridLayout(480, 96, 10000, 0, 600);
+  expect((g.end - g.start) * g.columns).toBeLessThan(60);
+  expect(g.rows).toBe(Math.ceil(10000 / g.columns));
+  const end = gridLayout(480, 96, 10000, g.totalHeight - 600, 600);
+  expect(end.end).toBe(end.rows);
+});
+it("fits six editorial portraits and reserves space for three wrapped tag rows", () => {
+  const g = gridLayout(450, 72, 10000, 0, 780, 52, galleryGridMetrics);
+  expect(g.columns).toBe(6);
+  const width = (450 - 28 - 5 * 8) / 6;
+  expect(g.rowHeight - (width * 40) / 31).toBeGreaterThanOrEqual(84);
+  expect((g.end - g.start) * g.columns).toBeLessThan(60);
+  expect(
+    gridLayout(450, 160, 10000, 0, 780, 52, galleryGridMetrics).columns,
+  ).toBe(3);
+});
+it("focus fills the width with more columns at both sizes", () => {
+  for (const size of [72, 160]) {
+    expect(gridLayout(1440, size, 100, 0, 600).columns).toBeGreaterThan(
+      gridLayout(480, size, 100, 0, 600).columns,
+    );
+  }
+});
+it("spreads a sparse automatic focus row to the far edge without enlarging photos", () => {
+  for (const count of [3, 12, 30]) {
+    const normal = fixedPortraitLayout(3400, 72, count, 0, 900);
+    const focused = fixedPortraitLayout(3400, 72, count, 0, 900, 0, null, true);
+    expect(focused.columns).toBe(count);
+    expect(focused.rows).toBe(1);
+    expect(focused.cardWidth).toBe(normal.cardWidth);
+    expect(focused.contentWidth).toBe(3400);
+    expect(focused.gap).toBeGreaterThanOrEqual(galleryGridMetrics.gap);
+  }
+  const single = fixedPortraitLayout(3400, 72, 1, 0, 900, 0, null, true);
+  expect(single.columns).toBe(1);
+  expect(Number.isFinite(single.gap)).toBe(true);
+  expect(fixedPortraitLayout(3400, 72, 30, 0, 900, 0, 4, true).columns).toBe(4);
+});
+it("matches the reference density and reserves space for names and status", () => {
+  const layout = gridLayout(532, 72, 34, 0, 660);
+  expect(layout.columns).toBe(5);
+  const photoWidth = (532 - 40 - (layout.columns - 1) * 12) / layout.columns;
+  expect(layout.rowHeight - (photoWidth * 40) / 31).toBeGreaterThanOrEqual(42);
+  expect(gridLayout(420, 72, 34, 0, 550).columns).toBeLessThan(layout.columns);
+});
+it("keeps portrait positions fixed through the full zoom range", () => {
+  const layouts = [72, 96, 160, 480, 1600].map((size) =>
+    fixedPortraitLayout(450, size, 10000, 0, 780),
+  );
+  for (const layout of layouts) {
+    expect(layout.columns).toBe(6);
+    expect(layout.rows).toBe(Math.ceil(10000 / 6));
+    expect((layout.end - layout.start) * layout.columns).toBeLessThan(70);
+  }
+  expect(layouts.map((layout) => layout.cardWidth)).toEqual(
+    [...layouts.map((layout) => layout.cardWidth)].sort((a, b) => a - b),
+  );
+  expect(layouts[4].contentWidth).toBeGreaterThan(layouts[0].contentWidth * 10);
+});
+it("uses wider horizontal gallery spacing without changing the column count", () => {
+  expect(galleryGridMetrics.gap).toBe(8);
+  expect(galleryGridMetrics.fitGap).toBe(8);
+  const layout = fixedPortraitLayout(450, 72, 34, 0, 780);
+  expect(layout.columns).toBe(6);
+  expect(layout.cardWidth).toBeCloseTo((450 - 28 - 5 * 8) / 6);
+});
+
+it("honours each chosen row count at every zoom and width while keeping virtualized rows bounded", () => {
+  for (const columns of [1, 5, 7, 24]) {
+    for (const width of [300, 1140]) {
+      const original = fixedPortraitLayout(
+        width,
+        72,
+        10000,
+        0,
+        762,
+        0,
+        columns,
+      );
+      for (const size of [72, 240, 1600]) {
+        const g = fixedPortraitLayout(width, size, 10000, 0, 762, 0, columns);
+        expect(g.columns).toBe(columns);
+        expect(g.rows).toBe(Math.ceil(10000 / columns));
+        expect(g.cardWidth).toBeCloseTo((original.cardWidth * size) / 72);
+        expect((g.end - g.start) * columns).toBeLessThan(700);
+        const bottom = fixedPortraitLayout(
+          width,
+          size,
+          10000,
+          g.totalHeight - 762,
+          762,
+          0,
+          columns,
+        );
+        expect(bottom.end).toBe(bottom.rows);
+      }
+    }
+  }
+});
+
+it("retains automatic density when a saved override is absent or invalid", () => {
+  const automatic = fixedPortraitLayout(450, 72, 10000, 0, 762);
+  for (const value of [null, 0, -1, 25, 5.5, NaN, Infinity]) {
+    expect(fixedPortraitLayout(450, 72, 10000, 0, 762, 0, value)).toEqual(
+      automatic,
+    );
+  }
+});
+
+it("changes only wrapping and content extents when the row count changes, keeping photo width and row height unchanged", () => {
+  for (const size of [72, 240, 1600]) {
+    const automatic = fixedPortraitLayout(450, size, 10000, 0, 780);
+    for (const columns of [1, 3, 5, 7, 24]) {
+      const layout = fixedPortraitLayout(450, size, 10000, 0, 780, 0, columns);
+      expect(layout.cardWidth).toBe(automatic.cardWidth);
+      expect(layout.rowHeight).toBe(automatic.rowHeight);
+      expect(layout.columns).toBe(columns);
+      expect(layout.rows).toBe(Math.ceil(10000 / columns));
+    }
+  }
+});
