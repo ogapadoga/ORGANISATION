@@ -3,6 +3,7 @@
   "version": "0.3.32",
   "private": true,
   "type": "module",
+  "packageManager": "npm@11.6.2",
   "scripts": {
     "dev:desktop": "node scripts/dev-v3.mjs",
     "dev": "vite --host 127.0.0.1",
@@ -15,6 +16,7 @@
     "tauri": "tauri",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "verify": "npm run check && cargo fmt --manifest-path src-tauri/Cargo.toml --check && cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings && cargo test --locked --release --manifest-path src-tauri/Cargo.toml --lib",
     "build:portable": "tauri build --no-bundle -- --locked",
     "build:desktop": "tauri build --bundles nsis",
     "test:native": "node scripts/verify-v3.mjs"
