@@ -13,7 +13,7 @@ try {
     New-Item -ItemType Directory -Path $candidate | Out-Null
     $env:CARGO_TARGET_DIR = Join-Path $workspace 'src-tauri\target'
     foreach ($variable in @('TAURI_CONFIG',
-            'ORGANISATION_V3_VIEWER_FIXTURE', 'ORGANISATION_V3_ISOLATED_PROFILE')) {
+            'ORGANISATION_V3_ISOLATED_PROFILE')) {
         Remove-Item -LiteralPath ('Env:' + $variable) -ErrorAction SilentlyContinue
     }
     npm run build:desktop -- -- --locked > (Join-Path $candidate 'build.log') 2>&1

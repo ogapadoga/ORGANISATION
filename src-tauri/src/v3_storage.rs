@@ -77,8 +77,8 @@ pub fn validate_catalogue(root: &Path, default: &Path) -> Result<(), String> {
     }
 }
 
-/// Apply the same storage boundary before either catalogue or viewer creates a window.
-pub fn prepare_context(config: &mut Config) -> Result<Option<PathBuf>, String> {
+/// Validate the storage boundary before the catalogue creates a window.
+pub fn prepare_context(config: &mut Config) -> Result<(), String> {
     std::env::remove_var("WEBVIEW2_USER_DATA_FOLDER");
     let root = std::env::var_os("ORGANISATION_V3_ISOLATED_PROFILE")
         .map(PathBuf::from)
@@ -91,23 +91,11 @@ pub fn prepare_context(config: &mut Config) -> Result<Option<PathBuf>, String> {
         if root.file_name().and_then(|name| name.to_str()) != Some("com.local.organisation.v3") {
             return Err("The isolated profile must use the V3 application identity.".into());
         }
-        absolute_plain(&root.join("image-viewer"))?;
         config.app.app_directories_override = Some(AppDirectoriesOverride::Root(root.clone()));
     } else if cfg!(debug_assertions) && !cfg!(feature = "stress-test") {
         return Err("Development requires an isolated V3 profile. Use npm run dev:desktop.".into());
     }
-    Ok(root)
-}
-
-pub fn viewer_fixture_startup(root: &Path) -> Result<PathBuf, String> {
-    let path = std::env::var_os("ORGANISATION_V3_VIEWER_FIXTURE")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("viewer-startup"));
-    if !path.starts_with(root) {
-        return Err("Viewer verification startup must be inside the isolated profile.".into());
-    }
-    absolute_plain(&path)?;
-    Ok(path)
+    Ok(())
 }
 
 #[cfg(test)]

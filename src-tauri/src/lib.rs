@@ -21,9 +21,6 @@ mod fingerprints;
 mod folders;
 mod history;
 mod image_batch;
-mod image_clipboard;
-mod image_recycle;
-mod image_viewer;
 mod keep_notes;
 mod library_lock;
 mod link_health;
@@ -40,9 +37,6 @@ mod tags;
 mod thumbnails;
 mod tools;
 mod v3_storage;
-mod viewer_cache;
-mod viewer_decode;
-mod viewer_psd;
 use tauri::Manager;
 pub fn run() {
     if std::env::args_os().any(|arg| arg == "--build-identity") {
@@ -54,26 +48,9 @@ pub fn run() {
         return;
     }
     let mut context = tauri::generate_context!();
-    let isolated = match v3_storage::prepare_context(context.config_mut()) {
-        Ok(root) => root,
-        Err(error) => {
-            eprintln!("{error}");
-            std::process::exit(2);
-        }
-    };
-    if let Some(path) = image_viewer::launch_request(std::env::args_os()) {
-        let startup = isolated
-            .as_deref()
-            .map(v3_storage::viewer_fixture_startup)
-            .transpose();
-        match startup {
-            Ok(startup) => image_viewer::run(context, path, startup),
-            Err(error) => {
-                eprintln!("{error}");
-                std::process::exit(2);
-            }
-        }
-        return;
+    if let Err(error) = v3_storage::prepare_context(context.config_mut()) {
+        eprintln!("{error}");
+        std::process::exit(2);
     }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -156,7 +133,6 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            image_viewer::open_image_viewer,
             diagnostics::build_identity,
             diagnostics::save_diagnostics,
             power::power_load,

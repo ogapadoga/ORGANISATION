@@ -13,7 +13,6 @@ export function ArchiveRail({
   onNavigate,
   onTags,
   onStudio,
-  onImageViewer,
   onNotes,
   onDirector,
   onSettings,
@@ -30,7 +29,6 @@ export function ArchiveRail({
   onNavigate: (page: AppPage) => void;
   onTags: () => void;
   onStudio: () => void;
-  onImageViewer: () => void;
   onNotes: () => void;
   onDirector: () => void;
   onSettings: () => void;
@@ -90,7 +88,6 @@ export function ArchiveRail({
           page === "portraits",
           count,
         )}
-        {link("Image Viewer", "grid", onImageViewer)}
         {!laptop && (
           <>
             {link(

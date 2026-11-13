@@ -29,12 +29,10 @@ rusqlite = { version = "=0.40.2", features = ["bundled", "backup"] }
 uuid = { version = "=1.26.1", features = ["v4"] }
 tauri-plugin-dialog = "=2.8.0"
 tauri-plugin-clipboard-manager = "=2.4.0"
-clipboard-win = "=5.4.1"
-windows = { version = "=0.62.2", features = ["Win32_Graphics_Imaging", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
+windows = { version = "=0.62.2", features = ["Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
 tokio = { version = "=1.53.1", features = ["time", "sync"] }
 dunce = "=1.0.5"
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
-flate2 = "=1.1.10"
 sha2 = "=0.10.9"
 aho-corasick = "=1.1.5"
 base64 = "=0.22.1"

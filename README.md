@@ -2,7 +2,7 @@
 
 This local project starts from the verified **ORGANISATION V2 0.3.32 release candidate**, source commit `db0d29ad05a084a21b8852be73d544b88c45bb15`. The source receipt is `C:\Codex\ORGANISATION-V2\artifacts\stabilization\db0d29ad05a0\candidate.json`. The portable executable and NSIS installer matched the receipt's SHA-256 hashes before the source export.
 
-V3 carries forward the offline Windows catalogue and Image Viewer, including the light grayscale interface, saved appearance and navigation, and portable backup and restore. It starts with the bundled demo catalogue. Ordinary V3 launches use the independent `com.local.organisation.v3` identity. The test launcher keeps its catalogue, app-managed media, backups and WebView data together under this checkout's `test-data`.
+V3 carries forward the offline Windows catalogue, including the light grayscale interface, saved appearance and navigation, and portable backup and restore. It starts with the bundled demo catalogue. Ordinary V3 launches use the independent `com.local.organisation.v3` identity. The test launcher keeps its catalogue, app-managed media, backups and WebView data together under this checkout's `test-data`.
 
 ## Build and launch
 
@@ -14,7 +14,7 @@ npm run build:portable
 & '.\Launch ORGANISATION V3.cmd'
 ```
 
-The executable is `src-tauri\target\release\organisation-v3.exe`. The launcher opens `test-data\smoke\com.local.organisation.v3` and reuses that profile on subsequent launches. Run `Open Image Viewer.cmd` for the standalone viewer with the same isolated profile. Choose a fixture folder or use the Viewer from the catalogue. A bare Viewer launch starts with folder selection.
+The executable is `src-tauri\target\release\organisation-v3.exe`. The launcher opens `test-data\smoke\com.local.organisation.v3` and reuses that profile on subsequent launches.
 
 To reopen a named disposable profile, pass its directory name from `test-data` as `-ProfileName`.
 
@@ -31,13 +31,12 @@ npm run check
 cargo fmt --manifest-path src-tauri/Cargo.toml --check
 cargo test --locked --release --manifest-path src-tauri/Cargo.toml --lib
 npm run test:native -- src-tauri/target/release/organisation-v3.exe
-npm run test:viewer -- src-tauri/target/release/organisation-v3.exe
 node .tools/verify-workflow-races.mjs src-tauri/target/release/organisation-v3.exe
 ```
 
-The Image Viewer suite requires Python with Pillow. Native checks create separate disposable profiles under `test-data` and write reports under `evidence/stabilization`. The catalogue suite verifies saved settings and normal process restart, and the native workflow suite exercises portable backup and restore. Development details are in [the verification guide](scripts/README-V3.md).
+Native checks create separate disposable profiles under `test-data` and write reports under `evidence/stabilization`. The catalogue suite verifies saved settings and normal process restart, and the native workflow suite exercises portable backup and restore. Development details are in [the verification guide](scripts/README-V3.md).
 
-`npm run build:desktop -- -- --locked` can also produce an NSIS installer. Use the portable launchers for verification. Installer and Explorer registration scripts are for explicit Windows integration.
+`npm run build:desktop -- -- --locked` can also produce an NSIS installer. Use the portable launchers for verification. Installer execution is an explicit Windows integration step.
 
 ## Workflows
 

@@ -68,6 +68,9 @@ try {
   await assert.rejects(()=>access(unmarked),error=>error.code==='ENOENT');
   await record('Unmarked storage is rejected before creating a profile');
   await start();
+  await expect(page.getByRole('button',{name:'Image Viewer',exact:true})).toHaveCount(0);
+  await assert.rejects(()=>invoke('open_image_viewer'),/not found/i);
+  await record('Catalogue starts without an Image Viewer entry point or native launch command');
   let data=await invoke('load_catalogue');assert.ok(data.portraits.length>=100);const initialCount=data.portraits.length;
   await record('release startup, real SQLite, and bundled demo images',{portraits:data.portraits.length});
   await page.getByRole('button',{name:'Reset view',exact:true}).click();

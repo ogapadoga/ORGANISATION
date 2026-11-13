@@ -1,6 +1,5 @@
 import { ArchiveRail } from "./components/ArchiveRail";
 import { clampPortraitSize } from "./features/portrait-size/wheelSize";
-import { viewer } from "./features/image-viewer/service";
 import { useAppNavigation } from "./app/useAppNavigation";
 import { useImageImport } from "./app/useImageImport";
 import { useViewMenu } from "./app/useViewMenu";
@@ -564,11 +563,6 @@ export default function App() {
                         }}
                         onNavigate={navigate}
                         onTags={openTagsHub}
-                        onImageViewer={() => {
-                          void viewer
-                            .open()
-                            .catch((error) => setNotice(String(error)));
-                        }}
                         onStudio={() => {
                           setStudio({ tab: "projects" });
                           navigate("power");

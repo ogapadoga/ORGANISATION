@@ -37,7 +37,6 @@ fn fingerprint() {
         "src-tauri/migrations",
         "src-tauri/capabilities",
         "src-tauri/icons",
-        "src-tauri/windows",
         "src-tauri/build.rs",
         "src-tauri/Cargo.toml",
         "src-tauri/Cargo.lock",

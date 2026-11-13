@@ -32,18 +32,9 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.ico"],
-    "fileAssociations": [
-      {
-        "ext": ["jpg", "jpeg", "png", "webp"],
-        "name": "ORGANISATION V3 Image",
-        "description": "Image viewed with ORGANISATION V3",
-        "role": "Viewer"
-      }
-    ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser",
-        "installerHooks": "windows/image-viewer.nsh"
+        "installMode": "currentUser"
       },
       "webviewInstallMode": {
         "type": "skip"

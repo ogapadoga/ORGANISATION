@@ -1,7 +1,6 @@
 param(
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9-]*$')]
-    [string]$ProfileName = 'smoke',
-    [switch]$ImageViewer
+    [string]$ProfileName = 'smoke'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,7 +43,6 @@ foreach ($variable in Get-ChildItem Env:) {
 }
 try {
     $env:ORGANISATION_V3_ISOLATED_PROFILE = $profileRoot
-    if ($ImageViewer) { $start.ArgumentList = '--image-viewer' }
     Start-Process @start
 } finally {
     Remove-Item -LiteralPath Env:ORGANISATION_V3_ISOLATED_PROFILE
