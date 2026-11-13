@@ -11,6 +11,8 @@ pub(crate) fn db_error(e: rusqlite::Error) -> String {
     eprintln!("SQLite: {e}");
     "The local catalogue could not be updated. Your data has been preserved. Close other instances and try again.".into()
 }
+/// `Connection::backup` takes a generic progress callback; this names the "no progress" case.
+pub(crate) const NO_PROGRESS: Option<fn(rusqlite::backup::Progress)> = None;
 impl Repository {
     pub fn open(path: &Path) -> DbResult<Self> {
         let mut conn = Connection::open(path).map_err(db_error)?;
@@ -36,7 +38,8 @@ impl Repository {
             {
                 let backup =
                     path.with_extension(format!("backup-{}.sqlite3", uuid::Uuid::new_v4()));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/001_initial.sql"))
@@ -71,7 +74,8 @@ impl Repository {
             if version == 1 {
                 let backup =
                     path.with_extension(format!("backup-v1-{}.sqlite3", uuid::Uuid::new_v4()));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/002_boards.sql"))
@@ -84,7 +88,8 @@ impl Repository {
                     "backup-v{version}-crop-{}.sqlite3",
                     uuid::Uuid::new_v4()
                 ));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/003_portrait_crops.sql"))
@@ -95,7 +100,8 @@ impl Repository {
             if version == 3 {
                 let backup =
                     path.with_extension(format!("backup-v3-tags-{}.sqlite3", uuid::Uuid::new_v4()));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/004_tags.sql"))
@@ -108,7 +114,8 @@ impl Repository {
                     "backup-v4-feedback-{}.sqlite3",
                     uuid::Uuid::new_v4()
                 ));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/005_feedback.sql"))
@@ -119,7 +126,8 @@ impl Repository {
             if version == 5 {
                 let backup = path
                     .with_extension(format!("backup-v5-tools-{}.sqlite3", uuid::Uuid::new_v4()));
-                conn.backup("main", &backup, None).map_err(db_error)?;
+                conn.backup("main", &backup, NO_PROGRESS)
+                    .map_err(db_error)?;
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/006_catalogue_tools.sql"))
@@ -134,7 +142,7 @@ impl Repository {
                         "backup-v6-workflows-{}.sqlite3",
                         uuid::Uuid::new_v4()
                     )),
-                    None,
+                    NO_PROGRESS,
                 )
                 .map_err(db_error)?;
             }

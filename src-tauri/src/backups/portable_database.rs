@@ -187,7 +187,7 @@ pub(super) fn feedback_count(path: &Path) -> DbResult<i64> {
 }
 pub(super) fn copy_database(repo: &Repository, destination: &Path) -> DbResult<()> {
     repo.conn
-        .backup("main", destination, None)
+        .backup("main", destination, crate::repository::NO_PROGRESS)
         .map_err(|e| io_error("Unable to copy the catalogue for backup", e))
 }
 
