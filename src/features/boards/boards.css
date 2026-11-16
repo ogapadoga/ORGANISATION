@@ -9,7 +9,7 @@
   display: none;
 }
 .brand .page-link {
-  font: 10px/1.4 var(--org-font-ui);
+  font: var(--type-11)/1.4 var(--org-font-ui);
   padding: 2px 5px;
   margin-left: 6px;
   color: var(--org-muted-ink);
@@ -30,7 +30,7 @@
 }
 .brand .boards-category {
   display: inline;
-  font: 10px/1.4 var(--org-font-ui);
+  font: var(--type-11)/1.4 var(--org-font-ui);
   letter-spacing: 0;
   padding-left: 5px;
   color: var(--org-muted-ink);

@@ -86,24 +86,22 @@ function ColourControl({
             }
           }}
         />
-        <span className="chevron-down">
-          <Icon name="chevron" size={16} />
-        </span>
-      </div>
-      {palette && (
-        <>
+        {palette && (
           <button
             type="button"
             className="column-palette-trigger"
+            aria-label={`${label}: Choose from 36 pastels`}
+            title="Choose from 36 pastels"
             aria-expanded={paletteOpen}
             aria-controls={`${id}-palette`}
             onClick={() => setPaletteOpen((open) => !open)}
           >
-            Choose from 36 pastels{" "}
-            <span className="chevron-down">
-              <Icon name="chevron" size={16} />
-            </span>
+            <Icon name="chevron" size={16} />
           </button>
+        )}
+      </div>
+      {palette && (
+        <>
           {paletteOpen && (
             <div
               id={`${id}-palette`}
@@ -219,7 +217,7 @@ export function CustomisePage({
             }
           />
           <section aria-labelledby="interface-theme-heading">
-            <h2 id="interface-theme-heading">Interface theme</h2>
+            <h2 id="interface-theme-heading">Theme</h2>
             <p>
               Choose a minimal light interface or neutral charcoal. Photos and
               saved column colours stay unchanged.
@@ -315,7 +313,7 @@ export function CustomisePage({
           </section>
           <section aria-labelledby="overlay-heading">
             <div className="customise-section-title">
-              <h2 id="overlay-heading">Thumbnail overlay</h2>
+              <h2 id="overlay-heading">Photo display</h2>
               <button
                 className="customise-switch"
                 type="button"
@@ -353,7 +351,7 @@ export function CustomisePage({
             </div>
           </section>
           <section aria-labelledby="options-heading">
-            <h2 id="options-heading">Additional options</h2>
+            <h2 id="options-heading">Advanced</h2>
             <p>Fine-tune the visual style.</p>
             <div className="customise-options">
               <Slider

@@ -109,7 +109,7 @@ export function BackupPage({
       <div className="backup-layout">
         <main className="backup-panel" aria-label="Backup and restore">
           <PageHeader
-            title={laptop ? "Transfer workspace" : "Backup & Restore"}
+            title={laptop ? "Transfer workspace" : "Backups & recovery"}
             description="Keep your catalogue, media and appearance settings together."
             actions={
               <>
@@ -137,18 +137,22 @@ export function BackupPage({
             aria-label="Three-column transfer"
           >
             <div>
-              <h2>Three-column workspace transfer</h2>
-              <p>
-                Take your portraits to another computer and bring back their
-                names, photos, category and order. Matching IDs are updated;
-                other desktop portraits remain after the imported arrangement.
-                Desktop links, notes, collections and other details stay intact.
-              </p>
-              <p>
-                Use the same workspace file to start on the laptop if you want
-                to edit existing desktop portraits. Fixed Photos per row counts
-                travel with the file; Auto adapts to each screen.
-              </p>
+              <h2>Move your catalogue to another computer</h2>
+              <details>
+                <summary>How it works</summary>
+                <p>
+                  Take your portraits to another computer and bring back their
+                  names, photos, category and order. Matching IDs are updated;
+                  other desktop portraits remain after the imported arrangement.
+                  Desktop links, notes, collections and other details stay
+                  intact.
+                </p>
+                <p>
+                  Use the same workspace file to start on the laptop if you want
+                  to edit existing desktop portraits. Fixed Photos per row
+                  counts travel with the file; Auto adapts to each screen.
+                </p>
+              </details>
             </div>
             <button
               disabled={!!busy}
@@ -179,37 +183,41 @@ export function BackupPage({
               <h2 id="automatic-heading">Automatic backups</h2>
               <p>Stored locally and rotated to the number you keep.</p>
             </div>
-            <label>
-              When
-              <select
-                aria-label="Automatic backup schedule"
-                value={schedule}
-                onChange={(e) => onChange({ backup_schedule: e.target.value })}
-              >
-                <option value="off">Off</option>
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="changes">After important changes</option>
-              </select>
-            </label>
-            <label>
-              Keep
-              <input
-                aria-label="Automatic backups to keep"
-                type="number"
-                min={1}
-                max={30}
-                value={retention}
-                onChange={(e) =>
-                  onChange({
-                    backup_retention: Math.max(
-                      1,
-                      Math.min(30, Number(e.target.value)),
-                    ),
-                  })
-                }
-              />
-            </label>
+            <div className="backup-schedule-controls">
+              <label>
+                When
+                <select
+                  aria-label="Automatic backup schedule"
+                  value={schedule}
+                  onChange={(e) =>
+                    onChange({ backup_schedule: e.target.value })
+                  }
+                >
+                  <option value="off">Off</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="changes">After important changes</option>
+                </select>
+              </label>
+              <label>
+                Keep
+                <input
+                  aria-label="Automatic backups to keep"
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={retention}
+                  onChange={(e) =>
+                    onChange({
+                      backup_retention: Math.max(
+                        1,
+                        Math.min(30, Number(e.target.value)),
+                      ),
+                    })
+                  }
+                />
+              </label>
+            </div>
           </section>
           {busy && (
             <p className="backup-status" role="status">

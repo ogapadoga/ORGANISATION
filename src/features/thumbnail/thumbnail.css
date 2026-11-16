@@ -313,7 +313,7 @@ dialog.thumbnail-adjuster[open] {
   border: 1px solid var(--line);
 }
 .thumbnail-adjuster .crop-tools span {
-  font-size: 9px;
+  font-size: var(--type-11);
   white-space: nowrap;
 }
 .thumbnail-adjuster .crop-tools button[aria-pressed="true"] {

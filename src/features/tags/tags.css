@@ -54,7 +54,7 @@
   color: var(--ink-muted);
 }
 .tag-eyebrow {
-  font-size: 10px;
+  font-size: var(--type-11);
   letter-spacing: 2.5px;
 }
 .tags-hub-tools,
@@ -133,12 +133,10 @@
   border-radius: 0;
 }
 .tag-preview > span {
-  font:
-    42px Georgia,
-    serif;
+  font: 42px var(--org-font-ui);
 }
 .tag-preview small {
-  font-size: 10px;
+  font-size: var(--type-11);
   letter-spacing: 2px;
   text-transform: uppercase;
 }
@@ -164,7 +162,7 @@
 .tag-card-heading > span {
   white-space: nowrap;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: var(--type-11);
 }
 .tag-hub-card-body > p {
   color: var(--ink-muted);
@@ -193,9 +191,7 @@
   max-width: 700px;
 }
 .tag-empty h2 {
-  font:
-    32px Georgia,
-    serif;
+  font: 32px var(--org-font-ui);
 }
 .tag-empty p {
   line-height: 1.8;
@@ -256,7 +252,7 @@
   border-radius: 20px;
   padding: 2px 6px;
   font:
-    10px/var(--type-16) Inter,
+    var(--type-11)/var(--type-16) Inter,
     "Segoe UI",
     sans-serif;
   max-width: 100%;
@@ -300,7 +296,7 @@
   gap: var(--spacing-3);
 }
 .tag-world-nav > span {
-  font-size: 10px;
+  font-size: var(--type-11);
   letter-spacing: 3px;
 }
 .tag-world-header {
@@ -308,9 +304,7 @@
   padding: 30px 0;
 }
 .tag-world-header h1 {
-  font:
-    48px Georgia,
-    serif;
+  font: 48px var(--org-font-ui);
   color: inherit;
   margin: var(--spacing-3) 0;
   overflow-wrap: anywhere;
@@ -342,13 +336,13 @@
 .tag-source {
   display: block;
   text-align: center;
-  font-size: 10px;
+  font-size: var(--type-11);
   opacity: 0.65;
   margin-top: 5px;
 }
 .tag-world-footer {
   padding: var(--spacing-3) 0 0;
-  font-size: 10px;
+  font-size: var(--type-11);
   opacity: 0.65;
 }
 .portrait > .tag-source {
@@ -362,7 +356,7 @@
     padding: 26px var(--spacing-4);
   }
   .tags-brand {
-    font-size: 10px;
+    font-size: var(--type-11);
     letter-spacing: 2px;
   }
   .tags-hub-main {

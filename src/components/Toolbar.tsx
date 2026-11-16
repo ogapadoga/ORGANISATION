@@ -1,3 +1,4 @@
+import { EditingModeControl } from "./EditingModeControl";
 import { PageHeader } from "./PageHeader";
 import { useEffect, useRef } from "react";
 import type { Section } from "../types/domain";
@@ -259,33 +260,11 @@ export function Toolbar(p: ToolbarProps) {
             </button>
           </div>
         )}
-        <div className="catalogue-mode" role="group" aria-label="Mode">
-          <span>Mode</span>
-          <button
-            aria-label="Photo Installation Mode"
-            title="Photo Installation Mode"
-            aria-pressed={p.installation.enabled}
-            onClick={p.installation.toggle}
-          >
-            Photo
-          </button>
-          <button
-            aria-label="Name Editing Mode"
-            title="Name Editing Mode"
-            aria-pressed={p.naming.enabled}
-            onClick={p.naming.toggle}
-          >
-            Names
-          </button>
-          <button
-            aria-label="Folder Linking Mode"
-            title="Folder Linking Mode"
-            aria-pressed={p.linking.enabled}
-            onClick={p.linking.toggle}
-          >
-            Folders
-          </button>
-        </div>
+        <EditingModeControl
+          installation={p.installation}
+          naming={p.naming}
+          linking={p.linking}
+        />
         <details
           ref={tools}
           className="v2-tool-menu"

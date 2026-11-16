@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { useState } from "react";
 import type { Portrait } from "../../types/domain";
 import { usePowerContext } from "./PowerContext";
@@ -51,21 +52,34 @@ export function ProjectsPanel({
         Each project keeps its own ordered selection, ratings, decisions and
         notes. Portrait photos and names remain shared.
       </p>
-      <div className="power-row">
-        <select
-          aria-label="Current project"
-          value={active ?? ""}
-          onChange={(e) => setActive(e.target.value || null)}
-        >
-          <option value="">Choose a project…</option>
-          {power.data.projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <button onClick={() => setAdding((v) => !v)}>+ New project</button>
-      </div>
+      {!power.data.projects.length && !adding ? (
+        <EmptyState
+          icon="studio"
+          title="Start a project"
+          description="Bring portraits together for a job, with its own ratings and notes."
+          action={
+            <button onClick={() => setAdding(true)}>+ New project</button>
+          }
+        />
+      ) : (
+        <>
+          <div className="power-row">
+            <select
+              aria-label="Current project"
+              value={active ?? ""}
+              onChange={(e) => setActive(e.target.value || null)}
+            >
+              <option value="">Choose a project…</option>
+              {power.data.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <button onClick={() => setAdding((v) => !v)}>+ New project</button>
+          </div>
+        </>
+      )}
       {adding && (
         <form
           onSubmit={(e) => {

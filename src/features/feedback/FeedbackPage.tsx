@@ -1,4 +1,3 @@
-import { Icon } from "../../components/Icon";
 import { PageHeader } from "../../components/PageHeader";
 import {
   useCallback,
@@ -549,19 +548,7 @@ export function FeedbackPage() {
               void reload().catch((e) => setError(String(e)));
             }}
           />
-        ) : (
-          <section className="feedback-editor feedback-editor-empty">
-            <span aria-hidden="true">
-              <Icon name="notes" size={40} />
-            </span>
-            <h2>Your development notebook</h2>
-            <p>
-              Select a note to edit, or create a new one.
-              <br />
-              Changes save automatically on this computer.
-            </p>
-          </section>
-        )}
+        ) : null}
       </div>
       {deleting && (
         <ProtectedDeleteModal

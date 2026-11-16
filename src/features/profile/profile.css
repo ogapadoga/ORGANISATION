@@ -93,7 +93,7 @@ dialog.portrait-profile {
 }
 .profile-eyebrow {
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: var(--type-11);
   letter-spacing: 2px;
   text-transform: uppercase;
 }

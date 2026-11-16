@@ -36,8 +36,7 @@
   flex-shrink: 0;
   font:
     42px/0.9 "Tenez Test",
-    Georgia,
-    serif;
+    var(--org-font-ui);
   color: var(--v2-accent);
   letter-spacing: -5px;
 }
@@ -49,17 +48,17 @@
 }
 .archive-brand strong {
   display: block;
-  font-size: 10px;
+  font-size: var(--type-11);
   letter-spacing: 1.6px;
 }
 .archive-brand span:not(.archive-monogram span) {
   display: block;
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
   margin-top: 6px;
 }
 .archive-brand > b {
-  font-size: 8px;
+  font-size: var(--type-11);
   border: 1px solid var(--line);
   padding: 3px var(--spacing-1);
   border-radius: 4px;
@@ -81,7 +80,7 @@
 }
 .archive-command kbd {
   margin-left: auto;
-  font: 9px var(--org-font-ui);
+  font: var(--type-11) var(--org-font-ui);
   border: 1px solid var(--v2-line);
   padding: 3px;
   white-space: nowrap;
@@ -93,7 +92,7 @@
 }
 .archive-nav-label {
   margin: var(--spacing-6) var(--spacing-3) 9px;
-  font-size: 8px;
+  font-size: var(--type-11);
   letter-spacing: 1.9px;
   color: var(--v2-muted);
   font-weight: 600;
@@ -122,7 +121,7 @@
 }
 .archive-nav-item small {
   margin-left: auto;
-  font-size: 9px;
+  font-size: var(--type-11);
   opacity: 1;
   color: var(--ink-muted);
 }
@@ -155,12 +154,12 @@
 }
 .archive-local strong {
   font-weight: 500;
-  font-size: 10px;
+  font-size: var(--type-11);
   display: block;
 }
 .archive-local span {
   color: var(--v2-muted);
-  font-size: 9px;
+  font-size: var(--type-11);
   display: block;
   margin-top: var(--spacing-1);
 }
@@ -171,7 +170,7 @@
   margin-top: var(--spacing-3);
 }
 .archive-rail-actions button {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
 }
 .archive-rail-actions button:last-child {
@@ -231,7 +230,7 @@
 }
 .v2-eyebrow {
   color: var(--v2-muted);
-  font-size: 8px;
+  font-size: var(--type-11);
   letter-spacing: 2px;
   font-weight: 600;
 }
@@ -247,7 +246,7 @@
 }
 .v2-heading p {
   margin: 0;
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
 }
 .v2-header-actions {
@@ -261,7 +260,7 @@
   align-items: center;
   gap: 7px;
   padding: 11px 14px;
-  font-size: 10px;
+  font-size: var(--type-11);
   border-radius: 7px;
 }
 .v2-secondary {
@@ -296,7 +295,7 @@
   height: 100%;
   padding: 0 0 1px;
   border-radius: 0;
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
   display: flex;
   align-items: center;
@@ -323,7 +322,7 @@
   padding-inline: 10px;
 }
 .editorial-gallery .v2-catalogue-bar .search input {
-  font-size: 10px;
+  font-size: var(--type-11);
 }
 .v2-view-bar {
   grid-column: 1 / -1;
@@ -333,12 +332,12 @@
   gap: var(--spacing-2);
 }
 .v2-count {
-  font-size: 10px;
+  font-size: var(--type-11);
   font-weight: 600;
   white-space: nowrap;
 }
 .v2-count > span {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
   font-weight: 400;
 }
@@ -349,7 +348,7 @@
 }
 .v2-view-actions > button,
 .v2-tool-menu summary {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
   padding: 6px 9px;
   border-radius: var(--radius-5);
@@ -387,7 +386,7 @@
   box-shadow: var(--shadow-md);
 }
 .v2-tool-popover h3 {
-  font-size: 9px;
+  font-size: var(--type-11);
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--v2-muted);
@@ -405,7 +404,7 @@
   text-align: left;
   border: 1px solid var(--v2-line);
   background: var(--v2-paper);
-  font-size: 10px;
+  font-size: var(--type-11);
   border-radius: var(--radius-5);
 }
 .v2-tool-grid .v2-danger {
@@ -422,7 +421,7 @@
 .archive-shell .editorial-gallery .footer {
   grid-column: 1;
   grid-row: 3;
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--v2-muted);
   align-items: center;
 }
@@ -495,7 +494,7 @@
     gap: 7px;
   }
   .archive-brand strong {
-    font-size: 9px;
+    font-size: var(--type-11);
     letter-spacing: 1px;
   }
   .v2-header-actions button {
@@ -533,7 +532,7 @@
 .archive-shell :is(.backup-brand, .customise-brand) {
   color: var(--v2-muted);
   letter-spacing: 2px;
-  font-size: 10px;
+  font-size: var(--type-11);
 }
 .archive-shell :is(.backup-panel, .customise-panel, .tags-hub-main) {
   padding: var(--spacing-7);

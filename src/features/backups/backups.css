@@ -200,7 +200,7 @@
   padding: 10px;
 }
 .restore-preview dt {
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--ink-muted);
 }
 .restore-preview dd {

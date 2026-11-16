@@ -175,7 +175,7 @@
   margin: 0 0 14px;
 }
 .feedback-card-meta {
-  font-size: 10px;
+  font-size: var(--type-11);
   gap: var(--spacing-2);
   color: var(--ink-muted);
 }

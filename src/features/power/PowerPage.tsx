@@ -46,7 +46,11 @@ export function PowerPage({
       <PageHeader
         title="Studio tools"
         tabs={
-          <nav aria-label="Studio tool sections" role="tablist">
+          <nav
+            className="collection-tabs"
+            aria-label="Studio tool sections"
+            role="tablist"
+          >
             {tabs.map((t) => (
               <button
                 key={t.id}

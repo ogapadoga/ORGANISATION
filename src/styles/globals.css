@@ -92,13 +92,11 @@ body {
 }
 .brand > span {
   display: block;
-  font:
-    600 var(--type-12)/1.6 Georgia,
-    serif;
+  font: 600 var(--type-12)/1.6 var(--org-font-ui);
   letter-spacing: 0.36em;
 }
 .brand small {
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--org-muted-ink);
 }
 .title-column {
@@ -213,7 +211,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--org-muted-ink);
   white-space: nowrap;
 }
@@ -400,7 +398,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   padding: 9px 6px;
-  font-size: 10px;
+  font-size: var(--type-11);
   color: var(--ink-muted);
   gap: var(--spacing-5);
 }
@@ -605,7 +603,7 @@ dialog textarea {
   outline-offset: 3px;
 }
 .status-label {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--section-muted, var(--ink-muted));
   display: block;
   margin-top: -2px;

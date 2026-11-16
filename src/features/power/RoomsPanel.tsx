@@ -1,3 +1,4 @@
+import { EmptyState } from "../../components/EmptyState";
 import { useState } from "react";
 import type { Portrait } from "../../types/domain";
 import type { Tag } from "../tags/types";
@@ -68,7 +69,16 @@ export function RoomsPanel({
         Rules select matching portraits live. Project rules use that project's
         decisions; other Rooms use catalogue ratings.
       </p>
-      <button onClick={() => edit(null)}>+ New Smart Room</button>
+      {!power.data.smart_rooms.length && !editor ? (
+        <EmptyState
+          icon="collections"
+          title="Create a Smart Room"
+          description="Save a set of rules to gather matching portraits automatically."
+          action={<button onClick={() => edit(null)}>+ New Smart Room</button>}
+        />
+      ) : (
+        <button onClick={() => edit(null)}>+ New Smart Room</button>
+      )}
       <SmartRoomDoors
         onOpen={(roomId) => {
           setId(roomId);

@@ -22,7 +22,6 @@
   flex-wrap: wrap;
   margin: 18px 0;
 }
-.power-page nav button[aria-selected="true"],
 .power-review-controls [aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-ink);
@@ -136,7 +135,7 @@
   object-fit: contain;
 }
 .power-album button {
-  font-size: 10px;
+  font-size: var(--type-11);
 }
 .power-link {
   display: flex;

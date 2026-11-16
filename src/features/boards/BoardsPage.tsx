@@ -21,7 +21,7 @@ import { Icon } from "../../components/Icon";
 import { BoardCard } from "./BoardCard";
 import { boardLayout, visibleBoards, type BoardSort } from "./boardLayout";
 import "./boards.css";
-import { EditingModeToggles } from "../name-editing/EditingModeToggles";
+import { EditingModeControl } from "../../components/EditingModeControl";
 import type { NameEditingMode } from "../name-editing/useNameEditing";
 import type { FolderLinkingMode } from "../folder-linking/useFolderLinking";
 import type { PhotoInstallationMode } from "../photo-installation/usePhotoInstallation";
@@ -161,11 +161,6 @@ export function BoardsPage({
           title={name}
           actions={
             <>
-              <EditingModeToggles
-                installation={installation}
-                naming={naming}
-                linking={linking}
-              />
               <button
                 className="icon-button"
                 aria-label="Category settings"
@@ -177,7 +172,12 @@ export function BoardsPage({
             </>
           }
         />
-        <div className="boards-toolbar">
+        <div className="boards-toolbar catalogue-controls">
+          <EditingModeControl
+            installation={installation}
+            naming={naming}
+            linking={linking}
+          />
           <label className="search boards-search">
             <Icon name="search" />
             <input

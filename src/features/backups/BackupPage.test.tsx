@@ -172,3 +172,23 @@ it("exports a verified workspace only after flushing pending settings", async ()
     ),
   );
 });
+
+it("puts transfer details in a disclosure and retains backup actions", async () => {
+  render(<BackupPage {...baseProps()} />);
+  await screen.findByRole("heading", { name: "Backups & recovery" });
+  expect(
+    screen.getByRole("heading", {
+      name: "Move your catalogue to another computer",
+    }),
+  ).toBeInTheDocument();
+  const summary = screen.getByText("How it works");
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  expect(
+    screen.getByRole("button", { name: "+ Create backup" }),
+  ).toBeInTheDocument();
+  expect(
+    screen
+      .getByLabelText("Automatic backup schedule")
+      .closest(".backup-schedule-controls"),
+  ).toContainElement(screen.getByLabelText("Automatic backups to keep"));
+});

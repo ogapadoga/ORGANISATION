@@ -44,7 +44,7 @@
   left: 12px;
 }
 .photo-install-state {
-  font-size: 10px;
+  font-size: var(--type-11);
   min-width: 16px;
 }
 .app .portrait .portrait-photo[data-photo-highlight],
@@ -65,7 +65,7 @@
   border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--ink);
-  font: 600 10px / 1.4 var(--org-font-ui);
+  font: 600 var(--type-11) / 1.4 var(--org-font-ui);
   white-space: nowrap;
   pointer-events: none;
   box-shadow: var(--shadow-md);

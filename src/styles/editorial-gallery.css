@@ -57,7 +57,7 @@
   border-radius: var(--radius-md);
   background: var(--panel);
   color: var(--ink);
-  font-size: 9px;
+  font-size: var(--type-11);
   opacity: 0.18;
   box-shadow: var(--shadow-md);
   transition: opacity var(--transition-fast);
@@ -134,7 +134,7 @@
   min-width: 0;
   min-height: 26px;
   padding: 3px var(--spacing-1);
-  font-size: 9px;
+  font-size: var(--type-11);
   line-height: 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -163,7 +163,7 @@
   border-color: var(--line);
 }
 .editorial-gallery .photo-install-state {
-  font-size: 8px;
+  font-size: var(--type-11);
   line-height: 15px;
   min-width: 28px;
   text-align: center;
@@ -190,7 +190,7 @@
   flex-basis: 15px;
 }
 .editorial-gallery .search input {
-  font-size: 9px;
+  font-size: var(--type-11);
   padding: 6px 0;
 }
 .editorial-gallery .search input::placeholder {
@@ -232,7 +232,7 @@
   align-self: start;
 }
 .editorial-gallery .top-actions button {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--ink);
 }
 .editorial-gallery .top-actions .icon-button {
@@ -257,7 +257,7 @@
 }
 .editorial-gallery .toolbar nav button {
   padding: 0 6px;
-  font: 500 10px/1 var(--org-font-ui);
+  font: 500 var(--type-11)/1 var(--org-font-ui);
   color: var(--ink);
   transition:
     background var(--transition-fast),
@@ -284,7 +284,7 @@
   border-radius: 9px;
   background: var(--panel);
   color: var(--ink-muted);
-  font: 600 9px/1 var(--org-font-ui);
+  font: 600 var(--type-11)/1 var(--org-font-ui);
   white-space: nowrap;
   box-shadow: var(--shadow-md);
 }
@@ -294,7 +294,7 @@
   border-color: var(--line);
 }
 .gallery-count {
-  font-size: 9px;
+  font-size: var(--type-11);
   color: var(--ink-muted);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -403,7 +403,7 @@
 .editorial-gallery .section-heading small {
   display: block;
   margin-top: 3px;
-  font-size: 8px;
+  font-size: var(--type-11);
   letter-spacing: 0.3px;
 }
 .photos-per-row-control {
@@ -412,7 +412,7 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: var(--spacing-2);
-  font: 400 10px/1.2 var(--org-font-ui);
+  font: 400 var(--type-11)/1.2 var(--org-font-ui);
   color: var(--section-ink);
 }
 .photos-per-row-control label {
@@ -536,7 +536,7 @@
 }
 .editorial-gallery .portrait-name {
   font:
-    700 italic 9px/1.22 "Woodford Bourne PRO",
+    700 italic var(--type-11)/1.22 "Woodford Bourne PRO",
     var(--org-font-ui);
   font-synthesis: none;
   color: var(--section-ink);
@@ -547,7 +547,7 @@
   color: var(--section-edit-ink, var(--danger));
 }
 .editorial-gallery .status-label {
-  font-size: 8px;
+  font-size: var(--type-11);
 }
 .editorial-gallery .card-tags {
   gap: 2px;
@@ -557,7 +557,7 @@
   gap: 2px;
 }
 .editorial-gallery .tag-chip {
-  font: 400 8px/var(--type-12) var(--org-font-ui);
+  font: 400 var(--type-11)/var(--type-12) var(--org-font-ui);
   border-color: var(--line);
   background: var(--section-chip-background);
   color: var(--section-ink);
@@ -596,7 +596,7 @@
   padding: 14px 0 var(--spacing-4);
   border-top: 1px solid var(--line);
   color: var(--section-muted);
-  font-size: 7px;
+  font-size: var(--type-11);
   line-height: 1.4;
   letter-spacing: 0.9px;
   text-transform: uppercase;
@@ -608,7 +608,7 @@
   grid-column: 2;
   grid-row: 3;
   padding: var(--spacing-1) 2px 0;
-  font-size: 8px;
+  font-size: var(--type-11);
   color: var(--ink-muted);
   align-items: center;
   gap: var(--spacing-3);
@@ -634,14 +634,14 @@
     padding: 7px;
   }
   .editorial-gallery .editing-mode-toggles .photo-install-toggle {
-    font-size: 8px;
+    font-size: var(--type-11);
     gap: 5px;
   }
   .editorial-gallery .photo-install-state {
     min-width: 23px;
   }
   .editorial-gallery .search input {
-    font-size: 8px;
+    font-size: var(--type-11);
   }
   .editorial-gallery .masthead {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 400px) minmax(0, 1fr);

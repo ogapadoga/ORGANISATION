@@ -16,7 +16,7 @@
   padding: 2px 7px;
   border-radius: 9px;
   background: var(--org-hover-wash);
-  font-size: 10px;
+  font-size: var(--type-11);
 }
 .ui-theme-options {
   display: flex;

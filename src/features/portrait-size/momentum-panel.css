@@ -95,7 +95,7 @@
 .momentum-current {
   display: block;
   color: var(--ink-muted);
-  font-size: 10px;
+  font-size: var(--type-11);
   margin: var(--spacing-1) 0 var(--spacing-3);
 }
 .momentum-control {
