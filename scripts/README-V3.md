@@ -28,7 +28,7 @@ These suites write their named `*-native.json` reports and screenshots under `ev
 
 The V2 verification guide and earlier release scripts are retained as historical references. The historical production smoke tests and V1 native, import, stress and release scripts refer to earlier builds or storage layouts. Use the current entry points above for V3.
 
-`node scripts/native-portrait-dialogs.mjs src-tauri/target/release/organisation-v3.exe` checks profile rating save/reopen, review image scaling, portrait form focus and fit, and palette grouping and keyboard focus in both themes at 1520x940 and 1180x720. It captures these dialogs under `evidence/stabilization`. For before-only captures against the preceding build, set `PORTRAIT_CAPTURE_BEFORE=1` for that command; the default run requires all new behaviours.
+`node scripts/native-portrait-dialogs.mjs src-tauri/target/release/organisation-v3.exe` checks Profile-to-Review decision consistency and Review-to-Profile rating/decision persistence, review image scaling, portrait form focus and fit, and palette grouping and keyboard focus in both themes at 1520x940 and 1180x720. It captures these dialogs under `evidence/stabilization`. For before-only captures against the preceding build, set `PORTRAIT_CAPTURE_BEFORE=1` for that command; the default run requires all new behaviours.
 
 `node scripts/native-page-polish.mjs src-tauri/target/release/organisation-v3.exe` checks Appearance and Backups scroll ownership, Feedback editor visibility and Boards mode exclusivity, and captures every Studio tab in both themes at 1520x940 and 1180x720 using a disposable profile.
 

@@ -72,6 +72,23 @@ try {
         .click();
       const review = page.getByRole("dialog", { name: "Portrait review" });
       await review.waitFor();
+      if (!before) {
+        await expect(
+          review.getByRole("button", { name: "Pick", exact: true }),
+        ).toHaveAttribute("aria-pressed", "true");
+        await review
+          .getByRole("combobox", { name: "Portrait rating" })
+          .selectOption("4");
+        await expect(
+          review.getByRole("button", { name: "Reject", exact: true }),
+        ).toBeEnabled();
+        await review
+          .getByRole("button", { name: "Reject", exact: true })
+          .click();
+        await expect(
+          review.getByRole("button", { name: "Reject", exact: true }),
+        ).toHaveAttribute("aria-pressed", "true");
+      }
       await pause(700);
       await shot(prefix + "-review");
       if (!before) {
@@ -126,8 +143,11 @@ try {
         await page.locator(".portrait").first().focus();
         await page.keyboard.press("Enter");
         await expect(
-          profile.getByRole("button", { name: "Pick", exact: true }),
+          profile.getByRole("button", { name: "Reject", exact: true }),
         ).toHaveAttribute("aria-pressed", "true");
+        await expect(
+          profile.getByRole("combobox", { name: "Portrait rating" }),
+        ).toHaveValue("4");
         await page.keyboard.press("Escape");
       }
       await page
@@ -191,7 +211,7 @@ try {
   report.checks.push(
     process.env.PORTRAIT_CAPTURE_BEFORE === "1"
       ? "Before captures"
-      : "Profile rating save and reopen; review image size; Name focus and form fit; palette grouping, thumbnails and keyboard focus",
+      : "Profile-to-Review decision and Review-to-Profile rating/decision persistence; review image size; Name focus and form fit; palette grouping, thumbnails and keyboard focus",
   );
   assert.deepEqual(report.errors, []);
   report.status = "PASS";
