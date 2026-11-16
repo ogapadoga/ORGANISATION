@@ -1,3 +1,5 @@
+import { Icon } from "../../components/Icon";
+import { PageHeader } from "../../components/PageHeader";
 import { ThemePreview } from "./ThemePreview";
 import { useMemo, useRef, useState } from "react";
 import { ThemeEditor } from "./ThemeEditor";
@@ -16,8 +18,6 @@ export function TagsHub({
   onSort,
   people,
   onOpen,
-  onBack,
-  onCustomise,
   onRoom,
   onSaved,
   visibility,
@@ -108,35 +108,20 @@ export function TagsHub({
     );
   return (
     <div className="tags-hub">
-      <aside className="tags-sidebar">
-        <span className="tags-brand">ORGANISATION</span>
-        <nav aria-label="Tag navigation">
-          <button onClick={onBack}>← Portraits</button>
-          <button onClick={onRoom}>Room</button>
-          <button aria-current="page">Tags</button>
-          <button onClick={onCustomise}>Customise</button>
-        </nav>
-        <p>
-          One catalogue.
-          <br />
-          Many collections.
-        </p>
-      </aside>
       <main className="tags-hub-main" aria-label="Tags Hub">
-        <header className="tags-hub-heading">
-          <div>
-            <span className="tag-eyebrow">YOUR COLLECTIONS</span>
-            <h1>Tags</h1>
-            <p>People can belong in more than one story.</p>
-          </div>
-          <div>
-            <button onClick={onRoom}>Room view</button>
-            <button onClick={() => setPicking(true)}>Tag people</button>
-            <button className="primary" onClick={() => setEditing(null)}>
-              + Add tag
-            </button>
-          </div>
-        </header>
+        <PageHeader
+          title="Tags"
+          description="People can belong in more than one story."
+          actions={
+            <>
+              <button onClick={onRoom}>Room view</button>
+              <button onClick={() => setPicking(true)}>Tag people</button>
+              <button className="primary" onClick={() => setEditing(null)}>
+                + Add tag
+              </button>
+            </>
+          }
+        />
         <div className="tags-hub-tools">
           <input
             aria-label="Search all tags"
@@ -279,6 +264,7 @@ export function TagsHub({
                   <button onClick={() => setEditing(t)}>Edit</button>
                   <button
                     aria-label={`${t.pinned ? "Unpin" : "Pin"} ${t.name}`}
+                    aria-pressed={t.pinned}
                     onClick={async () => {
                       try {
                         await tagsApi.save({ ...t, pinned: !t.pinned });
@@ -288,7 +274,7 @@ export function TagsHub({
                       }
                     }}
                   >
-                    {t.pinned ? "★" : "☆"}
+                    <Icon name="pin" />
                   </button>
                   <button
                     aria-label={`More options for ${t.name}`}

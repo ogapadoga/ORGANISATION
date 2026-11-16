@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import {
   useEffect,
   useRef,
@@ -85,7 +86,7 @@ export function Modal({
       <div className="dialog-heading">
         <h2>{title}</h2>
         <button type="button" aria-label="Close dialog" onClick={onClose}>
-          ×
+          <Icon name="close" size={16} />
         </button>
       </div>
       {children}

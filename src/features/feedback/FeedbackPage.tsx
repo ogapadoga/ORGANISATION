@@ -1,3 +1,5 @@
+import { Icon } from "../../components/Icon";
+import { PageHeader } from "../../components/PageHeader";
 import {
   useCallback,
   useEffect,
@@ -159,13 +161,7 @@ function NoteEditor({
     </section>
   );
 }
-export function FeedbackPage({
-  onBack,
-  onBackups,
-}: {
-  onBack: () => void;
-  onBackups: () => void;
-}) {
+export function FeedbackPage() {
   const [notes, setNotes] = useState<FeedbackNote[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
@@ -285,85 +281,76 @@ export function FeedbackPage({
     });
   return (
     <main className="feedback-page" aria-label="Feedback">
-      <header className="feedback-header">
-        <span className="feedback-brand">ORGANISATION</span>
-        <div>
-          <button
-            disabled={busy}
-            onClick={() => void run(async () => onBackups())}
-          >
-            Backup & Restore
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => void run(async () => onBack())}
-          >
-            ← Portraits
-          </button>
-        </div>
-      </header>
-      <div className="feedback-heading">
-        <div>
-          <h1>Feedback</h1>
-          <p>Keep ideas and development notes in one place.</p>
-        </div>
-        <button className="primary" disabled={busy || !loaded} onClick={create}>
-          + New note
-        </button>
-      </div>
-      <nav
-        className="feedback-tabs"
-        role="tablist"
-        aria-label="Feedback categories"
-      >
-        {[{ id: "all", name: "All", colour: "#e6edf6" }, ...categories].map(
-          (c) => (
+      <PageHeader
+        title="Feedback"
+        description="Keep ideas and development notes in one place."
+        actions={
+          <>
             <button
-              key={c.id}
-              role="tab"
-              id={`feedback-tab-${c.id}`}
-              aria-controls="feedback-notes-panel"
-              aria-selected={category === c.id}
-              tabIndex={category === c.id ? 0 : -1}
-              style={{ "--feedback-accent": c.colour } as CSSProperties}
-              onClick={() => setCategory(c.id as Category | "all")}
-              onKeyDown={(event) => {
-                if (
-                  !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
-                    event.key,
-                  )
-                )
-                  return;
-                event.preventDefault();
-                const tabs = Array.from(
-                  event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                    '[role="tab"]',
-                  ),
-                );
-                const index = tabs.indexOf(event.currentTarget);
-                const target =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? tabs.length - 1
-                      : (index +
-                          (event.key === "ArrowRight" ? 1 : -1) +
-                          tabs.length) %
-                        tabs.length;
-                tabs[target].click();
-                tabs[target].focus();
-              }}
+              className="primary"
+              disabled={busy || !loaded}
+              onClick={create}
             >
-              {c.name}
-              <span>
-                {c.id === "all"
-                  ? scope.length
-                  : scope.filter((item) => item.category === c.id).length}
-              </span>
+              + New note
             </button>
-          ),
-        )}
-      </nav>
+          </>
+        }
+        tabs={
+          <nav
+            className="feedback-tabs"
+            role="tablist"
+            aria-label="Feedback categories"
+          >
+            {[{ id: "all", name: "All", colour: "#e6edf6" }, ...categories].map(
+              (c) => (
+                <button
+                  key={c.id}
+                  role="tab"
+                  id={`feedback-tab-${c.id}`}
+                  aria-controls="feedback-notes-panel"
+                  aria-selected={category === c.id}
+                  tabIndex={category === c.id ? 0 : -1}
+                  style={{ "--feedback-accent": c.colour } as CSSProperties}
+                  onClick={() => setCategory(c.id as Category | "all")}
+                  onKeyDown={(event) => {
+                    if (
+                      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                        event.key,
+                      )
+                    )
+                      return;
+                    event.preventDefault();
+                    const tabs = Array.from(
+                      event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                        '[role="tab"]',
+                      ),
+                    );
+                    const index = tabs.indexOf(event.currentTarget);
+                    const target =
+                      event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : (index +
+                              (event.key === "ArrowRight" ? 1 : -1) +
+                              tabs.length) %
+                            tabs.length;
+                    tabs[target].click();
+                    tabs[target].focus();
+                  }}
+                >
+                  {c.name}
+                  <span>
+                    {c.id === "all"
+                      ? scope.length
+                      : scope.filter((item) => item.category === c.id).length}
+                  </span>
+                </button>
+              ),
+            )}
+          </nav>
+        }
+      />
       <div className="feedback-tools">
         <input
           type="search"
@@ -564,7 +551,9 @@ export function FeedbackPage({
           />
         ) : (
           <section className="feedback-editor feedback-editor-empty">
-            <span aria-hidden="true">✎</span>
+            <span aria-hidden="true">
+              <Icon name="notes" size={40} />
+            </span>
             <h2>Your development notebook</h2>
             <p>
               Select a note to edit, or create a new one.

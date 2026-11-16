@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import { SmartRoomDoors } from "../power/RoomsPanel";
 import { useMemo, useState } from "react";
 import type { TagSnapshot } from "./types";
@@ -9,9 +10,7 @@ export function RoomPage({
   data,
   hidden,
   onOpen,
-  onPortraits,
   onTags,
-  onCustomise,
   onSmartRoom,
 }: {
   onSmartRoom?: (id: string) => void;
@@ -39,32 +38,24 @@ export function RoomPage({
   );
   return (
     <div className="room-page" hidden={hidden}>
-      <header className="room-topbar">
-        <span className="tags-brand">ORGANISATION</span>
-        <nav aria-label="Room navigation">
-          <button aria-current="page">Room</button>
-          <button onClick={onPortraits}>Portraits</button>
-          <button onClick={onTags}>Tags</button>
-          <button onClick={onCustomise}>Customise</button>
-        </nav>
-      </header>
       <main className="room-main" aria-label="Room">
-        <header className="room-heading">
-          <div>
-            <span className="tag-eyebrow">A PLACE FOR EVERY WORLD</span>
-            <h1>Room</h1>
-            <p>Choose a doorway. Step into a different atmosphere.</p>
-          </div>
-          <label className="room-search">
-            Find a collection
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search names or themes…"
-            />
-          </label>
-        </header>
+        <PageHeader
+          title="Room"
+          description="Choose a doorway. Step into a different atmosphere."
+          actions={
+            <>
+              <label className="room-search">
+                Find a collection
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search names or themes…"
+                />
+              </label>
+            </>
+          }
+        />
         {onSmartRoom && <SmartRoomDoors onOpen={onSmartRoom} />}
         <div className="room-directory-heading">
           <span>Your doorways</span>

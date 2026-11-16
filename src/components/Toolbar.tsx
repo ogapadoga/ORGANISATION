@@ -1,3 +1,4 @@
+import { PageHeader } from "./PageHeader";
 import { useEffect, useRef } from "react";
 import type { Section } from "../types/domain";
 import { Icon } from "./Icon";
@@ -84,22 +85,21 @@ export function Toolbar(p: ToolbarProps) {
   }, []);
   if (p.laptop)
     return (
-      <header className="masthead v2-masthead">
-        <div className="v2-heading">
-          <span className="v2-eyebrow">YOUR PERSONAL ARCHIVE · LAPTOP</span>
-          <h1>
-            Portrait catalogue<span>.</span>
-          </h1>
-          <p>Your portable visual archive.</p>
-        </div>
-        <div className="v2-header-actions">
-          <button className="v2-secondary" onClick={p.onBackups}>
-            Transfer workspace…
-          </button>
-          <button className="v2-primary" onClick={p.onAdd}>
-            Add portrait
-          </button>
-        </div>
+      <div className="masthead v2-masthead">
+        <PageHeader
+          title="Portrait catalogue."
+          description="Your portable visual archive."
+          actions={
+            <>
+              <button className="v2-secondary" onClick={p.onBackups}>
+                Transfer workspace…
+              </button>
+              <button className="v2-primary" onClick={p.onAdd}>
+                Add portrait
+              </button>
+            </>
+          }
+        />
         <div className="v2-catalogue-bar">
           <span>{p.portraitCount} portraits · 3 sections</span>
           <label className="search">
@@ -120,25 +120,24 @@ export function Toolbar(p: ToolbarProps) {
           />
           <button onClick={p.onResetView}>Reset view</button>
         </div>
-      </header>
+      </div>
     );
   return (
-    <header className="masthead v2-masthead">
-      <div className="v2-heading">
-        <span className="v2-eyebrow">YOUR PERSONAL ARCHIVE</span>
-        <h1>
-          Portrait catalogue<span>.</span>
-        </h1>
-        <p>A place for every face. A little room to discover.</p>
-      </div>
-      <div className="v2-header-actions">
-        <button className="v2-secondary" onClick={p.onImportImages}>
-          <Icon name="folder" size={16} /> Import images
-        </button>
-        <button className="v2-primary" onClick={p.onAdd}>
-          <Icon name="plus" size={17} /> Add portrait
-        </button>
-      </div>
+    <div className="masthead v2-masthead">
+      <PageHeader
+        title="Portrait catalogue."
+        description="A place for every face. A little room to discover."
+        actions={
+          <>
+            <button className="v2-secondary" onClick={p.onImportImages}>
+              <Icon name="folder" size={16} /> Import images
+            </button>
+            <button className="v2-primary" onClick={p.onAdd}>
+              <Icon name="plus" size={17} /> Add portrait
+            </button>
+          </>
+        }
+      />
       <div className="v2-catalogue-bar">
         <nav aria-label="Section focus">
           <button
@@ -182,7 +181,7 @@ export function Toolbar(p: ToolbarProps) {
           />
           {p.query && (
             <button aria-label="Clear search" onClick={() => p.onQuery("")}>
-              ×
+              <Icon name="close" size={16} />
             </button>
           )}
         </label>
@@ -319,6 +318,6 @@ export function Toolbar(p: ToolbarProps) {
           </details>
         </div>
       </div>
-    </header>
+    </div>
   );
 }

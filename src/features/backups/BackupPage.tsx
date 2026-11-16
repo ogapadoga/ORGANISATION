@@ -1,5 +1,5 @@
+import { PageHeader } from "../../components/PageHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "../../components/Icon";
 import { Modal } from "../../components/Modal";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { backups, type BackupSummary, type RestoreResult } from "./service";
@@ -18,7 +18,6 @@ export function BackupPage({
   laptop = false,
   beforeTransfer,
   settings,
-  onNavigate,
   onChange,
   onRestored,
   onNotice,
@@ -107,55 +106,32 @@ export function BackupPage({
     });
   return (
     <div className="backup-page">
-      <header className="backup-brand">ORGANISATION</header>
       <div className="backup-layout">
-        <nav className="backup-nav" aria-label="Backup navigation">
-          <button onClick={() => onNavigate("portraits")}>
-            <Icon name="grid" size={22} /> Portraits
-          </button>
-          <button aria-current="page">
-            <Icon name="folder" size={22} />{" "}
-            {laptop ? "Transfer workspace" : "Backup & Restore"}
-          </button>
-          {!laptop && (
-            <button onClick={() => onNavigate("customise")}>
-              <Icon name="sliders" size={22} /> Customise
-            </button>
-          )}
-          <p>
-            Your linked folders stay untouched. Backups store their paths as
-            references.
-          </p>
-        </nav>
         <main className="backup-panel" aria-label="Backup and restore">
-          <div className="backup-title-row">
-            <div>
-              <small>LOCAL CATALOGUE SAFETY</small>
-              <h1>{laptop ? "Transfer workspace" : "Backup & Restore"}</h1>
-              <p>
-                Keep names, app-managed photos, folder links, tags, Boards and
-                Feedback notes together with your appearance settings.
-              </p>
-            </div>
-            <div className="backup-primary-actions">
-              <button
-                disabled={!!busy}
-                onClick={() =>
-                  void run("Creating backup…", async () => {
-                    await beforeTransfer?.();
-                    await backups.create();
-                    onNotice("Backup created and verified.");
-                    await refresh();
-                  })
-                }
-              >
-                + Create backup
-              </button>
-              <button disabled={!!busy} onClick={() => void choose()}>
-                Open backup…
-              </button>
-            </div>
-          </div>
+          <PageHeader
+            title={laptop ? "Transfer workspace" : "Backup & Restore"}
+            description="Keep your catalogue, media and appearance settings together."
+            actions={
+              <>
+                <button
+                  disabled={!!busy}
+                  onClick={() =>
+                    void run("Creating backup…", async () => {
+                      await beforeTransfer?.();
+                      await backups.create();
+                      onNotice("Backup created and verified.");
+                      await refresh();
+                    })
+                  }
+                >
+                  + Create backup
+                </button>
+                <button disabled={!!busy} onClick={() => void choose()}>
+                  Open backup…
+                </button>
+              </>
+            }
+          />
           <section
             className="backup-automatic"
             aria-label="Three-column transfer"

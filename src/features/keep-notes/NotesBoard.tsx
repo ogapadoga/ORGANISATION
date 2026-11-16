@@ -1,3 +1,4 @@
+import { Icon } from "../../components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { registerNotesFlush } from "./draft";
@@ -223,7 +224,7 @@ function NoteEditor({
             aria-pressed={value.pinned}
             onClick={() => update({ ...draft.current, pinned: !value.pinned })}
           >
-            {value.pinned ? "★ Pinned" : "☆ Pin"}
+            <Icon name="pin" /> {value.pinned ? "Pinned" : "Pin"}
           </button>
         </div>
         <textarea
@@ -274,7 +275,7 @@ function NoteEditor({
                   })
                 }
               >
-                ×
+                <Icon name="close" size={16} />
               </button>
             </div>
           ))}
@@ -488,7 +489,7 @@ export function NotesBoard({
               setLabel("");
             }}
           >
-            ☀ Notes
+            <Icon name="notes" /> Notes
           </button>
           <button
             aria-pressed={view === "pinned"}
@@ -497,7 +498,7 @@ export function NotesBoard({
               setLabel("");
             }}
           >
-            ★ Pinned
+            <Icon name="pin" /> Pinned
           </button>
           <button
             aria-pressed={view === "archive"}
@@ -506,7 +507,7 @@ export function NotesBoard({
               setLabel("");
             }}
           >
-            ▤ Archive
+            <Icon name="archive" /> Archive
           </button>
           <button
             aria-pressed={view === "trash"}
@@ -515,7 +516,7 @@ export function NotesBoard({
               setLabel("");
             }}
           >
-            ♲ Trash
+            <Icon name="trash" /> Trash
           </button>
           <h3>Labels</h3>
           {labels.map((l) => (
@@ -545,7 +546,7 @@ export function NotesBoard({
                 aria-label="New checklist"
                 onClick={() => setEditor(newNote(true))}
               >
-                ☑ New list
+                <Icon name="check" size={16} /> New list
               </button>
             </div>
           )}
@@ -584,7 +585,11 @@ export function NotesBoard({
                   onClick={() => setEditor(n)}
                   aria-label={`Edit ${n.title || "Untitled note"}`}
                 >
-                  {n.pinned && <span className="note-pin">★</span>}
+                  {n.pinned && (
+                    <span className="note-pin">
+                      <Icon name="pin" />
+                    </span>
+                  )}
                   {n.title && <h3>{n.title}</h3>}
                   {n.body && <p>{n.body}</p>}
                   {!n.title && !n.body && !n.items.length && (
@@ -685,7 +690,7 @@ export function NotesBoard({
           )}
           {loaded && !shown.length && (
             <div className="notes-empty">
-              <span>☀</span>
+              <Icon name="notes" size={40} />
               <h2>
                 {query || label
                   ? "No matching notes"

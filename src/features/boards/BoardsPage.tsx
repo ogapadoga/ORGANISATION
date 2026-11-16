@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import {
   useCallback,
   useDeferredValue,
@@ -28,9 +29,7 @@ import type { PhotoInstallationMode } from "../photo-installation/usePhotoInstal
 export function BoardsPage({
   name,
   savedSort,
-  onBack,
   onSettingsSaved,
-  onCustomise,
   hidden,
   installation,
   naming,
@@ -157,81 +156,64 @@ export function BoardsPage({
   const menuIndex = items.findIndex((p) => p.id === menu?.id);
   return (
     <div className="app boards-page" hidden={hidden}>
-      <header className="masthead boards-header">
-        <div className="brand">
-          <span>PORTRAITS</span>
-          <small>People. Organized.</small>
-          <button className="page-link" onClick={onBack}>
-            ‹ Portraits
-          </button>
-          <button className="page-link" onClick={onCustomise}>
-            Customise
-          </button>
-          <span className="boards-category" title={name}>
-            {name}
-          </span>
-        </div>
-        <div className="title-column">
-          <h1>ORGANISATION</h1>
-        </div>
-        <div className="top-actions">
-          <EditingModeToggles
-            installation={installation}
-            naming={naming}
-            linking={linking}
-          />
-          <button
-            className="icon-button"
-            aria-label="Category settings"
-            title="Rename category"
-            onClick={() => setSettings(true)}
-          >
-            <Icon name="settings" />
-          </button>
-          <button
-            className="icon-button"
-            aria-label="Show portraits"
-            title="Show portraits"
-            onClick={onBack}
-          >
-            <Icon name="grid" />
-          </button>
-        </div>
-        <label className="search boards-search">
-          <Icon name="search" />
-          <input
-            aria-label="Search boards"
-            placeholder="Search boards…"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              if (scrollRef.current) scrollRef.current.scrollTop = 0;
-            }}
-          />
-          {query && (
-            <button aria-label="Clear search" onClick={() => setQuery("")}>
-              ×
-            </button>
-          )}
-        </label>
-        <div className="tools boards-tools">
-          <label className="board-sort">
-            <span>Sort by:</span>
-            <select
-              aria-label="Sort items"
-              value={sort}
-              onChange={(e) => changeSort(e.target.value as BoardSort)}
-            >
-              <option value="updated">Recently updated</option>
-              <option value="manual">Manual order</option>
-              <option value="title">Title A–Z</option>
-            </select>
+      <div className="boards-header">
+        <PageHeader
+          title={name}
+          actions={
+            <>
+              <EditingModeToggles
+                installation={installation}
+                naming={naming}
+                linking={linking}
+              />
+              <button
+                className="icon-button"
+                aria-label="Category settings"
+                title="Rename category"
+                onClick={() => setSettings(true)}
+              >
+                <Icon name="settings" />
+              </button>
+            </>
+          }
+        />
+        <div className="boards-toolbar">
+          <label className="search boards-search">
+            <Icon name="search" />
+            <input
+              aria-label="Search boards"
+              placeholder="Search boards…"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (scrollRef.current) scrollRef.current.scrollTop = 0;
+              }}
+            />
+            {query && (
+              <button aria-label="Clear search" onClick={() => setQuery("")}>
+                <Icon name="close" size={16} />
+              </button>
+            )}
           </label>
-          <button className="add-button" onClick={() => setEditing(null)}>
-            <Icon name="plus" /> New item
-          </button>
+          <div className="tools boards-tools">
+            <label className="board-sort">
+              <span>Sort by:</span>
+              <select
+                aria-label="Sort items"
+                value={sort}
+                onChange={(e) => changeSort(e.target.value as BoardSort)}
+              >
+                <option value="updated">Recently updated</option>
+                <option value="manual">Manual order</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </label>
+            <button className="add-button" onClick={() => setEditing(null)}>
+              <Icon name="plus" /> New item
+            </button>
+          </div>
         </div>
-      </header>
+      </div>
       <main
         className="boards-scroll"
         aria-label={name}

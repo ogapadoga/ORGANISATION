@@ -1,0 +1,203 @@
+/* Shared shell chrome, after feature styles so page headings have one geometry. */
+.archive-shell .page-header {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 var(--spacing-5);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.archive-shell .page-header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-5);
+  min-height: 80px;
+}
+.archive-shell .page-header-copy {
+  min-width: 0;
+}
+.archive-shell .page-header h1 {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font: var(--org-heading-weight) var(--type-28)/1.2 var(--org-font-display);
+  letter-spacing: -0.4px;
+  color: var(--ink);
+}
+.archive-shell .page-header p {
+  margin: var(--spacing-2) 0 0;
+  font: var(--type-12)/1.5 var(--org-font-ui);
+  color: var(--ink-muted);
+}
+.page-header-eyebrow {
+  display: block;
+  margin-bottom: var(--spacing-2);
+  font-size: var(--type-11);
+  color: var(--ink-muted);
+}
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.page-header-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-height: 32px;
+  padding: var(--spacing-2) var(--spacing-3);
+}
+.page-header-tabs {
+  margin-top: var(--spacing-3);
+}
+.archive-shell .page-header-tabs nav {
+  margin: 0;
+}
+.archive-shell .v2-masthead {
+  grid-template-rows: 108px 49px 46px;
+}
+.archive-shell .v2-masthead > .page-header {
+  grid-column: 1/-1;
+  margin: 0;
+  align-self: center;
+}
+.archive-shell .boards-header {
+  display: block;
+  padding: var(--spacing-5) 0;
+}
+.archive-shell .boards-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+.archive-shell .boards-toolbar .search {
+  width: min(360px, 50%);
+  margin: 0;
+}
+.archive-shell .boards-tools {
+  display: flex;
+  gap: var(--spacing-2);
+}
+.archive-shell .boards-page {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.archive-shell .backup-panel,
+.archive-shell .customise-panel {
+  padding: var(--spacing-5);
+}
+.archive-shell .backup-layout,
+.archive-shell .customise-layout {
+  padding-top: var(--spacing-5);
+}
+.archive-shell .room-main {
+  padding-top: var(--spacing-5);
+}
+.archive-rail {
+  padding-top: var(--spacing-4);
+}
+.archive-brand {
+  margin-bottom: var(--spacing-4);
+}
+.archive-command {
+  margin-bottom: var(--spacing-2);
+  flex-shrink: 0;
+}
+.archive-nav-label {
+  margin-top: var(--spacing-3);
+  margin-bottom: var(--spacing-1);
+}
+.archive-nav-item {
+  min-height: 34px;
+  padding: var(--spacing-2) var(--spacing-3);
+  margin: 1px 0;
+}
+.archive-rail-bottom {
+  padding-top: var(--spacing-3);
+  flex-shrink: 0;
+}
+.archive-rail button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.rail-chevron-back {
+  display: inline-flex;
+  transform: rotate(180deg);
+}
+.archive-rail.is-collapsed .archive-brand {
+  margin-bottom: var(--spacing-4);
+}
+.archive-rail.is-collapsed .archive-nav-item {
+  min-height: 36px;
+  padding: var(--spacing-2);
+}
+.archive-rail.is-collapsed .archive-rail-bottom {
+  margin-top: var(--spacing-2);
+  padding: 0;
+}
+.archive-rail.is-collapsed .archive-rail-actions {
+  margin-top: 0;
+}
+@media (max-height: 760px) {
+  .archive-rail {
+    padding-top: var(--spacing-3);
+    padding-bottom: var(--spacing-3);
+  }
+  .archive-brand {
+    margin-bottom: var(--spacing-3);
+  }
+  .archive-nav-label {
+    font-size: 0;
+    height: 1px;
+    background: var(--line);
+    margin: var(--spacing-2) var(--spacing-3);
+  }
+  .archive-local {
+    padding-top: var(--spacing-2);
+  }
+  .archive-rail-bottom {
+    padding-top: var(--spacing-2);
+  }
+}
+@media (max-width: 1200px) {
+  .page-header-main {
+    flex-wrap: wrap;
+    padding-block: var(--spacing-2);
+  }
+  .archive-shell .page-header h1 {
+    font-size: var(--type-28);
+  }
+  .page-header-actions {
+    gap: var(--spacing-1);
+  }
+}
+.chevron-down {
+  display: inline-flex;
+  transform: rotate(90deg);
+}
+.archive-rail.is-collapsed .archive-rail-actions > button:first-child {
+  display: inline-flex;
+}
+.archive-rail.is-collapsed .archive-rail-actions {
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+.archive-rail.is-collapsed .archive-rail-actions button {
+  min-height: 32px;
+}
+.note-nav button,
+.note-editor-top button {
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.page-header-actions svg {
+  flex-shrink: 0;
+}
+.page-header-actions .icon-button {
+  padding: 6px;
+}

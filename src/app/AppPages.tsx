@@ -275,12 +275,7 @@ export function AppPages({ model }: { model: AppModel }) {
           onClose={() => setKeepNotes(false)}
         />
       )}
-      {page === "feedback" && (
-        <FeedbackPage
-          onBack={() => navigate("portraits")}
-          onBackups={() => navigate("backups")}
-        />
-      )}
+      {page === "feedback" && <FeedbackPage />}
       <DialogHost model={model} slot="closing" />
       {notice && (
         <div className="toast" role="status" onClick={() => setNotice("")}>

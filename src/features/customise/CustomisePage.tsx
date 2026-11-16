@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import { useId, useState, type CSSProperties } from "react";
 import type { Section } from "../../types/domain";
 import { Icon } from "../../components/Icon";
@@ -85,7 +86,9 @@ function ColourControl({
             }
           }}
         />
-        <span aria-hidden="true">⌄</span>
+        <span className="chevron-down">
+          <Icon name="chevron" size={16} />
+        </span>
       </div>
       {palette && (
         <>
@@ -96,7 +99,10 @@ function ColourControl({
             aria-controls={`${id}-palette`}
             onClick={() => setPaletteOpen((open) => !open)}
           >
-            Choose from 36 pastels <span aria-hidden="true">⌄</span>
+            Choose from 36 pastels{" "}
+            <span className="chevron-down">
+              <Icon name="chevron" size={16} />
+            </span>
           </button>
           {paletteOpen && (
             <div
@@ -182,8 +188,6 @@ function Slider({
 export function CustomisePage({
   sections,
   settings,
-  boardsName,
-  onNavigate,
   onSettings,
   onChange,
   onFlush,
@@ -203,34 +207,17 @@ export function CustomisePage({
   const a = appearance(settings);
   return (
     <div className="customise-page">
-      <header className="customise-brand">
-        <span>ORGANISATION</span>
-      </header>
       <div className="customise-layout">
-        <nav className="customise-nav" aria-label="Application pages">
-          <button onClick={() => onNavigate("room")}>
-            <Icon name="grid" size={24} />
-            Room
-          </button>
-          <button onClick={() => onNavigate("portraits")}>
-            <Icon name="grid" size={24} />
-            Portraits
-          </button>
-          <button onClick={() => onNavigate("boards")}>
-            <Icon name="folder" size={24} />
-            {boardsName}
-          </button>
-          <button aria-current="page">
-            <Icon name="sliders" size={24} />
-            Customise
-          </button>
-          <button onClick={() => onNavigate("tags")}>◇ Tags</button>
-          <button onClick={onSettings}>
-            <Icon name="settings" size={24} />
-            Settings
-          </button>
-        </nav>
         <main className="customise-panel" aria-label="Customise appearance">
+          <PageHeader
+            title="Appearance"
+            description="Make this archive your own."
+            actions={
+              <button onClick={onSettings}>
+                <Icon name="settings" /> Settings
+              </button>
+            }
+          />
           <section aria-labelledby="interface-theme-heading">
             <h2 id="interface-theme-heading">Interface theme</h2>
             <p>

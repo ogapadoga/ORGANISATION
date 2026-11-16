@@ -520,9 +520,6 @@
 .archive-shell .tags-hub {
   grid-template-columns: minmax(0, 1fr);
 }
-.archive-shell :is(.tags-sidebar, .backup-nav, .customise-nav) {
-  display: none;
-}
 .archive-shell :is(.backup-layout, .customise-layout) {
   grid-template-columns: minmax(0, 1fr);
 }

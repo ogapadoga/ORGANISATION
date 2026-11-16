@@ -1,3 +1,4 @@
+import { PageHeader } from "../../components/PageHeader";
 import { useState } from "react";
 import type { Portrait, Section } from "../../types/domain";
 import type { Tag } from "../tags/types";
@@ -26,7 +27,6 @@ export function PowerPage({
   sections,
   tags,
   workspace,
-  onBack,
   onProfile,
   onReview,
 }: {
@@ -43,25 +43,24 @@ export function PowerPage({
     [tab, setTab] = useState<PowerTab>(initialTab);
   return (
     <div className="power-page">
-      <header>
-        <button onClick={onBack}>← Portraits</button>
-        <span>ORGANISATION</span>
-        <span>{power.busy ? "Saving / working…" : "Saved locally"}</span>
-      </header>
-      <h1>Studio tools</h1>
-      <nav aria-label="Studio tool sections" role="tablist">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            disabled={power.busy}
-            onClick={() => setTab(t.id)}
-          >
-            {t.name}
-          </button>
-        ))}
-      </nav>
+      <PageHeader
+        title="Studio tools"
+        tabs={
+          <nav aria-label="Studio tool sections" role="tablist">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                role="tab"
+                aria-selected={tab === t.id}
+                disabled={power.busy}
+                onClick={() => setTab(t.id)}
+              >
+                {t.name}
+              </button>
+            ))}
+          </nav>
+        }
+      />
       {power.error && <p role="alert">{power.error}</p>}
       {tab === "projects" && (
         <ProjectsPanel

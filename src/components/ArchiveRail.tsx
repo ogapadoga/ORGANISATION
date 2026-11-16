@@ -1,5 +1,5 @@
 import type { AppPage } from "../app/useAppNavigation";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { SidebarResizeHandle } from "../features/sidebar/SidebarResizeHandle";
 import type { ToolbarProps } from "./Toolbar";
 
@@ -38,7 +38,7 @@ export function ArchiveRail({
 }) {
   const link = (
     label: string,
-    icon: "grid" | "folder" | "sliders",
+    icon: IconName,
     action: () => void,
     active = false,
     badge?: number,
@@ -74,6 +74,7 @@ export function ArchiveRail({
         className="archive-command"
         onClick={onCommands}
         aria-label="Quick search"
+        title="Quick search"
       >
         <Icon name="search" size={16} />
         <span>Find anything</span>
@@ -83,7 +84,7 @@ export function ArchiveRail({
         <p className="archive-nav-label">YOUR ARCHIVE</p>
         {link(
           "Catalogue",
-          "grid",
+          "catalogue",
           () => onNavigate("portraits"),
           page === "portraits",
           count,
@@ -92,24 +93,24 @@ export function ArchiveRail({
           <>
             {link(
               "Collections",
-              "folder",
+              "collections",
               onTags,
               page === "tags" || page === "room",
               collections,
             )}
             {link(
               boardsName,
-              "folder",
+              "boards",
               () => onNavigate("boards"),
               page === "boards",
             )}
-            {link("Studio", "sliders", onStudio, page === "power")}
+            {link("Studio", "studio", onStudio, page === "power")}
             <p className="archive-nav-label">WORKSPACE</p>
-            {link("Director’s Desk", "grid", onDirector)}
-            {link("Notes", "folder", onNotes)}
+            {link("Director’s Desk", "desk", onDirector)}
+            {link("Notes", "notes", onNotes)}
             {link(
               "Feedback",
-              "sliders",
+              "feedback",
               () => onNavigate("feedback"),
               page === "feedback",
             )}
@@ -118,44 +119,56 @@ export function ArchiveRail({
         <p className="archive-nav-label">LIBRARY CARE</p>
         {link(
           "Backups & recovery",
-          "folder",
+          "backup",
           () => onNavigate("backups"),
           page === "backups",
         )}
         {!laptop &&
           link(
             "Appearance",
-            "sliders",
+            "appearance",
             () => onNavigate("customise"),
             page === "customise",
           )}
-        {link("Settings", "sliders", onSettings)}
+        {link("Settings", "settings", onSettings)}
       </nav>
       <div className="archive-rail-bottom">
-        <div className="archive-local">
-          <i aria-hidden="true" />
-          <div>
-            <strong>Local library</strong>
-            <span>Offline. Yours to keep.</span>
+        {!sidebar.collapsed && (
+          <div className="archive-local">
+            <i aria-hidden="true" />
+            <div>
+              <strong>Local library</strong>
+              <span>Offline. Yours to keep.</span>
+            </div>
           </div>
-        </div>
+        )}
         <div className="archive-rail-actions">
           <button
             onClick={onThemeChange}
             role="switch"
             aria-checked={theme === "dark"}
             aria-label="Dark mode"
+            title={theme === "dark" ? "Light appearance" : "Dark appearance"}
           >
-            {theme === "dark" ? "Light appearance" : "Dark appearance"}
+            {sidebar.collapsed ? (
+              <Icon name="appearance" />
+            ) : theme === "dark" ? (
+              "Light appearance"
+            ) : (
+              "Dark appearance"
+            )}
           </button>
           <button
             onClick={sidebar.onToggle}
             aria-label={
               sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar"
             }
+            title={sidebar.collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-expanded={!sidebar.collapsed}
           >
-            {sidebar.collapsed ? "›" : "‹"}
+            <span className={sidebar.collapsed ? "" : "rail-chevron-back"}>
+              <Icon name="chevron" />
+            </span>
           </button>
         </div>
       </div>
