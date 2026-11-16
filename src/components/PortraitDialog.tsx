@@ -113,6 +113,7 @@ export function PortraitDialog({
   }
   return (
     <Modal
+      className="portrait-editor"
       title={
         board
           ? portrait
@@ -148,7 +149,11 @@ export function PortraitDialog({
               });
             }}
           >
-            {board ? "Choose cover image…" : "Adjust thumbnail…"}
+            {board
+              ? "Choose cover image…"
+              : crop || portrait?.thumbnailPath
+                ? "Change photo…"
+                : "Add photo…"}
           </button>
           <span className="muted">
             {crop
@@ -199,30 +204,35 @@ export function PortraitDialog({
             </select>
           </label>
         )}
-        <label>
-          Linked folder
-          <input
-            disabled={locked}
-            value={form.linkedFolderPath ?? ""}
-            placeholder="No linked folder"
-            onChange={(e) =>
-              setForm({ ...form, linkedFolderPath: e.target.value || null })
+        <div className="portrait-folder-field">
+          <label>
+            Linked folder
+            <input
+              disabled={locked}
+              value={form.linkedFolderPath ?? ""}
+              placeholder="No linked folder"
+              onChange={(e) =>
+                setForm({ ...form, linkedFolderPath: e.target.value || null })
+              }
+            />
+          </label>
+          <button
+            type="button"
+            disabled={locked || picking}
+            onClick={() =>
+              void pick(async () => {
+                const path = await folders.pick();
+                if (path)
+                  setForm((current) => ({
+                    ...current,
+                    linkedFolderPath: path,
+                  }));
+              })
             }
-          />
-        </label>
-        <button
-          type="button"
-          disabled={locked || picking}
-          onClick={() =>
-            void pick(async () => {
-              const path = await folders.pick();
-              if (path)
-                setForm((current) => ({ ...current, linkedFolderPath: path }));
-            })
-          }
-        >
-          {portrait?.linkedFolderPath ? "Relink Folder…" : "Browse folder…"}
-        </button>
+          >
+            {portrait?.linkedFolderPath ? "Relink Folder…" : "Browse folder…"}
+          </button>
+        </div>
         <p className="muted">
           Unavailable paths are kept. Your linked files stay untouched.
         </p>
@@ -230,7 +240,7 @@ export function PortraitDialog({
           Notes
           <textarea
             disabled={locked}
-            rows={3}
+            rows={2}
             maxLength={20000}
             value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })}

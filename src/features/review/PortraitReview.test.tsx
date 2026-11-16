@@ -105,10 +105,10 @@ it("ignores a late photo response after advancing to a different portrait", asyn
 it("reports fullscreen failures, permits retry and routes Escape through close restoration", async () => {
   fullscreen.mockRejectedValueOnce(new Error("Window unavailable"));
   const dialog = show();
-  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+  fireEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
   await screen.findByRole("alert");
   expect(fullscreen).toHaveBeenCalledWith(true);
-  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+  fireEvent.click(screen.getByRole("button", { name: "Fullscreen" }));
   await waitFor(() => expect(fullscreen).toHaveBeenCalledTimes(2));
   fireEvent(dialog, new Event("cancel", { bubbles: true, cancelable: true }));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());

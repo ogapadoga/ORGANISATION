@@ -225,12 +225,14 @@
   max-height: 60vh;
   overflow: auto;
 }
-.power-command-results button {
+.power-command-results [role="option"] {
   text-align: left;
   padding: 10px;
 }
 .power-command-results .power-command-active {
-  outline: 2px solid var(--org-ink);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  background: var(--selected);
 }
 .power-command-input {
   width: 100%;
@@ -244,4 +246,76 @@
   .power-panel {
     padding: var(--spacing-4);
   }
+}
+
+.rating-segments {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.rating-segments button {
+  border: 0;
+  border-radius: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--panel);
+  color: var(--ink);
+}
+.rating-segments button + button {
+  border-left: 1px solid var(--line-strong);
+}
+.rating-segments button[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--ink);
+  box-shadow: inset 0 -3px var(--accent);
+}
+.rating-segments button:focus-visible {
+  outline-offset: -3px;
+}
+.power-command-group h3 {
+  margin: var(--spacing-3) var(--spacing-2) var(--spacing-1);
+  color: var(--ink-muted);
+  font-size: var(--type-12);
+}
+.power-command-results [role="option"] {
+  display: flex;
+  gap: var(--spacing-3);
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+}
+.power-command-results [role="option"]:hover {
+  background: var(--hover);
+}
+.power-command-thumbnail {
+  width: 32px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+.power-command-initial {
+  display: grid;
+  place-items: center;
+  background: var(--raised);
+  color: var(--ink-muted);
+}
+.power-command-empty {
+  color: var(--ink-muted);
+  padding: var(--spacing-4);
+}
+dialog.command-palette {
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+.command-palette[open] {
+  display: flex;
+  flex-direction: column;
+}
+.command-palette > :not(.power-command-results) {
+  flex-shrink: 0;
+}
+.command-palette .power-command-results {
+  min-height: 0;
 }

@@ -1,3 +1,4 @@
+import { ReviewImage } from "./ReviewImage";
 import { ReviewControls } from "../power/ReviewControls";
 import { useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -90,7 +91,7 @@ export function PortraitReview({
   const kind =
     path && path !== person?.thumbnailPath
       ? "Original photo"
-      : "Thumbnail preview";
+      : "Thumbnail preview, low resolution";
   const run = async (action: () => Promise<void>) => {
     if (pending.current) return;
     pending.current = true;
@@ -162,7 +163,7 @@ export function PortraitReview({
             onClick={() => setIndex(currentIndex - 1)}
             aria-label="Previous portrait"
           >
-            ← Previous
+            Prev
           </button>
           <span aria-live="polite">
             {people.length ? currentIndex + 1 : 0} / {people.length}
@@ -173,8 +174,19 @@ export function PortraitReview({
             onClick={() => setIndex(currentIndex + 1)}
             aria-label="Next portrait"
           >
-            Next →
+            Next
           </button>
+          {person && (
+            <ReviewControls
+              portraitId={person.id}
+              projectId={projectId}
+              keyboard
+              tags={tags}
+              onAdvance={() =>
+                setIndex(Math.min(people.length - 1, currentIndex + 1))
+              }
+            />
+          )}
           <button
             type="button"
             aria-pressed={details}
@@ -189,29 +201,16 @@ export function PortraitReview({
               void run(() => onFullscreen(!fullscreen));
             }}
           >
-            {fullscreen ? "Leave full screen" : "Full screen"}
+            {fullscreen ? "Leave fullscreen" : "Fullscreen"}
           </button>
           <button
             type="button"
-            disabled={working}
-            onClick={() => {
-              void run(onClose);
-            }}
+            title="Left / Right browse; Home / End; 0-5 rate; P pick; R reject; U undecided; Double-click photo for black fullscreen; Escape close"
+            aria-label="Review keyboard shortcuts"
           >
-            Close review
+            Shortcuts
           </button>
         </div>
-        {person && (
-          <ReviewControls
-            portraitId={person.id}
-            projectId={projectId}
-            keyboard
-            tags={tags}
-            onAdvance={() =>
-              setIndex(Math.min(people.length - 1, currentIndex + 1))
-            }
-          />
-        )}
         <div
           className="review-stage"
           aria-label="Review photo"
@@ -225,11 +224,10 @@ export function PortraitReview({
           ) : !ready ? (
             <p role="status">Loading photo…</p>
           ) : path ? (
-            <img
+            <ReviewImage
               key={path}
               src={convertFileSrc(path)}
               alt={`Portrait of ${person.displayName}`}
-              draggable={false}
               onError={() =>
                 setFailed((values) =>
                   values.includes(path) ? values : [...values, path],
@@ -263,10 +261,7 @@ export function PortraitReview({
           </section>
         )}
         <footer className="review-footer">
-          <span>
-            {ready && path ? kind : "No photo"} · Arrow keys to browse · Home /
-            End · Double-click photo for black fullscreen
-          </span>
+          <span>{ready && path ? kind : "No photo"}</span>
           {photo?.error && (
             <span>Original unavailable; using the saved preview.</span>
           )}

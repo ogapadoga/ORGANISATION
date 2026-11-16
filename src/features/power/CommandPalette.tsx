@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { useEffect, useId, useState } from "react";
 import type { Portrait } from "../../types/domain";
 import type { Tag } from "../tags/types";
 import { Modal } from "../../components/Modal";
@@ -30,7 +31,14 @@ export function CommandPalette({
   const power = usePowerContext(),
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
-  const entries = [
+  const listId = useId();
+  const entries: {
+    id: string;
+    name: string;
+    kind: string;
+    thumbnail?: string | null;
+    run: () => void;
+  }[] = [
     ...destinations.map((entry) => ({
       ...entry,
       id: `page-${entry.name}`,
@@ -81,6 +89,7 @@ export function CommandPalette({
       id: p.id,
       name: p.displayName,
       kind: "Portrait",
+      thumbnail: p.thumbnailPath,
       run: () => onPortrait(p.id),
     })),
   ];
@@ -91,11 +100,28 @@ export function CommandPalette({
     if (text.split(/\s+/).some((word) => word.startsWith(needle))) return 1;
     return text.includes(needle) ? 2 : 3;
   };
-  const matches = entries
-      .filter((e) => rank(e.name) < 3)
-      .sort((a, b) => rank(a.name) - rank(b.name))
-      .slice(0, 40),
-    index = Math.min(active, Math.max(0, matches.length - 1));
+  const ranked = entries
+    .filter((e) => rank(e.name) < 3)
+    .sort((a, b) => rank(a.name) - rank(b.name))
+    .slice(0, 40);
+  // Keep the best-ranked category first and preserve name ranking within each group.
+  const kinds = [...new Set(ranked.map((entry) => entry.kind))];
+  const matches = kinds.flatMap((kind) =>
+    ranked.filter((entry) => entry.kind === kind),
+  );
+  const index = Math.min(active, Math.max(0, matches.length - 1));
+  const headings: Record<string, string> = {
+    Action: "Actions",
+    Collection: "Collections",
+    Project: "Projects",
+    "Smart Room": "Smart Rooms",
+    Portrait: "Portraits",
+  };
+  const activeId = matches.length ? `${listId}-option-${index}` : undefined;
+  useEffect(() => {
+    if (activeId)
+      document.getElementById(activeId)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId, query]);
   const choose = (run: () => void) => {
     onClose();
     run();
@@ -103,30 +129,36 @@ export function CommandPalette({
   return (
     <Modal
       title="Quick search and commands"
+      className="command-palette"
       onClose={onClose}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-          e.preventDefault();
-          setActive(
-            Math.max(
-              0,
-              Math.min(
-                matches.length - 1,
-                index + (e.key === "ArrowDown" ? 1 : -1),
-              ),
-            ),
-          );
-        }
-        if (e.key === "Enter" && matches[index]) {
-          e.preventDefault();
-          choose(matches[index].run);
-        }
-      }}
     >
       <input
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive(
+              Math.max(
+                0,
+                Math.min(
+                  matches.length - 1,
+                  index + (e.key === "ArrowDown" ? 1 : -1),
+                ),
+              ),
+            );
+          }
+          if (e.key === "Enter" && matches[index]) {
+            e.preventDefault();
+            choose(matches[index].run);
+          }
+        }}
         autoFocus
         data-autofocus
         className="power-command-input"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls={listId}
+        aria-activedescendant={activeId}
         aria-label="Search commands and portraits"
         placeholder="Find a portrait, Room or action…"
         value={query}
@@ -135,18 +167,58 @@ export function CommandPalette({
           setActive(0);
         }}
       />
-      <div className="power-command-results">
-        {matches.map((entry, i) => (
-          <button
-            key={entry.id}
-            aria-current={i === index ? "true" : undefined}
-            className={i === index ? "power-command-active" : undefined}
-            onClick={() => choose(entry.run)}
+      <div
+        id={listId}
+        className="power-command-results"
+        role="listbox"
+        aria-label="Search results"
+      >
+        {kinds.map((kind) => (
+          <div
+            className="power-command-group"
+            key={kind}
+            role="group"
+            aria-label={headings[kind]}
           >
-            {entry.kind} · {entry.name}
-          </button>
+            <h3 aria-hidden="true">{headings[kind]}</h3>
+            {matches.map((entry, i) =>
+              entry.kind !== kind ? null : (
+                <div
+                  key={`${entry.kind}-${entry.id}`}
+                  id={`${listId}-option-${i}`}
+                  role="option"
+                  aria-selected={i === index}
+                  className={i === index ? "power-command-active" : undefined}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => choose(entry.run)}
+                >
+                  {kind === "Portrait" &&
+                    (entry.thumbnail ? (
+                      <img
+                        className="power-command-thumbnail"
+                        src={convertFileSrc(entry.thumbnail)}
+                        alt=""
+                      />
+                    ) : (
+                      <span
+                        className="power-command-thumbnail power-command-initial"
+                        aria-hidden="true"
+                      >
+                        {entry.name.slice(0, 1)}
+                      </span>
+                    ))}
+                  <span>{entry.name}</span>
+                </div>
+              ),
+            )}
+          </div>
         ))}
       </div>
+      {!matches.length && (
+        <p role="status" className="power-command-empty">
+          No matches. Try another name or action.
+        </p>
+      )}
       <p className="power-hint">
         ↑ ↓ choose · Enter open · Escape close · showing up to 40 matches
       </p>

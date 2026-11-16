@@ -9,6 +9,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { PortraitProfile } from "./PortraitProfile";
 import { installClipboardPhoto } from "../photo-installation/service";
 import type { Portrait } from "../../types/domain";
+import { PowerContext } from "../power/PowerContext";
+import { emptyPower, type PowerContextValue } from "../power/types";
 
 vi.mock("../photo-installation/service", () => ({
   installClipboardPhoto: vi.fn(),
@@ -49,6 +51,71 @@ function profile(person = portrait) {
 }
 const dialog = () => screen.getByRole("dialog", { name: "Portrait profile" });
 const pasteButton = () => screen.getByRole("button", { name: "Paste photo" });
+
+it("groups the profile, saves each rating decision and numeric rating, and has one close control", async () => {
+  const run = vi.fn(async () => true);
+  const value: PowerContextValue = {
+    data: emptyPower,
+    people: [portrait],
+    linkedPortraitIds: new Set(),
+    busy: false,
+    error: "",
+    run,
+    refresh: vi.fn(),
+    task: async (action) => action(),
+  };
+  const { rerender } = render(
+    <PowerContext.Provider value={value}>{profile()}</PowerContext.Provider>,
+  );
+  for (const name of [
+    "Rating",
+    "Photo album",
+    "Folder links",
+    "Profile collections",
+  ])
+    expect(screen.getByRole("region", { name })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Undecided" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  for (const name of ["Pick", "Reject", "Undecided"]) {
+    fireEvent.click(screen.getByRole("button", { name }));
+    await waitFor(() =>
+      expect(run).toHaveBeenLastCalledWith({
+        kind: "review",
+        portraitId: portrait.id,
+        projectId: null,
+        rating: 0,
+        decision: name.toLowerCase(),
+        notes: "",
+      }),
+    );
+  }
+  fireEvent.change(screen.getByRole("combobox", { name: "Portrait rating" }), {
+    target: { value: "4" },
+  });
+  await waitFor(() =>
+    expect(run).toHaveBeenLastCalledWith(
+      expect.objectContaining({ rating: 4, decision: "undecided" }),
+    ),
+  );
+  expect(screen.queryByText("Catalogue rating")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Close profile" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: "Close dialog" })).toHaveLength(
+    1,
+  );
+  rerender(
+    <PowerContext.Provider value={{ ...value, busy: true }}>
+      {profile()}
+    </PowerContext.Provider>,
+  );
+  expect(screen.getByRole("button", { name: "Pick" })).toBeDisabled();
+  expect(
+    screen.getByRole("combobox", { name: "Portrait rating" }),
+  ).toBeDisabled();
+});
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(installClipboardPhoto).mockResolvedValue(undefined);

@@ -27,3 +27,5 @@ These suites write their named `*-native.json` reports and screenshots under `ev
 `node scripts/native-catalogue-workspace.mjs src-tauri/target/release/organisation-v3.exe` additionally checks the compact header, toolbar, section framing, readable name sizes, Navigator area and keyboard popovers at 1520, 1180 and 1000px widths. It captures the catalogue in both themes under `evidence/stabilization`.
 
 The V2 verification guide and earlier release scripts are retained as historical references. The historical production smoke tests and V1 native, import, stress and release scripts refer to earlier builds or storage layouts. Use the current entry points above for V3.
+
+`node scripts/native-portrait-dialogs.mjs src-tauri/target/release/organisation-v3.exe` checks profile rating save/reopen, review image scaling, portrait form focus and fit, and palette grouping and keyboard focus in both themes at 1520x940 and 1180x720. It captures these dialogs under `evidence/stabilization`. For before-only captures against the preceding build, set `PORTRAIT_CAPTURE_BEFORE=1` for that command; the default run requires all new behaviours.

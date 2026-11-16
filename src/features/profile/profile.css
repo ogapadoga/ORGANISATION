@@ -1,5 +1,5 @@
 dialog.portrait-profile {
-  width: 760px;
+  width: 900px;
   max-width: calc(100vw - 56px);
   max-height: calc(100vh - 56px);
   padding: 26px 30px var(--spacing-5);
@@ -26,7 +26,6 @@ dialog.portrait-profile {
   align-items: start;
 }
 .profile-photo {
-  aspect-ratio: 31/40;
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 0;
@@ -36,7 +35,7 @@ dialog.portrait-profile {
 .profile-photo img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: contain;
 }
 .profile-photo-panel {
@@ -165,19 +164,6 @@ dialog.portrait-profile {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
-.profile-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-4);
-  border-top: 1px solid var(--line);
-  margin-top: 26px;
-  padding-top: 18px;
-}
-.profile-footer > span {
-  font-size: var(--type-11);
-  color: var(--ink-muted);
-}
 @media (max-width: 680px) {
   .profile-layout {
     grid-template-columns: 1fr;
@@ -190,4 +176,56 @@ dialog.portrait-profile {
   .profile-name {
     font-size: 26px;
   }
+}
+
+.profile-placeholder {
+  min-height: 280px;
+}
+.profile-details {
+  min-width: 0;
+}
+.profile-group {
+  border-top: 1px solid var(--line);
+  padding: var(--spacing-3) 0;
+}
+.profile-group h4 {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--type-14);
+}
+.profile-group .review-rating-label {
+  display: none;
+}
+.portrait-profile .power-profile {
+  border: 0;
+  padding: 0;
+  margin-top: var(--spacing-4);
+}
+.portrait-profile .power-review-controls {
+  margin: 0;
+}
+.profile-tags {
+  padding-top: var(--spacing-4);
+}
+.portrait-profile .profile-custom-fields {
+  margin: var(--spacing-2) 0;
+  padding: var(--spacing-2) 0;
+}
+.portrait-profile .profile-name {
+  margin: var(--spacing-2) 0 var(--spacing-3);
+}
+.portrait-profile .power-album:empty {
+  display: none;
+}
+.portrait-profile .power-row {
+  flex-wrap: nowrap;
+}
+.portrait-profile .power-row input {
+  flex: 1;
+  width: auto;
+}
+.portrait-profile .power-row button {
+  flex: none;
+}
+.portrait-profile .profile-tags p {
+  margin-bottom: 0;
 }

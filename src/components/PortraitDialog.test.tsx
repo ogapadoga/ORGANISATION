@@ -11,6 +11,7 @@ import { catalogue } from "../services/catalogue";
 import { folders } from "../services/folders";
 import { flushWorkspaceTasks } from "../features/workspace/pending";
 import { tagsApi } from "../features/tags/service";
+import type { Portrait } from "../types/domain";
 vi.mock("../features/tags/service", () => ({ tagsApi: { save: vi.fn() } }));
 
 vi.mock("../services/catalogue", () => ({ catalogue: { save: vi.fn() } }));
@@ -28,6 +29,26 @@ const props = () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(catalogue.save).mockResolvedValue("new-id");
+});
+
+it("focuses Name, explains empty collections and labels adding versus changing a photo", () => {
+  const { rerender } = render(<PortraitDialog {...props()} />);
+  expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+  expect(
+    screen.getByRole("button", { name: "Add photo…" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("No collections yet. Type a name to create one"),
+  ).toBeInTheDocument();
+  rerender(
+    <PortraitDialog
+      {...props()}
+      portrait={{ id: "existing", thumbnailPath: "saved.png" } as Portrait}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Change photo…" }),
+  ).toBeInTheDocument();
 });
 
 it("preserves newer form edits and waits for a pending tag before saving the portrait", async () => {

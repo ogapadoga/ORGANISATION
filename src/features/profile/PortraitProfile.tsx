@@ -235,12 +235,6 @@ export function PortraitProfile({
           </section>
         </div>
       </div>
-      <div className="profile-footer">
-        <span>One portrait. Every collection.</span>
-        <button className="primary" onClick={onClose}>
-          Close profile
-        </button>
-      </div>
     </Modal>
   );
 }

@@ -150,7 +150,7 @@ try {
   assert.equal((await invoke('load_project_notes')).find(n=>n.title==='Leave barrier '+suffix).body,'Latest text while save is pending');
   await nav('Notes').click();
   await page.keyboard.press('Control+k');
-  await page.getByRole('textbox',{name:'Search commands and portraits'}).fill('Director’s Desk');
+  await page.getByRole('combobox',{name:'Search commands and portraits'}).fill('Director’s Desk');
   await page.keyboard.press('Enter');
   await expect(nav('Director’s Desk')).toHaveAttribute('aria-current','page');
   await expect(page.getByRole('complementary',{name:'Main navigation'})).toBeVisible();

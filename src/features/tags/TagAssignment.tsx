@@ -94,7 +94,13 @@ export function TagPicker({
             <span>{t.name}</span>
           </label>
         ))}
-        {!matches.length && <p className="muted">No matching collections.</p>}
+        {!matches.length && (
+          <p className="muted">
+            {tags.length
+              ? "No matching collections."
+              : "No collections yet. Type a name to create one"}
+          </p>
+        )}
       </div>
       {needsRefresh ? (
         <button

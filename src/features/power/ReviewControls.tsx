@@ -92,13 +92,15 @@ export function ReviewControls({
       className="power-review-controls"
       aria-label="Portrait rating and decision"
     >
-      <span>
-        {projectId
-          ? `Project: ${power.data.projects.find((p) => p.id === projectId)?.name ?? "Project"}`
-          : "Catalogue rating"}
-      </span>
+      {projectId && (
+        <span className="review-project-name">
+          Project:{" "}
+          {power.data.projects.find((p) => p.id === projectId)?.name ??
+            "Project"}
+        </span>
+      )}
       <label>
-        Rating{" "}
+        <span className="review-rating-label">Rating</span>
         <select
           aria-label="Portrait rating"
           disabled={power.busy}
@@ -112,21 +114,28 @@ export function ReviewControls({
         >
           {[0, 1, 2, 3, 4, 5].map((n) => (
             <option key={n} value={n}>
-              {n ? "★".repeat(n) : "Unrated"}
+              {n ? `${n} / 5` : "Unrated"}
             </option>
           ))}
         </select>
       </label>
-      {(["pick", "reject", "undecided"] as const).map((decision) => (
-        <button
-          key={decision}
-          disabled={power.busy}
-          aria-pressed={(review?.decision ?? "undecided") === decision}
-          onClick={() => change.current(review?.rating ?? 0, decision)}
-        >
-          {decision}
-        </button>
-      ))}
+      <div
+        className="rating-segments"
+        role="group"
+        aria-label="Rating decision"
+      >
+        {(["pick", "reject", "undecided"] as const).map((decision) => (
+          <button
+            key={decision}
+            type="button"
+            disabled={power.busy}
+            aria-pressed={(review?.decision ?? "undecided") === decision}
+            onClick={() => change.current(review?.rating ?? 0, decision)}
+          >
+            {decision[0].toUpperCase() + decision.slice(1)}
+          </button>
+        ))}
+      </div>
       {keyboard && (
         <>
           <label>
@@ -137,7 +146,6 @@ export function ReviewControls({
             />
             Auto-advance
           </label>
-          <small>0–5 rate · P pick · R reject · U undecided</small>
         </>
       )}
       {tags.length > 0 && (

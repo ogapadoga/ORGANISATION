@@ -187,7 +187,7 @@ try {
   );
   await zoom();
   await page.getByRole("button", { name: "Add portrait", exact: true }).click();
-  await page.getByRole("button", { name: /^Adjust thumbnail/ }).click();
+  await page.getByRole("button", { name: /^Add photo/ }).click();
   const editor = page.getByRole("dialog", {
     name: "Adjust Thumbnail Photo",
     exact: true,

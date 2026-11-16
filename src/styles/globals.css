@@ -667,3 +667,69 @@ dialog textarea {
     column-gap: var(--spacing-2);
   }
 }
+
+/* Compact portrait form; longer collections remain independently scrollable. */
+dialog.portrait-editor {
+  width: 600px;
+  padding: var(--spacing-4) var(--spacing-6);
+}
+.portrait-editor .dialog-heading {
+  margin-bottom: var(--spacing-3);
+}
+.portrait-editor form > label {
+  margin: var(--spacing-2) 0;
+  gap: var(--spacing-1);
+}
+.portrait-folder-field {
+  display: flex;
+  align-items: end;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-2);
+}
+.portrait-folder-field label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  font-size: var(--type-12);
+}
+.portrait-folder-field button {
+  flex: none;
+}
+.portrait-editor .muted {
+  margin: var(--spacing-1) 0;
+  font-size: var(--type-12);
+}
+.portrait-tags-field {
+  min-width: 0;
+  margin: var(--spacing-3) 0 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--panel);
+}
+.portrait-tags-field legend {
+  padding: 0 var(--spacing-1);
+  font-size: var(--type-12);
+  font-weight: 600;
+}
+.portrait-editor .tag-picker-options {
+  max-height: 80px;
+}
+.portrait-editor .dialog-footer {
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-3);
+}
+.portrait-editor .thumbnail-picker {
+  margin: var(--spacing-2) 0;
+  padding: var(--spacing-1) var(--spacing-2);
+}
+.portrait-editor .tag-picker {
+  margin: var(--spacing-1) 0;
+}
+.portrait-editor .tag-picker-options:has(> p) {
+  border: 0;
+  margin: var(--spacing-1) 0;
+}
