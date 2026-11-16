@@ -10,7 +10,7 @@
 }
 .portrait-insertion-marker {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-content-control);
   width: 2px;
   transform: translateX(-50%);
   border-radius: var(--radius-xs);

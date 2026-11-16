@@ -3,7 +3,7 @@
   bottom: 34px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 7;
+  z-index: var(--z-selection);
   display: flex;
   align-items: center;
   flex-wrap: wrap;

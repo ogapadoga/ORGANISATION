@@ -91,13 +91,13 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--org-photo-radius);
-  border: 1px solid #000;
+  border: 1px solid var(--media-black);
   container-type: inline-size;
   outline-offset: -3px;
   isolation: isolate;
   cursor: pointer;
   min-width: 0;
-  background: #f1e7df;
+  background: var(--content-board-fallback);
 }
 .board-cover,
 .board-wash {
@@ -111,13 +111,13 @@
   z-index: var(--z-base);
 }
 .board-wash {
-  background: rgba(255, 250, 248, 0.24);
-  z-index: 1;
+  background: var(--content-board-wash);
+  z-index: var(--z-content-back);
   pointer-events: none;
 }
 .boards-page .board-title {
   position: absolute;
-  z-index: 2;
+  z-index: var(--z-content);
   inset: 22px 24px;
   margin: 0;
   display: flex;
@@ -130,11 +130,11 @@
   font-family: var(--board-font);
   font-weight: 700;
   font-style: normal;
-  font-size: clamp(20px, 7cqw, 38px);
+  font-size: clamp(var(--type-20), 7cqw, var(--type-40));
   line-height: 1.15;
   letter-spacing: 0.01em;
-  color: #141414;
-  text-shadow: 0 1px 2px #fff7;
+  color: var(--content-board-ink);
+  text-shadow: 0 1px 2px var(--content-board-shadow);
   pointer-events: none;
 }
 .board-card:hover {
@@ -151,7 +151,7 @@
 .board-menu,
 .board-folder {
   position: absolute;
-  z-index: 3;
+  z-index: var(--z-content-selection);
   width: 26px;
   height: 26px;
   padding: var(--spacing-1);

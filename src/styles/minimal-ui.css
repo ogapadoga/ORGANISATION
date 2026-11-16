@@ -21,7 +21,6 @@
   :is(
     dialog,
     .context-menu,
-    .toast,
     .customise-panel,
     .workspace-panel,
     .backup-panel,
@@ -41,7 +40,6 @@
   :is(
     dialog,
     .context-menu,
-    .toast,
     .customise-panel,
     .workspace-panel,
     .backup-panel,
@@ -62,19 +60,12 @@
 }
 :root
   :is(
-    .v2-heading h1,
-    .v2-heading h1 span,
-    .gallery-count,
     .reset-view-button,
     .customise-panel h2,
     .customise-panel p,
-    .customise-nav button,
-    .backup-title-row h1,
-    .feedback-heading h1,
     .workspace-title,
     .power-page h1,
     .profile-eyebrow,
-    .profile-footer,
     .photo-install-hint
   ) {
   color: var(--ink);
@@ -160,7 +151,6 @@
     .primary,
     .v2-primary,
     .add-button,
-    .backup-primary-actions button:first-child,
     .ui-theme-options button[aria-pressed="true"],
     .workspace-tabs button[aria-selected="true"],
     .power-page nav button[aria-selected="true"],
@@ -179,7 +169,6 @@
   :is(
     .editing-mode-toggles,
     .editorial-gallery .search,
-    .gallery-workspace-controls button,
     .feedback-priority,
     .backup-status,
     .backup-kind,
@@ -194,13 +183,7 @@
   border-color: var(--line);
   box-shadow: none;
 }
-:root
-  :is(
-    .archive-nav-item[aria-current="page"],
-    .v2-view-actions > button[aria-pressed="true"],
-    .customise-nav button[aria-current],
-    .backup-nav button[aria-current]
-  ) {
+:root :is(.archive-nav-item[aria-current="page"]) {
   background: var(--selected);
   color: var(--ink);
 }
@@ -219,7 +202,7 @@
 :root .navigator-viewport {
   stroke: var(--focus-ring);
 }
-:root :is(.error, [role="alert"], .danger, .backup-error, .project-error) {
+:root :is(.error, [role="alert"], .danger, .project-error) {
   color: var(--danger);
   border-color: var(--danger);
 }
@@ -295,7 +278,6 @@
   :is(
     dialog,
     .context-menu,
-    .toast,
     .v2-tool-popover,
     .canvas-navigator,
     .momentum-panel
@@ -308,6 +290,6 @@
   border-color: var(--danger);
 }
 :root .appearance-root .director-desk .desk-object .desk-folder {
-  background: #fffdfa;
-  color: #352d28;
+  background: var(--content-desk-folder);
+  color: var(--content-desk-ink);
 }

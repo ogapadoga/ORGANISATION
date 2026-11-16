@@ -8,7 +8,7 @@
   height: 62px;
   padding: var(--spacing-5) var(--spacing-8);
   border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  font-size: var(--type-14);
   letter-spacing: 5px;
 }
 .backup-layout {
@@ -67,7 +67,7 @@
 }
 .backup-title-row h1 {
   text-align: left;
-  font: var(--org-heading-weight) 34px/1.2 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-28)/1.2 var(--org-font-display);
   color: var(--ink);
   margin: var(--spacing-1) 0;
 }
@@ -136,7 +136,7 @@
   border-radius: 50%;
   background: var(--panel);
   font-family: var(--org-font-display);
-  font-size: 18px;
+  font-size: var(--type-16);
   flex-shrink: 0;
 }
 .backup-kind-safety {

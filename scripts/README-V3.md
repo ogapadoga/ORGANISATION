@@ -33,3 +33,5 @@ The V2 verification guide and earlier release scripts are retained as historical
 `node scripts/native-page-polish.mjs src-tauri/target/release/organisation-v3.exe` checks Appearance and Backups scroll ownership, Feedback editor visibility and Boards mode exclusivity, and captures every Studio tab in both themes at 1520x940 and 1180x720 using a disposable profile.
 
 `node scripts/native-notifications.mjs src-tauri/target/release/organisation-v3.exe` simulates a Boards read failure in a disposable native profile, checks persistent plain-language error notification and keyboard dismissal, and captures it in both themes.
+
+`node scripts/css-audit.mjs` audits CSS without npm packages; run its regression fixtures with `node --test scripts/css-audit.test.mjs`. `node scripts/native-css-consolidation.mjs src-tauri/target/release/organisation-v3.exe` checks the cascade replacements in a disposable native profile. See `docs/CSS-CONSOLIDATION-2026-11-16.md`.

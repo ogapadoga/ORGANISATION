@@ -29,5 +29,4 @@ import "../features/director/director.css";
 import "../features/jpg-import/jpg-import.css";
 import "../features/workspace/selection-actions.css";
 import "../features/workspace/workspace.css";
-import "../styles/dark-theme.css";
 import "../styles/v2.css";

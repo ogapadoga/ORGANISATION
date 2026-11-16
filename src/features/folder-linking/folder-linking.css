@@ -16,7 +16,7 @@
 [data-folder-picking]::after {
   content: "Link folder";
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-content-control);
   bottom: 6px;
   left: 50%;
   transform: translateX(-50%);

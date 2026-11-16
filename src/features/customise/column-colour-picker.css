@@ -28,7 +28,7 @@
   padding: 0;
   width: 28px;
   height: 28px;
-  font-size: 22px;
+  font-size: var(--type-20);
   flex-shrink: 0;
 }
 .front-column-colour p {

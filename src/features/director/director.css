@@ -8,7 +8,7 @@
   margin: 0;
   position: fixed;
   inset: 0;
-  z-index: 205;
+  z-index: var(--z-desk);
   display: flex;
   flex-direction: column;
   background: var(--app);
@@ -52,7 +52,7 @@
 }
 .desk-header h1 {
   margin: var(--spacing-1) 0;
-  font: 36px var(--org-font-display);
+  font: var(--type-40) var(--org-font-display);
   text-align: left;
   color: inherit;
 }
@@ -144,7 +144,7 @@
 }
 .desk-library h2,
 .desk-inspector h2 {
-  font-size: 17px;
+  font-size: var(--type-16);
   margin: 0 0 var(--spacing-3);
 }
 .desk-library > input {
@@ -261,17 +261,17 @@
   z-index: var(--z-base);
 }
 .desk-connections {
-  z-index: 1;
+  z-index: var(--z-content-back);
 }
 .desk-object:not(.desk-group) {
-  z-index: 2;
+  z-index: var(--z-content);
 }
 .desk-selection {
-  z-index: 3;
+  z-index: var(--z-content-selection);
 }
-.director-desk .desk-edge-label {
+:root .appearance-root .director-desk .desk-edge-label {
   position: absolute;
-  z-index: 4;
+  z-index: var(--z-content-control);
   transform: translate(-50%, -50%);
   max-width: 310px;
   white-space: nowrap;
@@ -279,18 +279,18 @@
   text-overflow: ellipsis;
   font-size: var(--type-14);
   padding: var(--spacing-1) var(--spacing-2);
-  color: var(--ink) !important;
-  background: var(--panel) !important;
+  color: var(--ink);
+  background: var(--panel);
   border: 1px solid var(--line);
 }
 .desk-object {
   position: absolute;
   box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid #cfc3b4;
+  border: 1px solid var(--content-desk-line);
   border-radius: var(--radius-sm);
-  box-shadow: 0 3px 12px #44321e12;
-  color: #352d28;
+  box-shadow: 0 3px 12px var(--content-desk-shadow);
+  color: var(--content-desk-ink);
   cursor: move;
   display: flex;
   flex-direction: column;
@@ -303,7 +303,7 @@
   outline: 4px solid var(--focus-ring);
 }
 .desk-group {
-  border: 2px dashed #95806b;
+  border: 2px dashed var(--content-desk-group);
   box-shadow: none;
 }
 .desk-group .desk-copy {
@@ -318,7 +318,7 @@
   box-sizing: border-box;
 }
 .desk-copy strong {
-  font-size: 18px;
+  font-size: var(--type-16);
 }
 .desk-copy small {
   display: block;
@@ -327,7 +327,7 @@
 .desk-copy p {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 15px;
+  font-size: var(--type-14);
   line-height: 1.5;
   margin: var(--spacing-2) 0;
 }
@@ -347,10 +347,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: #ece6dd;
+  background: var(--content-desk-media);
   overflow: hidden;
-  color: #776a5d;
-  font-size: 12px;
+  color: var(--content-desk-muted);
+  font-size: var(--type-12);
 }
 .desk-media span {
   position: absolute;
@@ -362,12 +362,12 @@
   object-fit: contain;
   pointer-events: none;
 }
-.desk-folder {
+.director-desk .desk-object .desk-folder {
   position: absolute;
   right: 5px;
   top: 5px;
-  padding: 3px 6px !important;
-  font-size: var(--type-13) !important;
+  padding: 3px 6px;
+  font-size: var(--type-13);
   opacity: 0.85;
 }
 .desk-resize {
@@ -398,7 +398,7 @@
   pointer-events: none;
 }
 .desk-context {
-  z-index: 10;
+  z-index: var(--z-sticky);
   background: var(--panel);
   border: 1px solid var(--line);
   padding: 5px;
@@ -459,9 +459,9 @@
 
 /* Node fills belong to the saved board; their text remains content ink. */
 .director-desk .desk-object {
-  color: #352d28;
+  color: var(--content-desk-ink);
 }
 .director-desk .desk-object .desk-folder {
-  background: #fffdfa;
-  color: #352d28;
+  background: var(--content-desk-folder);
+  color: var(--content-desk-ink);
 }

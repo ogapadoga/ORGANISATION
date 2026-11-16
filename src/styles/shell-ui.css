@@ -388,7 +388,8 @@
   clip-path: inset(50%);
 }
 .archive-shell .catalogue .portrait-name {
-  font: 400 max(12px, calc(12px / var(--canvas-scale, 1)))/1.3
+  font: 400
+    max(var(--type-12), calc(var(--type-12) / var(--canvas-scale, 1)))/1.3
     var(--org-font-ui);
   white-space: nowrap;
   overflow: hidden;

@@ -14,7 +14,7 @@
 }
 .power-page h1 {
   font-family: var(--org-font-heading);
-  font-size: 34px;
+  font-size: var(--type-28);
 }
 .power-page nav {
   display: flex;

@@ -45,7 +45,7 @@
   margin-bottom: var(--spacing-8);
 }
 .tags-hub-heading h1 {
-  font: var(--org-heading-weight) 64px/1.1 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-40)/1.1 var(--org-font-display);
   text-align: left;
   color: var(--ink);
   margin: 10px 0;
@@ -82,11 +82,13 @@
 .tag-world-tools select {
   padding: var(--spacing-2);
 }
-.tag-check {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: var(--spacing-2) !important;
+dialog form label.tag-check,
+.tags-hub-tools .tag-check,
+.tag-world-tools .tag-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-2);
 }
 .tag-check input {
   width: auto;
@@ -133,7 +135,7 @@
   border-radius: 0;
 }
 .tag-preview > span {
-  font: 42px var(--org-font-ui);
+  font: var(--type-40) var(--org-font-ui);
 }
 .tag-preview small {
   font-size: var(--type-11);
@@ -191,7 +193,7 @@
   max-width: 700px;
 }
 .tag-empty h2 {
-  font: 32px var(--org-font-ui);
+  font: var(--type-28) var(--org-font-ui);
 }
 .tag-empty p {
   line-height: 1.8;
@@ -304,7 +306,7 @@
   padding: 30px 0;
 }
 .tag-world-header h1 {
-  font: 48px var(--org-font-ui);
+  font: var(--type-40) var(--org-font-ui);
   color: inherit;
   margin: var(--spacing-3) 0;
   overflow-wrap: anywhere;

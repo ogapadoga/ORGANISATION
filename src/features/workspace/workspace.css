@@ -22,7 +22,7 @@
   letter-spacing: 3px;
 }
 .workspace-title h1 {
-  font: var(--org-heading-weight) 34px/1.2 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-28)/1.2 var(--org-font-display);
   margin: var(--spacing-1) 0;
 }
 .workspace-title p {
@@ -61,7 +61,7 @@
   margin: 0 0 10px;
 }
 .workspace-panel h3 {
-  font: 500 17px/1.3 var(--org-font-ui);
+  font: 500 var(--type-16)/1.3 var(--org-font-ui);
   margin: var(--spacing-5) 0 10px;
 }
 .workspace-panel p {
@@ -227,7 +227,7 @@
   justify-content: center;
   background: var(--panel);
   color: var(--ink-muted);
-  font: italic 26px var(--org-font-ui);
+  font: italic var(--type-28) var(--org-font-ui);
   min-height: 40px;
 }
 .tools-confirm {
@@ -301,7 +301,7 @@
 .roster-selection-box {
   position: fixed;
   pointer-events: none;
-  z-index: 8;
+  z-index: var(--z-workspace);
   border: 1px solid var(--line);
   background: var(--selection-wash);
 }

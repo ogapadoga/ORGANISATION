@@ -20,7 +20,7 @@ dialog.portrait-review {
   flex: none;
 }
 .portrait-review .dialog-heading h2 {
-  font: var(--org-heading-weight) 24px/1.2 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-20)/1.2 var(--org-font-display);
 }
 .review-layout {
   display: flex;
@@ -69,7 +69,7 @@ dialog.portrait-review {
   text-align: center;
 }
 .review-stage > div > span {
-  font: italic 70px var(--org-font-display);
+  font: italic var(--type-40) var(--org-font-display);
   opacity: 1;
   color: var(--ink-muted);
 }
@@ -81,7 +81,7 @@ dialog.portrait-review {
 }
 .review-details h3 {
   font:
-    700 italic 24px/1.25 "Woodford Bourne PRO",
+    700 italic var(--type-20)/1.25 "Woodford Bourne PRO",
     var(--org-font-ui);
   margin: 0 0 5px;
   overflow-wrap: anywhere;
@@ -114,8 +114,8 @@ dialog.portrait-review {
 }
 dialog.portrait-review.review-cinema {
   padding: 0;
-  background: #000;
-  color: #ddd;
+  background: var(--media-black);
+  color: var(--media-ink);
 }
 .portrait-review.review-cinema .dialog-heading,
 .review-cinema
@@ -127,16 +127,16 @@ dialog.portrait-review.review-cinema {
   gap: 0;
 }
 .review-cinema .review-stage {
-  background: #000;
+  background: var(--media-black);
 }
 .review-cinema-exit {
   position: absolute;
   top: 16px;
   right: 20px;
-  z-index: 2;
-  background: #222b;
-  color: #ddd;
-  border: 1px solid #555;
+  z-index: var(--z-content);
+  background: var(--media-control);
+  color: var(--media-ink);
+  border: 1px solid var(--media-line);
   border-radius: 4px;
   padding: 7px var(--spacing-3);
   opacity: 0;
@@ -149,7 +149,7 @@ dialog.portrait-review.review-cinema {
   position: absolute;
   bottom: 14px;
   left: 20px;
-  color: #f1c9c9;
+  color: var(--media-error);
 }
 
 .review-toolbar .power-review-controls {

@@ -63,7 +63,7 @@
   color: var(--ink-muted);
 }
 .keep-notes-page-header h1 {
-  font: 500 32px var(--org-font-ui);
+  font: 500 var(--type-28) var(--org-font-ui);
   margin: 5px 0 0;
 }
 .keep-notes-page kbd {
@@ -125,7 +125,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 64px var(--org-font-ui);
+  font: var(--type-40) var(--org-font-ui);
   position: relative;
 }
 .project-cover span {
@@ -133,12 +133,12 @@
   top: 10px;
   right: 12px;
   font:
-    18px Inter,
+    var(--type-16) Inter,
     sans-serif;
 }
 .project-card h2 {
   overflow-wrap: anywhere;
-  font-size: 18px;
+  font-size: var(--type-16);
   margin: 14px 0 var(--spacing-2);
 }
 .project-card p {
@@ -268,7 +268,7 @@
   background: transparent;
 }
 .note-card-content h3 {
-  font-size: 17px;
+  font-size: var(--type-16);
   font-weight: 600;
   margin: 0 18px var(--spacing-3) 0;
   overflow-wrap: anywhere;
@@ -329,10 +329,10 @@
   color: var(--ink-muted);
 }
 .notes-empty > span {
-  font-size: 60px;
+  font-size: var(--type-40);
 }
 .notes-empty h2 {
-  font: 30px var(--org-font-ui);
+  font: var(--type-28) var(--org-font-ui);
 }
 .notes-empty p {
   font-size: var(--type-14);
@@ -434,29 +434,29 @@
   font-size: var(--type-12);
 }
 /* Saved note palette: keep these content colours independent of UI tokens. */
-.note-color-default {
-  background: var(--project-panel) !important;
+.keep-notes-page .note-color-default {
+  background: var(--project-panel);
 }
-.note-color-rose {
-  background: var(--note-rose, #f2dce4) !important;
+.keep-notes-page .note-color-rose {
+  background: var(--note-rose, var(--content-note-rose));
 }
-.note-color-peach {
-  background: var(--note-peach, #f7dfce) !important;
+.keep-notes-page .note-color-peach {
+  background: var(--note-peach, var(--content-note-peach));
 }
-.note-color-yellow {
-  background: var(--note-yellow, #f6ecc0) !important;
+.keep-notes-page .note-color-yellow {
+  background: var(--note-yellow, var(--content-note-yellow));
 }
-.note-color-mint {
-  background: var(--note-mint, #dcebdc) !important;
+.keep-notes-page .note-color-mint {
+  background: var(--note-mint, var(--content-note-mint));
 }
-.note-color-blue {
-  background: var(--note-blue, #dce8f3) !important;
+.keep-notes-page .note-color-blue {
+  background: var(--note-blue, var(--content-note-blue));
 }
-.note-color-lavender {
-  background: var(--note-lavender, #e7def2) !important;
+.keep-notes-page .note-color-lavender {
+  background: var(--note-lavender, var(--content-note-lavender));
 }
-.note-color-gray {
-  background: var(--note-gray, #e6e3e4) !important;
+.keep-notes-page .note-color-gray {
+  background: var(--note-gray, var(--content-note-gray));
 }
 .collage-brand .project-switch {
   font:
@@ -504,7 +504,7 @@
   .note-color-lavender,
   .note-color-gray
 ) {
-  --note-ink: #242424;
+  --note-ink: var(--content-note-ink);
   color: var(--note-ink);
 }
 .keep-notes-page button {

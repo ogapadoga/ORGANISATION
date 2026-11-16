@@ -23,12 +23,7 @@ const light = declarations(":root");
 const dark = { ...light, ...declarations(':root[data-ui-theme="dark"]') };
 
 it("does not let legacy stylesheet layers redeclare interface colour aliases", () => {
-  for (const file of [
-    "v2.css",
-    "minimal-ui.css",
-    "dark-theme.css",
-    "editorial-gallery.css",
-  ]) {
+  for (const file of ["v2.css", "minimal-ui.css", "editorial-gallery.css"]) {
     expect(readFileSync(`src/styles/${file}`, "utf8"), file).not.toMatch(
       /--(?:v2-[\w-]+|ui-[\w-]+|bg-[\w-]+|text-[\w-]+|org-(?:background|ink|muted-ink|gold|fine-border))\s*:/,
     );
@@ -47,14 +42,23 @@ it("keeps named note colours and fullscreen viewing independent of interface tok
     "#e7def2",
     "#e6e3e4",
   ]) {
-    expect(notes).toContain(colour);
+    expect(css).toContain(colour);
+    expect(
+      Object.entries(light).some(
+        ([name, value]) =>
+          name.startsWith("--content-note-") && value === colour,
+      ),
+    ).toBe(true);
   }
+  expect(light["--media-black"]).toBe("#000");
+  expect(dark["--media-black"]).toBe(light["--media-black"]);
+  expect(notes).toContain("var(--content-note-rose)");
   const review = readFileSync("src/features/review/review.css", "utf8");
   expect(review).toMatch(
-    /dialog\.portrait-review\.review-cinema\s*\{[^}]*background:\s*#000;/,
+    /dialog\.portrait-review\.review-cinema\s*\{[^}]*background:\s*var\(--media-black\);/,
   );
   expect(review).toMatch(
-    /\.review-cinema \.review-stage\s*\{[^}]*background:\s*#000;/,
+    /\.review-cinema \.review-stage\s*\{[^}]*background:\s*var\(--media-black\);/,
   );
   expect(resolveToken(light, "--content-folder-cue")).toBe(
     resolveToken(dark, "--content-folder-cue"),

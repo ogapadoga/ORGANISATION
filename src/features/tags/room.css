@@ -42,7 +42,7 @@
   margin: 0 auto 30px;
 }
 .room-heading h1 {
-  font: var(--org-heading-weight) 76px/1.05 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-40)/1.05 var(--org-font-display);
   color: var(--ink-muted);
   text-align: left;
   margin: var(--spacing-3) 0;
@@ -159,7 +159,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 400 44px/1 var(--tag-headingFont);
+  font: 400 var(--type-40)/1 var(--tag-headingFont);
 }
 .room-door-knob {
   position: absolute;
@@ -195,7 +195,7 @@
   text-transform: uppercase;
 }
 .room-door-name {
-  font: 400 22px/1.2 var(--tag-headingFont);
+  font: 400 var(--type-20)/1.2 var(--tag-headingFont);
   overflow-wrap: anywhere;
 }
 .room-door-bottom {

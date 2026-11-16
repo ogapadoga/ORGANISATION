@@ -12,7 +12,7 @@ dialog.portrait-profile {
   margin-bottom: var(--spacing-6);
 }
 .portrait-profile .dialog-heading h2 {
-  font: var(--org-heading-weight) 30px/1.2 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-28)/1.2 var(--org-font-display);
 }
 .portrait-profile .dialog-heading button {
   width: 34px;
@@ -82,7 +82,7 @@ dialog.portrait-profile {
   background: var(--panel);
 }
 .profile-placeholder > span {
-  font: var(--org-heading-weight) 72px/1 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-40)/1 var(--org-font-display);
 }
 .profile-placeholder small {
   font-size: var(--type-12);
@@ -99,7 +99,7 @@ dialog.portrait-profile {
 }
 .profile-name {
   font:
-    700 italic 32px/1.25 "Woodford Bourne PRO",
+    700 italic var(--type-28)/1.25 "Woodford Bourne PRO",
     Inter,
     sans-serif;
   overflow-wrap: anywhere;
@@ -174,7 +174,7 @@ dialog.portrait-profile {
     margin: auto;
   }
   .profile-name {
-    font-size: 26px;
+    font-size: var(--type-28);
   }
 }
 

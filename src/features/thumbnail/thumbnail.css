@@ -27,7 +27,7 @@ dialog.thumbnail-adjuster[open] {
   gap: var(--spacing-3);
 }
 .thumbnail-adjuster .crop-heading h2 {
-  font: var(--org-heading-weight) 34px/1.15 var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-28)/1.15 var(--org-font-display);
   margin: 0 0 5px;
 }
 .thumbnail-adjuster .crop-heading p {
@@ -36,7 +36,7 @@ dialog.thumbnail-adjuster[open] {
   margin: 0;
 }
 .thumbnail-adjuster .crop-heading button {
-  font: 300 30px/1 sans-serif;
+  font: 300 var(--type-28)/1 sans-serif;
   color: var(--ink-muted);
   padding: 0 3px;
   border: 0;
@@ -58,7 +58,7 @@ dialog.thumbnail-adjuster[open] {
 .thumbnail-adjuster .crop-workspace {
   height: clamp(280px, calc(100dvh - 320px), 536px);
   position: relative;
-  background: #292a29;
+  background: var(--crop-canvas);
   border-radius: var(--radius-xl);
   overflow: hidden;
   touch-action: none;
@@ -78,24 +78,24 @@ dialog.thumbnail-adjuster[open] {
 }
 .thumbnail-adjuster .crop-frame {
   position: absolute;
-  border: 1px solid #fff;
+  border: 1px solid var(--media-white);
   pointer-events: none;
-  box-shadow: 0 0 0 1px #1115;
+  box-shadow: 0 0 0 1px var(--crop-edge-shadow);
 }
 .thumbnail-adjuster .crop-ratio {
   position: absolute;
   bottom: calc(100% + 13px);
   left: 50%;
   transform: translateX(-50%);
-  background: #313134e0;
-  border: 1px solid #ffffff40;
+  background: var(--crop-label);
+  border: 1px solid var(--crop-label-line);
   border-radius: var(--radius-xl);
   min-width: 66px;
   padding: 5px 10px;
-  color: white;
+  color: var(--media-white);
   text-align: center;
   letter-spacing: 2px;
-  font-size: 13px;
+  font-size: var(--type-13);
 }
 .thumbnail-adjuster .crop-thirds {
   position: absolute;
@@ -104,23 +104,23 @@ dialog.thumbnail-adjuster[open] {
     linear-gradient(
       to right,
       transparent 33.15%,
-      #fff6 33.15%,
-      #fff6 33.4%,
+      var(--crop-grid) 33.15%,
+      var(--crop-grid) 33.4%,
       transparent 33.4%,
       transparent 66.5%,
-      #fff6 66.5%,
-      #fff6 66.75%,
+      var(--crop-grid) 66.5%,
+      var(--crop-grid) 66.75%,
       transparent 66.75%
     ),
     linear-gradient(
       to bottom,
       transparent 33.15%,
-      #fff6 33.15%,
-      #fff6 33.4%,
+      var(--crop-grid) 33.15%,
+      var(--crop-grid) 33.4%,
       transparent 33.4%,
       transparent 66.5%,
-      #fff6 66.5%,
-      #fff6 66.75%,
+      var(--crop-grid) 66.5%,
+      var(--crop-grid) 66.75%,
       transparent 66.75%
     );
 }
@@ -129,8 +129,8 @@ dialog.thumbnail-adjuster[open] {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: white;
-  border: 1px solid #333;
+  background: var(--media-white);
+  border: 1px solid var(--crop-handle-line);
   pointer-events: auto;
 }
 .thumbnail-adjuster .crop-handle::after {
@@ -240,7 +240,7 @@ dialog.thumbnail-adjuster[open] {
   margin-bottom: 22px;
 }
 .thumbnail-adjuster .crop-zoom > span {
-  font-size: 23px;
+  font-size: var(--type-20);
 }
 .thumbnail-adjuster .crop-zoom input[type="range"],
 .thumbnail-adjuster .crop-colour-control input[type="range"] {
@@ -308,7 +308,7 @@ dialog.thumbnail-adjuster[open] {
   width: 100%;
   height: 38px;
   padding: 0;
-  font-size: 23px;
+  font-size: var(--type-20);
   background: transparent;
   border: 1px solid var(--line);
 }
@@ -367,7 +367,7 @@ dialog.thumbnail-adjuster[open] {
   gap: var(--spacing-3);
   width: 100%;
   height: 44px;
-  font-size: 21px;
+  font-size: var(--type-20);
   background: var(--panel);
   border: 1px solid var(--line);
 }
@@ -407,15 +407,15 @@ dialog.thumbnail-adjuster[open] {
   justify-content: center;
   flex-direction: column;
   gap: var(--spacing-3);
-  color: #eee;
+  color: var(--crop-ink);
   cursor: default;
 }
 .thumbnail-adjuster .crop-empty strong {
-  font: var(--org-heading-weight) 25px var(--org-font-display);
+  font: var(--org-heading-weight) var(--type-28) var(--org-font-display);
 }
 .thumbnail-adjuster .crop-empty span {
-  font-size: 13px;
-  color: #c6c3c8;
+  font-size: var(--type-13);
+  color: var(--crop-muted);
 }
 .thumbnail-adjuster .crop-empty button {
   margin-top: var(--spacing-2);
@@ -425,13 +425,13 @@ dialog.thumbnail-adjuster[open] {
   inset: 0;
   display: grid;
   place-content: center;
-  background: #202023bb;
-  color: white;
+  background: var(--crop-backdrop);
+  color: var(--media-white);
   cursor: wait;
 }
 .thumbnail-adjuster .crop-paste-menu {
   position: absolute;
-  z-index: 2;
+  z-index: var(--z-content);
   background: var(--panel);
   box-shadow: var(--shadow-md);
   width: 180px;
@@ -477,7 +477,7 @@ dialog.thumbnail-adjuster[open] {
     display: none;
   }
   .thumbnail-adjuster .crop-heading h2 {
-    font-size: 27px;
+    font-size: var(--type-28);
   }
 }
 

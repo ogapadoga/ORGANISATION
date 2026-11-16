@@ -2,7 +2,7 @@
   position: fixed;
   right: 36px;
   bottom: 36px;
-  z-index: 18;
+  z-index: var(--z-navigator);
   max-width: calc(100vw - 40px);
   max-height: calc(100vh - 190px);
   overflow: auto;
