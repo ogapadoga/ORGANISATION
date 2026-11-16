@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useRef, useState } from "react";
 import { ProtectedDeleteModal as Modal } from "../../components/ProtectedDeleteModal";
 import { catalogue } from "../../services/catalogue";
@@ -53,11 +54,11 @@ export function DeleteAllDialog({
               onClose();
             } catch (refreshError) {
               setError(
-                `The portraits were deleted and a recovery backup was saved. Close and reopen the page to refresh it. ${String(refreshError)}`,
+                `The portraits were deleted and a recovery backup was saved. Close and reopen the page to refresh it. ${userMessage(refreshError)}`,
               );
             }
           } catch (deleteError) {
-            setError(String(deleteError));
+            setError(userMessage(deleteError));
           } finally {
             pending.current = false;
             setBusy(false);

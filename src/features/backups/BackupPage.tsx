@@ -1,3 +1,5 @@
+import type { Severity } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import { PageHeader } from "../../components/PageHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
@@ -28,7 +30,7 @@ export function BackupPage({
   onNavigate: (page: "portraits" | "customise") => void;
   onChange: (values: Record<string, unknown>) => void;
   onRestored: () => Promise<unknown>;
-  onNotice: (message: string) => void;
+  onNotice: (message: string, severity?: Severity) => void;
 }) {
   const [items, setItems] = useState<BackupSummary[]>([]);
   const [selected, setSelected] = useState<BackupSummary | null>(null);
@@ -64,7 +66,7 @@ export function BackupPage({
   useEffect(() => {
     mounted.current = true;
     void refresh().catch((error) => {
-      if (mounted.current) setError(String(error));
+      if (mounted.current) setError(userMessage(error));
     });
     return () => {
       mounted.current = false;
@@ -82,8 +84,8 @@ export function BackupPage({
     try {
       await action();
     } catch (error) {
-      if (mounted.current) setError(String(error));
-      else onNotice(String(error));
+      if (mounted.current) setError(userMessage(error));
+      else onNotice(userMessage(error), "error");
     } finally {
       pending.current = false;
       if (mounted.current) setBusy("");
@@ -470,7 +472,7 @@ export function BackupPage({
                       await refresh();
                     } catch (error) {
                       throw new Error(
-                        `Restore completed, but the view could not refresh. Reopen the catalogue. ${String(error)}`,
+                        `Restore completed, but the view could not refresh. Reopen the catalogue. ${userMessage(error)}`,
                         { cause: error },
                       );
                     }

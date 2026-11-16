@@ -63,7 +63,9 @@ try {
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Enter Zen Mode" }).waitFor();
   await page.getByRole("button", { name: "Powder", exact: true }).click();
-  await expect(page.getByRole("region")).toHaveCount(1);
+  await expect(
+    page.getByRole("region").and(page.locator(".section")),
+  ).toHaveCount(1);
   const before = await dimensions(page);
   await page.getByRole("button", { name: "Enter Zen Mode" }).click();
   await expect(page.locator(".editorial-gallery")).toHaveClass(/zen-mode/);

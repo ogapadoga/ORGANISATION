@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useContext, useState } from "react";
 import type { Portrait } from "../../types/domain";
 import { WorkspaceContext } from "./WorkspaceContext";
@@ -72,7 +73,7 @@ export function DuplicatesPanel({
                 setPage(0);
                 setIgnored(new Set());
               })
-              .catch((e) => setError(String(e)))
+              .catch((e) => setError(userMessage(e)))
               .finally(() => setScanning(false));
           }}
         >

@@ -1,3 +1,5 @@
+import { setNotice as setError } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import { PageHeader } from "../../components/PageHeader";
 import {
   useCallback,
@@ -49,6 +51,7 @@ export function BoardsPage({
 }) {
   const [items, setItems] = useState<Board[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<BoardSort>(
     savedSort === "manual" || savedSort === "title" ? savedSort : "updated",
@@ -58,7 +61,7 @@ export function BoardsPage({
   const [menu, setMenu] = useState<Board | null>(null);
   const [deleting, setDeleting] = useState<Board | null>(null);
   const [settings, setSettings] = useState(false);
-  const [error, setError] = useState("");
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({ width: 0, height: 0, top: 0 });
   const deferredQuery = useDeferredValue(query);
@@ -70,13 +73,17 @@ export function BoardsPage({
       if (request !== latestLoad.current) return;
       setItems(next);
       setLoaded(true);
+      setLoadError("");
       return next;
     } catch (e) {
       if (request === latestLoad.current) throw e;
     }
   }, []);
   useEffect(() => {
-    void reload().catch((e) => setError(String(e)));
+    void reload().catch((e) => {
+      setLoadError(userMessage(e));
+      setError(userMessage(e), "error");
+    });
   }, [reload, photoRevision]);
   useEffect(() => {
     const el = scrollRef.current;
@@ -97,14 +104,15 @@ export function BoardsPage({
         try {
           await action();
         } catch (e) {
-          setError(String(e));
+          setError(userMessage(e), "error");
           return false;
         }
         try {
           await reload();
         } catch (e) {
           setError(
-            `Operation completed, but the view could not refresh. ${String(e)}`,
+            `Operation completed, but the view could not refresh. ${userMessage(e)}`,
+            "error",
           );
         }
         return true;
@@ -148,7 +156,7 @@ export function BoardsPage({
     void catalogue
       .settings({ boards_sort: value })
       .then(onSettingsSaved)
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(userMessage(e), "error"));
   };
   const move = (id: string, before: string | null) => {
     void act(() => boards.move(id, before));
@@ -223,7 +231,7 @@ export function BoardsPage({
         }
       >
         {!loaded ? (
-          <div className="boards-empty">{error || "Opening boards…"}</div>
+          <div className="boards-empty">{loadError || "Opening boards…"}</div>
         ) : !filtered.length ? (
           <div className="boards-empty">
             <h2>
@@ -307,11 +315,7 @@ export function BoardsPage({
                   : "Choose Manual order to rearrange items"}
         </span>
       </footer>
-      {error && (
-        <div className="toast" role="status" onClick={() => setError("")}>
-          {error}
-        </div>
-      )}
+
       {editing !== undefined && (
         <PortraitDialog
           portrait={editing}

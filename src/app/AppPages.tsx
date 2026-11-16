@@ -1,3 +1,4 @@
+import { Notifications } from "../components/Notifications";
 import { BackupPage } from "../features/backups/BackupPage";
 import { BoardsPage } from "../features/boards/BoardsPage";
 import { CustomisePage } from "../features/customise/CustomisePage";
@@ -278,11 +279,7 @@ export function AppPages({ model }: { model: AppModel }) {
       )}
       {page === "feedback" && <FeedbackPage />}
       <DialogHost model={model} slot="closing" />
-      {notice && (
-        <div className="toast" role="status" onClick={() => setNotice("")}>
-          {notice}
-        </div>
-      )}
+      <Notifications />
     </>
   );
 }

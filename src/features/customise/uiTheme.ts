@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { createContext, useLayoutEffect, useEffect } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -28,7 +29,7 @@ export function useUiTheme(theme: UiTheme, onError: (message: string) => void) {
     nativeThemeRequest = nativeThemeRequest
       .then(() => getCurrentWindow().setTheme(theme))
       .catch((error: unknown) => {
-        onError(`Could not change the window theme: ${String(error)}`);
+        onError(`Could not change the window theme: ${userMessage(error)}`);
       });
   }, [theme, onError]);
 }

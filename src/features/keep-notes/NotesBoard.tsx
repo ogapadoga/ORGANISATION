@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { registerPageLeave } from "../../app/pageLeave";
 import { flushWorkspaceTasks, runWorkspaceTask } from "../workspace/pending";
 import { flushKeepNotes } from "./draft";
@@ -140,7 +141,7 @@ function NoteEditor({
             onBusy(false);
           }
         } catch (e) {
-          setError(String(e));
+          setError(userMessage(e));
           setStatus(
             acknowledgement.current
               ? "Saved to Notes — recovery cleanup needs retry"
@@ -161,7 +162,9 @@ function NoteEditor({
   useEffect(() => {
     if (!dirty.current) return;
     const timer = setTimeout(() => {
-      void flush().catch(() => {});
+      void flush().catch(() => {
+        /* flush displays the failure and preserves the recoverable draft. */
+      });
     }, 700);
     return () => clearTimeout(timer);
   }, [value, flush]);
@@ -324,7 +327,15 @@ function NoteEditor({
         {error && <p role="alert">{error}</p>}
         <footer>
           <span role="status">{status}</span>
-          <button onClick={() => void flush().catch(() => {})}>Save now</button>
+          <button
+            onClick={() =>
+              void flush().catch(() => {
+                /* flush displays the failure and preserves the recoverable draft. */
+              })
+            }
+          >
+            Save now
+          </button>
           <button onClick={() => void close()}>Close note</button>
         </footer>
       </section>
@@ -406,7 +417,7 @@ export function NotesBoard({
         setWarning(recoveryDrafts.error());
         if (pending[0]) openRecovery(pending[0], v);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(userMessage(e)));
   }, []);
   const action = async (fn: () => Promise<void>) => {
     setWorking(true);
@@ -415,7 +426,7 @@ export function NotesBoard({
     try {
       await runWorkspaceTask(fn);
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       setWorking(false);
       onBusy(dirty.current);

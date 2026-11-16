@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import type { Snapshot } from "../../services/catalogue";
@@ -29,12 +30,14 @@ export function usePower(
       }
     } catch (e) {
       if (seq !== revision.current) return;
-      setLoadError(String(e));
+      setLoadError(userMessage(e));
       throw e;
     }
   }, []);
   useEffect(() => {
-    void refresh().catch(() => undefined);
+    void refresh().catch(() => {
+      /* refresh exposes loadError in the Studio UI. */
+    });
   }, [refresh, snapshot?.portraits, snapshot?.workspace?.history]);
   const task = useCallback(
     async <T>(action: () => Promise<T>, reloadCatalogue = true): Promise<T> => {
@@ -58,11 +61,11 @@ export function usePower(
         const failures = reads.filter((read) => read.status === "rejected");
         if (failures.length)
           setError(
-            `Operation completed, but the view could not fully refresh. ${failures.map((read) => String(read.reason)).join(" ")}`,
+            `Operation completed, but the view could not fully refresh. ${failures.map((read) => userMessage(read.reason)).join(" ")}`,
           );
         return result;
       } catch (e) {
-        setError(String(e));
+        setError(userMessage(e));
         throw e;
       } finally {
         pending.current = false;
@@ -86,7 +89,7 @@ export function usePower(
                 await reload();
               } catch (readError) {
                 throw new Error(
-                  `${String(e)} The catalogue could not refresh: ${String(readError)}`,
+                  `${userMessage(e)} The catalogue could not refresh: ${userMessage(readError)}`,
                   { cause: readError },
                 );
               }

@@ -42,7 +42,9 @@ it("retains rejected item edits and blocks board navigation until edits are appl
     screen.getByRole("button", { name: "Back to portraits" }),
   ).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Apply changes" }));
-  await screen.findByText("Disk full");
+  await screen.findByText(
+    "There is not enough free space. Free some space and try again.",
+  );
   expect(screen.getByRole("textbox", { name: "Item notes" })).toHaveValue(
     "Keep this thought",
   );

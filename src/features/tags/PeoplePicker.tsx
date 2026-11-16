@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useMemo, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { Modal } from "../../components/Modal";
@@ -185,7 +186,7 @@ export function PeoplePicker({
               await onSaved();
               onClose();
             } catch (e) {
-              setError(String(e));
+              setError(userMessage(e));
             } finally {
               setBusy(false);
             }

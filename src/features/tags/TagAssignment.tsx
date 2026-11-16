@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useRef, useState } from "react";
 import { runWorkspaceTask } from "../workspace/pending";
 import { Modal } from "../../components/Modal";
@@ -53,8 +54,8 @@ export function TagPicker({
     } catch (e) {
       setError(
         created.current
-          ? `Collection created, but the view could not refresh. ${String(e)}`
-          : String(e),
+          ? `Collection created, but the view could not refresh. ${userMessage(e)}`
+          : userMessage(e),
       );
     } finally {
       pending.current = false;
@@ -228,8 +229,8 @@ export function TagAssignment({
             } catch (e) {
               setError(
                 committed.current
-                  ? `Collections saved, but the view could not refresh. ${String(e)}`
-                  : String(e),
+                  ? `Collections saved, but the view could not refresh. ${userMessage(e)}`
+                  : userMessage(e),
               );
             } finally {
               pending.current = false;

@@ -1,3 +1,4 @@
+import { reportError } from "../state/notifications";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppNavigation } from "../app/useAppNavigation";
 import { useImageImport } from "../app/useImageImport";
@@ -121,7 +122,9 @@ export function useAppModel() {
   } = useCatalogue();
   const flushSettingsInBackground = useCallback(() => {
     // The writer reports failures and retains pending edits for the next retry.
-    void flushSettings().catch(() => undefined);
+    void flushSettings().catch(() => {
+      /* SettingsWriter reports failures and retains pending edits. */
+    });
   }, [flushSettings]);
   const laptop = data?.edition === "laptop";
   const {
@@ -176,7 +179,7 @@ export function useAppModel() {
     return () => window.removeEventListener("keydown", key);
   }, [laptop]);
   const theme = interfaceTheme(data?.settings ?? {});
-  useUiTheme(theme, setNotice);
+  useUiTheme(theme, reportError);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -258,7 +261,7 @@ export function useAppModel() {
     zoomTool,
     onSizeChange: changeCanvasSize,
     onExitZoomTool: exitZoomTool,
-    onSaveError: setNotice,
+    onSaveError: reportError,
     flushSettings,
   });
   const {

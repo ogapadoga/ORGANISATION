@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import type { FeedbackNote } from "./service";
 
 /** Serialises autosave, preserving edits made while an earlier write is in flight. */
@@ -19,7 +20,9 @@ export class FeedbackDraft {
     this.onState("Unsaved changes");
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      void this.flush().catch(() => undefined);
+      void this.flush().catch(() => {
+        /* drain reports the save failure and retains the draft for retry. */
+      });
     }, 500);
   }
   flush = async (): Promise<void> => {
@@ -48,7 +51,7 @@ export class FeedbackDraft {
         this.onSaved(saved);
       } catch (error) {
         this.pending ??= draft;
-        this.onState(`Not saved: ${String(error)}`);
+        this.onState(`Not saved: ${userMessage(error)}`);
         throw error;
       }
     }

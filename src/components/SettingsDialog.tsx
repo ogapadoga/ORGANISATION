@@ -1,3 +1,4 @@
+import { userMessage } from "../services/errors";
 import { useState } from "react";
 import type { Section } from "../types/domain";
 import { catalogue } from "../services/catalogue";
@@ -32,7 +33,7 @@ export function SettingsDialog({
       await onSaved();
       onClose();
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       setBusy(false);
     }

@@ -396,11 +396,23 @@ it("expands each focused section and restores all three", async () => {
   await screen.findByRole("heading", { name: "Portrait catalogue." });
   for (const name of ["Blush", "Powder", "Cream"]) {
     fireEvent.click(screen.getByRole("button", { name }));
-    expect(screen.getAllByRole("region")).toHaveLength(1);
+    expect(
+      screen
+        .getAllByRole("region")
+        .filter(
+          (region) => region.getAttribute("aria-label") !== "Notifications",
+        ),
+    ).toHaveLength(1);
     expect(screen.getByRole("main")).toHaveClass("focus");
   }
   fireEvent.click(screen.getByRole("button", { name: "ALL" }));
-  expect(screen.getAllByRole("region")).toHaveLength(3);
+  expect(
+    screen
+      .getAllByRole("region")
+      .filter(
+        (region) => region.getAttribute("aria-label") !== "Notifications",
+      ),
+  ).toHaveLength(3);
   expect(screen.getByRole("main")).not.toHaveClass("focus");
 });
 it("section menu opens the existing add workflow for the chosen section", async () => {
@@ -481,7 +493,13 @@ it("keeps archive navigation available on supporting pages and returns to the ca
   expect(
     within(nav).getByRole("button", { name: "Catalogue" }),
   ).toHaveAttribute("aria-current", "page");
-  expect(screen.getAllByRole("region")).toHaveLength(3);
+  expect(
+    screen
+      .getAllByRole("region")
+      .filter(
+        (region) => region.getAttribute("aria-label") !== "Notifications",
+      ),
+  ).toHaveLength(3);
 });
 
 it("the primary Add portrait action uses the focused section", async () => {

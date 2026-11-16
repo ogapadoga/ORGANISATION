@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useState } from "react";
 import { Modal } from "../../components/Modal";
 import {
@@ -47,7 +48,7 @@ export function TagSettings({
             await onSaved();
             onClose();
           } catch (error) {
-            setError(String(error));
+            setError(userMessage(error));
           } finally {
             setBusy(false);
           }

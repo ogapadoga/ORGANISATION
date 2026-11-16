@@ -94,6 +94,7 @@ it("cancellation and a failed link leave the card untouched and allow retry", as
   await vi.waitFor(() =>
     expect(notice).toHaveBeenCalledWith(
       expect.stringContaining("Folder not changed"),
+      "error",
     ),
   );
   click();

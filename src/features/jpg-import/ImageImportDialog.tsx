@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -45,13 +46,13 @@ export function ImageImportDialog({
       if (job.current)
         void imageBatch
           .control(job.current, "cancel")
-          .catch((error) => setError(String(error)));
+          .catch((error) => setError(userMessage(error)));
     });
-    void unlisten.catch((error) => setError(String(error)));
+    void unlisten.catch((error) => setError(userMessage(error)));
     return () => {
       void unlisten.then(
         (stop) => stop(),
-        (error) => setError(String(error)),
+        (error) => setError(userMessage(error)),
       );
     };
   }, [busy]);
@@ -183,11 +184,13 @@ export function ImageImportDialog({
             " of " +
             sources.length +
             " saved. " +
-            String(error),
+            userMessage(error),
         );
       } catch (refreshError) {
         setError(
-          String(error) + " Catalogue refresh failed: " + String(refreshError),
+          userMessage(error) +
+            " Catalogue refresh failed: " +
+            userMessage(refreshError),
         );
       }
     } finally {
@@ -207,7 +210,7 @@ export function ImageImportDialog({
       await imageBatch.control(job.current, action);
       setPaused(action === "pause");
     } catch (error) {
-      setError(String(error));
+      setError(userMessage(error));
       setStopping(false);
     }
   }

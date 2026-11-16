@@ -57,7 +57,7 @@ it.each(["feedback", "settings"] as const)(
     await act(async () => result.current.navigate("boards"));
     expect(result.current.page).toBe("portraits");
     expect(result.current.boardsVisited).toBe(false);
-    expect(options.notify).toHaveBeenCalledWith(String(failure));
+    expect(options.notify).toHaveBeenCalledWith(failure.message, "error");
     await act(async () => result.current.navigate("boards"));
     expect(result.current.page).toBe("boards");
   },
@@ -117,7 +117,7 @@ it("does not change the current collection when its navigation save fails", asyn
   options.flushSettings.mockRejectedValueOnce(new Error("Disk unavailable"));
   await act(async () => result.current.openTag("two"));
   expect(result.current.tagPageId).toBe("one");
-  expect(options.notify).toHaveBeenCalledWith("Error: Disk unavailable");
+  expect(options.notify).toHaveBeenCalledWith("Disk unavailable", "error");
   await act(async () => result.current.openTagsHub());
   expect(result.current.tagPageId).toBeNull();
 });
@@ -151,7 +151,7 @@ it("keeps Notes open after a failed draft flush and retries before leaving", asy
   const stop = registerPageLeave(flush);
   await act(async () => result.current.navigate("director"));
   expect(result.current.page).toBe("notes");
-  expect(options.notify).toHaveBeenCalledWith("Error: Draft failed");
+  expect(options.notify).toHaveBeenCalledWith("Draft failed", "error");
   await act(async () => result.current.navigate("director"));
   expect(result.current.page).toBe("director");
   stop();

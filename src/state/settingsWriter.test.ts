@@ -40,7 +40,7 @@ it("reports storage failure and allows the next edit to save", async () => {
   const writer = new SettingsWriter(save, failed);
   writer.update({ thumbnail_shadow: 2 });
   await expect(writer.flush()).rejects.toThrow("disk full");
-  expect(failed).toHaveBeenCalledWith(expect.stringContaining("disk full"));
+  expect(failed).toHaveBeenCalledWith(expect.stringContaining("free space"));
   writer.update({ thumbnail_shadow: 3 });
   await writer.flush();
   expect(save).toHaveBeenLastCalledWith({ thumbnail_shadow: 3 }, []);

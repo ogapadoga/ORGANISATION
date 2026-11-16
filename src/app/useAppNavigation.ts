@@ -1,3 +1,5 @@
+import type { Severity } from "../state/notifications";
+import { userMessage } from "../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { flushPageLeave } from "./pageLeave";
 import { flushFeedback } from "../features/feedback/draft";
@@ -19,7 +21,7 @@ interface NavigationOptions {
   laptop: boolean;
   beforeNavigate: () => void;
   flushSettings: () => Promise<void>;
-  notify: (message: string) => void;
+  notify: (message: string, severity?: Severity) => void;
 }
 
 /** Owns page history and the persistence barrier before leaving a workspace. */
@@ -56,7 +58,7 @@ export function useAppNavigation({
         setPage(next);
       })
       .catch((error: unknown) => {
-        if (request === navigation.current) notify(String(error));
+        if (request === navigation.current) notify(userMessage(error), "error");
       });
   }
 

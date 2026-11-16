@@ -58,9 +58,7 @@ describe("Feedback autosave", () => {
     const writer = new FeedbackDraft(note, save, vi.fn(), state);
     writer.update({ ...note, body: "Keep this draft" });
     await expect(writer.flush()).rejects.toThrow("Disk unavailable");
-    expect(state).toHaveBeenLastCalledWith(
-      "Not saved: Error: Disk unavailable",
-    );
+    expect(state).toHaveBeenLastCalledWith("Not saved: Disk unavailable");
     await writer.flush();
     expect(save.mock.calls[1][0]).toMatchObject({
       body: "Keep this draft",

@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import type { Section } from "../../types/domain";
@@ -74,7 +75,7 @@ export function SpreadsheetPanel({
       if (typeof path !== "string") return;
       loadText(await power.task(() => powerApi.csv(path), false));
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     }
   }
   function prepare() {
@@ -167,7 +168,7 @@ export function SpreadsheetPanel({
       setMessage("");
     } catch (e) {
       setPreview([]);
-      setMessage(String(e));
+      setMessage(userMessage(e));
     }
   }
   async function exportCsv() {
@@ -205,7 +206,7 @@ export function SpreadsheetPanel({
       );
       setMessage(`Exported ${data.length} portraits.`);
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     }
   }
   async function apply() {
@@ -273,7 +274,7 @@ export function SpreadsheetPanel({
             try {
               loadText(pasted);
             } catch (e) {
-              setMessage(String(e));
+              setMessage(userMessage(e));
             }
           }}
         >

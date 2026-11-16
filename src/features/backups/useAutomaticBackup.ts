@@ -1,3 +1,5 @@
+import type { Severity } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import { useEffect, useMemo, useRef } from "react";
 import type { Snapshot } from "../../services/catalogue";
 import { backups } from "./service";
@@ -12,7 +14,7 @@ const SCHEDULE_CHECK_INTERVAL_MS = 60 * 60 * 1000;
 export function useAutomaticBackup(
   snapshot: Snapshot | null,
   flushSettings: () => Promise<void>,
-  notify: (message: string) => void,
+  notify: (message: string, severity?: Severity) => void,
 ) {
   const running = useRef(false);
   const fingerprint = useMemo(
@@ -51,7 +53,7 @@ export function useAutomaticBackup(
         return backups.ensureAutomatic(schedule, retention);
       })
         .then((created) => created && notify("Automatic backup created."))
-        .catch((error: unknown) => notify(String(error)))
+        .catch((error: unknown) => notify(userMessage(error), "error"))
         .finally(() => {
           running.current = false;
         });

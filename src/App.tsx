@@ -1,4 +1,6 @@
+import { userMessage } from "./services/errors";
 import "./app/styles";
+import { Notifications } from "./components/Notifications";
 import { AppPages } from "./app/AppPages";
 import { AppShell } from "./app/AppShell";
 import { useAppModel } from "./app/useAppModel";
@@ -11,11 +13,12 @@ export default function App() {
     return (
       <div className="loading" role="status">
         {error || "Opening your catalogue…"}
+        <Notifications />
         {error && <BuildDiagnostics />}
         {error && (
           <button
             onClick={() => {
-              void reload().catch((e) => setNotice(String(e)));
+              void reload().catch((e) => setNotice(userMessage(e), "error"));
             }}
           >
             Try again

@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useState } from "react";
 import { Modal } from "../../components/Modal";
 import { tagsApi } from "./service";
@@ -101,7 +102,7 @@ export function TagOperations({
               await onSaved();
               onClose();
             } catch (e) {
-              setError(String(e));
+              setError(userMessage(e));
             } finally {
               setBusy(false);
             }

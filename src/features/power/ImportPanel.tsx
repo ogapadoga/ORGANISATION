@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { Section } from "../../types/domain";
@@ -28,7 +29,7 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
       await power.task(action);
       setMessage("");
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     }
   };
   async function scan() {
@@ -92,7 +93,7 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
         <button
           disabled={power.busy || running}
           onClick={() => {
-            void scan().catch((e) => setMessage(String(e)));
+            void scan().catch((e) => setMessage(userMessage(e)));
           }}
         >
           Choose intake folder

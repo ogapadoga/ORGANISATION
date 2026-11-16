@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { ProfileExtras } from "../power/ProfileExtras";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -67,14 +68,14 @@ export function PortraitProfile({
         if (mounted.current)
           setPhotoMessage({
             kind: "alert",
-            text: `Photo saved. Close and reopen the profile to refresh it. ${String(error)}`,
+            text: `Photo saved. Close and reopen the profile to refresh it. ${userMessage(error)}`,
           });
       }
     } catch (error) {
       if (mounted.current)
         setPhotoMessage({
           kind: "alert",
-          text: `Photo not changed. Copy a picture or screenshot and try again. ${String(error)}`,
+          text: `Photo not changed. Copy a picture or screenshot and try again. ${userMessage(error)}`,
         });
     } finally {
       pending.current = false;

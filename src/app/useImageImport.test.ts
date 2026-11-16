@@ -39,7 +39,7 @@ it("keeps cancelled selection inert and retries after a failed native picker", a
   vi.mocked(open).mockRejectedValueOnce(new Error("Picker unavailable"));
   await act(async () => result.current.pick("powder"));
   expect(result.current.request).toBeNull();
-  expect(notify).toHaveBeenCalledWith("Error: Picker unavailable");
+  expect(notify).toHaveBeenCalledWith("Picker unavailable", "error");
   vi.mocked(open).mockResolvedValueOnce(["synthetic-a.png", "synthetic-b.jpg"]);
   await act(async () => result.current.pick("powder"));
   expect(result.current.request).toMatchObject({

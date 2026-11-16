@@ -1,3 +1,5 @@
+import { useNotifications, setNotice, reportError } from "./notifications";
+import { userMessage } from "../services/errors";
 import type { FolderStatus, Section } from "../types/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { catalogue, type Snapshot } from "../services/catalogue";
@@ -12,14 +14,15 @@ import {
 export function useCatalogue() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const notices = useNotifications();
+  const notice = notices.at(-1)?.message ?? "";
   const writer = useRef<SettingsWriter | null>(null);
   const revision = useRef(0);
   const settingRevisions = useRef(new Map<string, number>());
   const sectionRevision = useRef(0);
   const latestLoad = useRef(0);
   if (!writer.current)
-    writer.current = new SettingsWriter(catalogue.settings, setNotice);
+    writer.current = new SettingsWriter(catalogue.settings, reportError);
   const flushSettings = useCallback(() => writer.current!.flush(), []);
   useEffect(() => {
     if (!isTauri()) return;
@@ -32,15 +35,17 @@ export function useCatalogue() {
         await writer.current!.flush();
         await appWindow.destroy();
       } catch (e) {
-        setNotice(String(e));
+        reportError(userMessage(e));
         return;
       }
     });
-    void unlisten.catch((e) => setNotice(String(e)));
+    void unlisten.catch((e) => reportError(userMessage(e)));
     return () => {
       void unlisten.then(
         (stop) => stop(),
-        () => undefined,
+        () => {
+          /* Listener registration failure was already reported above. */
+        },
       );
     };
   }, []);
@@ -72,33 +77,30 @@ export function useCatalogue() {
       return data;
     } catch (e) {
       if (request !== latestLoad.current) return;
-      setError(String(e));
+      setError(userMessage(e));
       throw e;
     }
   }, []);
   useEffect(() => {
     // reload owns read-error ordering; callers may still report current failures.
-    void reload().catch(() => undefined);
+    void reload().catch(() => {
+      /* The load or writer path already reports the failure and preserves pending state. */
+    });
   }, [reload]);
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 6500);
-    return () => clearTimeout(timer);
-  }, [notice]);
   const act = useCallback(
     async (action: () => Promise<unknown>) => {
       return runWorkspaceTask(async () => {
         try {
           await action();
         } catch (e) {
-          setNotice(String(e));
+          reportError(userMessage(e));
           return false;
         }
         try {
           await reload();
         } catch (e) {
-          setNotice(
-            `Operation completed, but the view could not refresh. ${String(e)}`,
+          reportError(
+            `Operation completed, but the view could not refresh. ${userMessage(e)}`,
           );
         }
         return true;
@@ -132,7 +134,9 @@ export function useCatalogue() {
   useEffect(() => {
     const flush = () => {
       // The writer reports failures and retains pending edits; pagehide cannot await.
-      void writer.current!.flush().catch(() => undefined);
+      void writer.current!.flush().catch(() => {
+        /* The load or writer path already reports the failure and preserves pending state. */
+      });
     };
     window.addEventListener("pagehide", flush);
     return () => {

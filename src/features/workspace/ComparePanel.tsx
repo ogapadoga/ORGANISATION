@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { Portrait } from "../../types/domain";
 import { SelectionContext } from "./useSelection";
@@ -42,7 +43,7 @@ export function ComparePanel({
             setPhotos(Object.fromEntries(rows.map((r) => [r.id, r.path])));
         })
         .catch((e) => {
-          if (active) setError(String(e));
+          if (active) setError(userMessage(e));
         });
     return () => {
       active = false;

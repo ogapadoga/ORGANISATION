@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -78,7 +79,7 @@ export function DirectorDesk({
         setBoards(values);
         setLoaded(true);
       })
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(userMessage(e)));
     initialFocus.current?.focus();
   }, []);
   useEffect(() => {
@@ -102,7 +103,7 @@ export function DirectorDesk({
       if (result) update(result);
       return true;
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
       return false;
     } finally {
       locked.current = false;
@@ -160,7 +161,7 @@ export function DirectorDesk({
         },
       ],
     }).catch((e) => {
-      setError(String(e));
+      setError(userMessage(e));
       return null;
     });
     if (typeof picked !== "string") return;
@@ -197,7 +198,7 @@ export function DirectorDesk({
       setPresent(enabled);
       setFitToken((v) => v + 1);
     } catch (e) {
-      setError(`Presentation mode: ${String(e)}`);
+      setError(`Presentation mode: ${userMessage(e)}`);
     }
   }
   useEffect(

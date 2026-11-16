@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import {
   useContext,
   useEffect,
@@ -315,7 +316,7 @@ export function TagPage({
                   await tagsApi.movePerson(tag.id, id, before);
                   await onSaved();
                 } catch (e) {
-                  setOrderError(String(e));
+                  setOrderError(userMessage(e));
                 }
               },
               onMoveMany: (ids, _section, before) => {

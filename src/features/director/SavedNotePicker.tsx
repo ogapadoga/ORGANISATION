@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { notes, type ProjectNote } from "../keep-notes/service";
@@ -21,7 +22,7 @@ export function SavedNotePicker({
         setValues(values.filter((note) => note.state === "active"));
         setLoaded(true);
       })
-      .catch((error) => setError(String(error)));
+      .catch((error) => setError(userMessage(error)));
   }, []);
   const matches = values.filter((note) =>
     (note.title + " " + note.body).toLowerCase().includes(query.toLowerCase()),

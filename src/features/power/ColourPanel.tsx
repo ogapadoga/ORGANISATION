@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { Portrait } from "../../types/domain";
@@ -73,7 +74,7 @@ export function ColourPanel({
         setMessage(`${count} indexed · ${skipped} skipped`);
       }
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     } finally {
       setRunning(false);
     }
@@ -93,7 +94,7 @@ export function ColourPanel({
       token = image.token;
       setColour(await invoke<string>("power_reference_colour", { token }));
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     } finally {
       if (token) await releasePhoto(token);
     }

@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useEffect, useState } from "react";
 import { usePowerContext } from "./PowerContext";
 import { powerApi } from "./service";
@@ -23,7 +24,7 @@ export function StoragePanel() {
       setArchives(result.archives);
       setAck(false);
     } catch (e) {
-      setMessage(String(e));
+      setMessage(userMessage(e));
     }
   }
   useEffect(() => {
@@ -47,7 +48,7 @@ export function StoragePanel() {
             void power
               .task(() => backups.create(), false)
               .then(() => inspect())
-              .catch((e) => setMessage(String(e)));
+              .catch((e) => setMessage(userMessage(e)));
           }}
         >
           Create verified backup
@@ -113,7 +114,7 @@ export function StoragePanel() {
                   setMessage(`${r.removed} unused files removed.`);
                   return inspect();
                 })
-                .catch((e) => setMessage(String(e)));
+                .catch((e) => setMessage(userMessage(e)));
             }}
           >
             Clean reviewed files
@@ -150,7 +151,7 @@ export function StoragePanel() {
                       `${r.fileName}: ${r.integrity} · verified ${new Date().toLocaleString()}`,
                     ),
                   )
-                  .catch((e) => setMessage(String(e)));
+                  .catch((e) => setMessage(userMessage(e)));
               }}
             >
               Verify backup

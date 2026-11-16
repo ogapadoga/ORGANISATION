@@ -1,3 +1,4 @@
+import { userMessage } from "../services/errors";
 import { useState } from "react";
 import type { Section } from "../types/domain";
 import { ProtectedDeleteModal as Modal } from "./ProtectedDeleteModal";
@@ -30,7 +31,7 @@ export function DeleteCategoryDialog({
       await onDelete(count ? destination : null);
       onClose();
     } catch (error) {
-      setError(String(error));
+      setError(userMessage(error));
     } finally {
       setBusy(false);
     }

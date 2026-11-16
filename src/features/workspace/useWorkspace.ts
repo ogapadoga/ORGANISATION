@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import {
   useCallback,
   useDeferredValue,
@@ -34,7 +35,10 @@ interface Options {
   navigate: (page: "portraits" | "tags" | "tools") => void;
   reload: () => Promise<unknown>;
   flush: () => Promise<void>;
-  notice: (s: string) => void;
+  notice: (
+    s: string,
+    severity?: "info" | "success" | "warning" | "error",
+  ) => void;
   persist: (v: Record<string, unknown>, s?: Section[], d?: boolean) => void;
 }
 export function useWorkspace(o: Options) {
@@ -92,8 +96,9 @@ export function useWorkspace(o: Options) {
     } catch (e) {
       options.current.notice(
         saved
-          ? `Change saved, but the view could not refresh. Reopen the catalogue. ${String(e)}`
-          : String(e),
+          ? `Change saved, but the view could not refresh. Reopen the catalogue. ${userMessage(e)}`
+          : userMessage(e),
+        "error",
       );
       return saved;
     } finally {

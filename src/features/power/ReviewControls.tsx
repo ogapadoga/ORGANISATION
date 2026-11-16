@@ -173,7 +173,9 @@ export function ReviewControls({
                     mode: "add",
                   }),
                 )
-                .catch(() => undefined);
+                .catch(() => {
+                  /* power.task exposes the failure through the shared Power error state. */
+                });
             }}
           >
             Add collection

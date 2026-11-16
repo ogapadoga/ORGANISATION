@@ -114,12 +114,12 @@ describe("automatic backup lifecycle", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(200);
     });
-    expect(notify).toHaveBeenLastCalledWith("Error: settings unavailable");
+    expect(notify).toHaveBeenLastCalledWith("settings unavailable", "error");
     expect(backups.ensureAutomatic).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3_600_000);
     });
-    expect(notify).toHaveBeenLastCalledWith("Error: backup unavailable");
+    expect(notify).toHaveBeenLastCalledWith("backup unavailable", "error");
     expect(backups.ensureAutomatic).toHaveBeenLastCalledWith("daily", 1);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3_600_000);

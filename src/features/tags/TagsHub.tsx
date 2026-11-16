@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { Icon } from "../../components/Icon";
 import { CollectionTabs } from "./CollectionTabs";
 import { PageHeader } from "../../components/PageHeader";
@@ -71,7 +72,7 @@ export function TagsHub({
       onSort("manual");
       await onSaved();
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       setBusy(false);
     }
@@ -279,7 +280,7 @@ export function TagsHub({
                         await tagsApi.save({ ...t, pinned: !t.pinned });
                         await onSaved();
                       } catch (e) {
-                        setError(String(e));
+                        setError(userMessage(e));
                       }
                     }}
                   >
@@ -459,7 +460,7 @@ export function TagsHub({
                   await onSaved();
                   setDeleting(null);
                 } catch (e) {
-                  setError(String(e));
+                  setError(userMessage(e));
                 } finally {
                   setBusy(false);
                 }

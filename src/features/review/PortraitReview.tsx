@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { ReviewImage } from "./ReviewImage";
 import { ReviewControls } from "../power/ReviewControls";
 import { useEffect, useRef, useState } from "react";
@@ -72,7 +73,7 @@ export function PortraitReview({
           setPhoto({
             id: person.id,
             path: person.thumbnailPath,
-            error: String(error),
+            error: userMessage(error),
           });
         }
       });
@@ -100,7 +101,7 @@ export function PortraitReview({
     try {
       await action();
     } catch (error) {
-      setMessage(String(error));
+      setMessage(userMessage(error));
     } finally {
       pending.current = false;
       setWorking(false);

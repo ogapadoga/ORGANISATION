@@ -39,7 +39,9 @@ export function useAppActions(o: Options) {
     void o
       .flushSettings()
       .then(() => o.setSettings(true))
-      .catch(() => undefined);
+      .catch(() => {
+        /* SettingsWriter reports the failure and retains edits; keep the dialog closed. */
+      });
   }
   function openStudio(tab: PowerTab = "projects", roomId?: string) {
     o.setStudio({ tab, roomId });

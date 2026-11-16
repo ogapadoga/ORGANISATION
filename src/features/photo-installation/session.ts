@@ -1,3 +1,5 @@
+import type { Notify } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import type { PhotoTarget } from "./service";
 
 const editable =
@@ -8,8 +10,8 @@ interface Options {
   gate: { busy: boolean };
   install: (target: PhotoTarget) => Promise<void>;
   onInstalled: (target: PhotoTarget) => Promise<void>;
-  onStatus: (message: string) => void;
-  onNotice: (message: string) => void;
+  onStatus: Notify;
+  onNotice: Notify;
   onExit: () => void;
 }
 
@@ -92,11 +94,12 @@ export function startPhotoInstallation(options: Options) {
         options.onNotice(`Photo saved for ${target.name}.`);
       } catch (error) {
         options.onNotice(
-          `Photo saved. Reopen the page to refresh the thumbnail. ${String(error)}`,
+          `Photo saved. Reopen the page to refresh the thumbnail. ${userMessage(error)}`,
+          "error",
         );
       }
     } catch (error) {
-      options.onNotice(`Photo not changed. ${String(error)}`);
+      options.onNotice(`Photo not changed. ${userMessage(error)}`, "error");
     } finally {
       options.gate.busy = false;
       element.removeAttribute("data-photo-saving");

@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useContext, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import type { Portrait, Section } from "../../types/domain";
@@ -133,7 +134,7 @@ export function ExportPanel({
           : `Saved ${total} ${total === 1 ? "page" : "pages"} to ${path}.${missing ? ` ${missing} unavailable photos were shown as placeholders.` : ""}`,
       );
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
       setMessage("");
     } finally {
       finished();

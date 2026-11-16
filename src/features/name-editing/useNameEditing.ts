@@ -1,3 +1,5 @@
+import type { Notify } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import { nameError, renameCard, type NameTarget } from "./service";
 
@@ -27,7 +29,7 @@ export function useNameEditing(
   enabled: boolean,
   toggle: () => void,
   onSaved: (target: NameTarget) => Promise<void>,
-  onNotice: (message: string) => void,
+  onNotice: Notify,
 ): NameEditingMode {
   const [draft, setDraft] = useState<Draft | null>(null);
   const current = useRef<Draft | null>(null);
@@ -62,14 +64,15 @@ export function useNameEditing(
           );
         } catch (error) {
           onNotice(
-            `Name saved. Reopen the page to refresh it. ${String(error)}`,
+            `Name saved. Reopen the page to refresh it. ${userMessage(error)}`,
+            "error",
           );
         }
       } catch (error) {
         if (keepOnError)
-          update({ ...edit, saving: false, error: String(error) });
+          update({ ...edit, saving: false, error: userMessage(error) });
         else update(null);
-        onNotice(`Name not changed. ${String(error)}`);
+        onNotice(`Name not changed. ${userMessage(error)}`, "error");
       }
     },
     [onSaved, onNotice, update],

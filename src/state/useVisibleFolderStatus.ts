@@ -18,6 +18,7 @@ export function useVisibleFolderStatus(
       .refresh(p.id)
       .then((info) => onStatus(p.id, path, info.status))
       .catch(() => {
+        // Background probes are best-effort; allow retry without interrupting browsing.
         checked.delete(key);
       });
   }, [p.id, p.linkedFolderPath, onStatus, folderService]);

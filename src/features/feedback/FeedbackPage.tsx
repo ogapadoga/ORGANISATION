@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { PageHeader } from "../../components/PageHeader";
 import {
   useCallback,
@@ -69,7 +70,13 @@ function NoteEditor({
         >
           {saveState}
         </span>
-        <button onClick={() => void writer.flush().catch(() => undefined)}>
+        <button
+          onClick={() =>
+            void writer.flush().catch(() => {
+              /* The draft writer displays the failure and retains edits for retry. */
+            })
+          }
+        >
           Save now
         </button>
         {saveState.startsWith("Not saved") && (
@@ -180,7 +187,7 @@ export function FeedbackPage() {
     return rows;
   }, []);
   useEffect(() => {
-    void reload().catch((e) => setError(String(e)));
+    void reload().catch((e) => setError(userMessage(e)));
   }, [reload]);
   const run = async (action: () => Promise<void>) => {
     if (busy) return;
@@ -190,7 +197,7 @@ export function FeedbackPage() {
       await flushFeedback();
       await action();
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       setBusy(false);
     }
@@ -545,7 +552,7 @@ export function FeedbackPage() {
             onDiscard={() => {
               setSelected(null);
               setError("");
-              void reload().catch((e) => setError(String(e)));
+              void reload().catch((e) => setError(userMessage(e)));
             }}
           />
         ) : null}

@@ -1,3 +1,5 @@
+import type { Notify } from "../../state/notifications";
+import { userMessage } from "../../services/errors";
 import type { FolderLinkTarget } from "./service";
 
 const editable =
@@ -10,8 +12,8 @@ interface Options {
   gate: { busy: boolean };
   choose: (target: FolderLinkTarget) => Promise<boolean>;
   onLinked: (target: FolderLinkTarget) => Promise<void>;
-  onStatus: (message: string) => void;
-  onNotice: (message: string) => void;
+  onStatus: Notify;
+  onNotice: Notify;
   onExit: () => void;
 }
 
@@ -82,12 +84,13 @@ export function startFolderLinking(options: Options) {
           options.onNotice(`Folder linked for ${target.name}.`);
         } catch (error) {
           options.onNotice(
-            `Folder linked. Reopen the page to refresh it. ${String(error)}`,
+            `Folder linked. Reopen the page to refresh it. ${userMessage(error)}`,
+            "error",
           );
         }
       }
     } catch (error) {
-      options.onNotice(`Folder not changed. ${String(error)}`);
+      options.onNotice(`Folder not changed. ${userMessage(error)}`, "error");
     } finally {
       options.gate.busy = false;
       element.removeAttribute("data-folder-picking");

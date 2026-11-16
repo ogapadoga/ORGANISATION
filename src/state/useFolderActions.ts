@@ -1,10 +1,12 @@
+import type { Severity } from "./notifications";
+import { userMessage } from "../services/errors";
 import { useCallback, useEffect, useRef } from "react";
 import type { Portrait } from "../types/domain";
 import { folders } from "../services/folders";
 import { runWorkspaceTask } from "../features/workspace/pending";
 export function useFolderActions<T extends Portrait = Portrait>(
   reload: () => Promise<{ portraits: T[] } | T[] | void>,
-  notify: (text: string) => void,
+  notify: (text: string, severity?: Severity) => void,
   edit: (p: T) => void,
   folderService: typeof folders = folders,
 ) {
@@ -34,20 +36,21 @@ export function useFolderActions<T extends Portrait = Portrait>(
           try {
             await folderService.refresh(p.id);
           } catch (e) {
-            errors.push(String(e));
+            errors.push(userMessage(e));
           }
           try {
             await reload();
           } catch (e) {
-            errors.push(String(e));
+            errors.push(userMessage(e));
           }
           if (errors.length)
             notify(
               `Folder linked, but the view could not fully refresh. ${errors.join(" ")}`,
+              "error",
             );
         });
       } catch (e) {
-        notify(String(e));
+        notify(userMessage(e), "error");
       } finally {
         picking.current = false;
       }
@@ -65,7 +68,7 @@ export function useFolderActions<T extends Portrait = Portrait>(
         await folderService.open(p.id);
       } catch (e) {
         if (request !== opening.current) return;
-        notify(String(e));
+        notify(userMessage(e), "error");
         try {
           const data = await reload();
           if (request !== opening.current) return;
@@ -83,7 +86,10 @@ export function useFolderActions<T extends Portrait = Portrait>(
             notify("This item no longer exists. The view has been refreshed.");
         } catch (readError) {
           if (request === opening.current)
-            notify(`Could not refresh this item. ${String(readError)}`);
+            notify(
+              `Could not refresh this item. ${userMessage(readError)}`,
+              "error",
+            );
         }
         return;
       }
@@ -91,7 +97,10 @@ export function useFolderActions<T extends Portrait = Portrait>(
         await reload();
       } catch (e) {
         if (request === opening.current)
-          notify(`Folder opened, but the view could not refresh. ${String(e)}`);
+          notify(
+            `Folder opened, but the view could not refresh. ${userMessage(e)}`,
+            "error",
+          );
       }
     },
     [relink, reload, notify, edit, folderService],
@@ -102,7 +111,7 @@ export function useFolderActions<T extends Portrait = Portrait>(
         await folderService.refresh(p.id);
         await reload();
       } catch (e) {
-        notify(String(e));
+        notify(userMessage(e), "error");
       }
     },
     [reload, notify, folderService],
@@ -114,7 +123,7 @@ export function useFolderActions<T extends Portrait = Portrait>(
         await folderService.copy(p.linkedFolderPath);
         notify("Folder path copied.");
       } catch (e) {
-        notify(String(e));
+        notify(userMessage(e), "error");
       }
     },
     [notify, folderService],

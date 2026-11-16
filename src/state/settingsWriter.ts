@@ -1,3 +1,4 @@
+import { userMessage } from "../services/errors";
 import type { Section } from "../types/domain";
 
 type SettingsValues = Record<string, unknown>;
@@ -27,7 +28,9 @@ export class SettingsWriter {
   private saveInBackground = () => {
     // drain reports the failure and retains the edits. Automatic saves have no
     // caller to reject to; explicit flush still rejects so close/navigation stops.
-    void this.flush().catch(() => undefined);
+    void this.flush().catch(() => {
+      /* The writer reports failures and retains pending settings for retry. */
+    });
   };
   flush = (): Promise<void> => {
     clearTimeout(this.timer);
@@ -63,7 +66,7 @@ export class SettingsWriter {
         this.values = { ...values, ...this.values };
         if (!this.sections.length) this.sections = sections;
         this.failed(
-          `Appearance/settings could not be saved: ${String(error)}. Your changes remain pending; retry saving or closing the window.`,
+          `Appearance/settings could not be saved: ${userMessage(error)}. Your changes remain pending; retry saving or closing the window.`,
         );
         throw error;
       }

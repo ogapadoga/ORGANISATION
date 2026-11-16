@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import {
   useContext,
   useEffect,
@@ -119,7 +120,7 @@ export function ThumbnailAdjuster({
         void releasePhoto(imported.token).catch((cleanup) =>
           console.error("Draft cleanup:", cleanup),
         );
-      if (active.current) setError(String(e));
+      if (active.current) setError(userMessage(e));
     } finally {
       pending.current = false;
       importKind.current = null;
@@ -270,7 +271,7 @@ export function ThumbnailAdjuster({
       if (path) await receive({ kind: "file", path });
       else workspace.current?.focus();
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     }
   }
   async function importFile(file: File | undefined) {
@@ -288,7 +289,7 @@ export function ThumbnailAdjuster({
         bytes: Array.from(new Uint8Array(await file.arrayBuffer())),
       });
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     }
   }
   function close() {
@@ -304,7 +305,7 @@ export function ThumbnailAdjuster({
       transferred.current = transferDraft;
       onClose();
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       pending.current = false;
       if (active.current) setSaving(false);

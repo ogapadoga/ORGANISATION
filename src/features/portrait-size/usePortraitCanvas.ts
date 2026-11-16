@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import {
   useCallback,
   useEffect,
@@ -279,7 +280,7 @@ export function usePortraitCanvas({
       change: (next) => changeZoomSize(next, anchor),
       end: () => {
         void flushSettings().catch((error: unknown) =>
-          onSaveError(String(error)),
+          onSaveError(userMessage(error)),
         );
       },
     });

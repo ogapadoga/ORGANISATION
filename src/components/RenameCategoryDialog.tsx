@@ -1,3 +1,4 @@
+import { userMessage } from "../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 
@@ -31,7 +32,7 @@ export function RenameCategoryDialog({
       await onSave(value);
       onClose();
     } catch (error) {
-      setError(String(error));
+      setError(userMessage(error));
     } finally {
       setBusy(false);
     }

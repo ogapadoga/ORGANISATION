@@ -1,3 +1,5 @@
+import type { Severity } from "../state/notifications";
+import { userMessage } from "../services/errors";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { Snapshot } from "../services/catalogue";
@@ -13,7 +15,7 @@ interface ImportRequest {
 interface ImageImportOptions {
   catalogue: Snapshot | null;
   focus: string | null;
-  notify: (message: string) => void;
+  notify: (message: string, severity?: Severity) => void;
 }
 
 /** Both native selection and canvas drops lead to the same reviewed import. */
@@ -59,7 +61,7 @@ export function useImageImport({
       const sources = Array.isArray(chosen) ? chosen : [chosen];
       if (sources.length) setRequest({ sources, sectionId, portrait });
     } catch (error) {
-      if (mounted.current) notify(String(error));
+      if (mounted.current) notify(userMessage(error), "error");
     } finally {
       if (!currentRequest.current) reserved.current = false;
     }

@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useContext, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -78,7 +79,7 @@ export function FolderHealthPanel({
             setStatuses((v) => ({ ...v, [p.id]: info.status }));
         } catch (e) {
           failed++;
-          if (mounted.current) setError(String(e));
+          if (mounted.current) setError(userMessage(e));
         }
         done++;
         if (mounted.current) setProgress({ done, total: queue.length });
@@ -91,7 +92,7 @@ export function FolderHealthPanel({
       try {
         await onRefresh();
       } catch (e) {
-        setError(String(e));
+        setError(userMessage(e));
       }
       setChecking(false);
       if (failed)
@@ -201,7 +202,7 @@ export function FolderHealthPanel({
               setPreviewPage(0);
               setChosen(new Set(rows.map((r) => r.id)));
             })
-            .catch((e) => setError(String(e)))
+            .catch((e) => setError(userMessage(e)))
             .finally(() => setPreviewing(false));
         }}
       >
@@ -244,7 +245,7 @@ export function FolderHealthPanel({
                     setPreview(null);
                   }
                 })
-                .catch((e) => setError(String(e)));
+                .catch((e) => setError(userMessage(e)));
             }}
           >
             Choose new root…

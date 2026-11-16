@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
@@ -187,7 +188,7 @@ export function ProfileExtras({ portrait }: { portrait: Portrait }) {
             <button
               onClick={() => {
                 void invoke("power_open_link", { id: link.id }).catch((e) =>
-                  setMessage(String(e)),
+                  setMessage(userMessage(e)),
                 );
               }}
             >
@@ -238,7 +239,7 @@ export function ProfileExtras({ portrait }: { portrait: Portrait }) {
                       path,
                     });
                 })
-                .catch((e) => setMessage(String(e)));
+                .catch((e) => setMessage(userMessage(e)));
             }}
           >
             + Choose folder

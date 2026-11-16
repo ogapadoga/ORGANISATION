@@ -79,7 +79,7 @@ try {
   await expect(page.locator('.catalogue-title > span')).toContainText('0 matches');await shot('catalogue-empty');
   await page.getByRole('button',{name:'Clear search'}).click();
   await page.getByRole('button',{name:'Powder',exact:true}).click();
-  await expect(page.getByRole('region',{name:'Powder',exact:true})).toBeVisible();assert.equal(await page.getByRole('region').count(),1);
+  await expect(page.getByRole('region',{name:'Powder',exact:true})).toBeVisible();assert.equal(await page.getByRole('region').and(page.locator('.section')).count(),1);
   await page.getByRole('button',{name:'Add portrait',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Add portrait',exact:true});await expect(dialog.getByRole('combobox')).toHaveValue('powder');
   const fixtureName='V3 verification portrait '+attempt;await dialog.getByLabel('Name',{exact:true}).fill(fixtureName);

@@ -1,3 +1,4 @@
+import { userMessage } from "../services/errors";
 import { runWorkspaceTask } from "../features/workspace/pending";
 import { pickThumbnail } from "../services/thumbnails";
 import { folders } from "../services/folders";
@@ -77,7 +78,7 @@ export function PortraitDialog({
     try {
       await action();
     } catch (error) {
-      setError(String(error));
+      setError(userMessage(error));
     } finally {
       picker.current = false;
       setPicking(false);
@@ -103,8 +104,8 @@ export function PortraitDialog({
     } catch (e) {
       setError(
         committed.current
-          ? `Saved successfully, but the view could not refresh. Retry refresh; the item will not be created again. ${String(e)}`
-          : String(e),
+          ? `Saved successfully, but the view could not refresh. Retry refresh; the item will not be created again. ${userMessage(e)}`
+          : userMessage(e),
       );
     } finally {
       saving.current = false;

@@ -46,7 +46,9 @@ it("keeps a failed note draft open and recoverable until retry acknowledges it",
     target: { value: "Do not lose this text" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Close note" }));
-  await screen.findByText("Disk full");
+  await screen.findByText(
+    "There is not enough free space. Free some space and try again.",
+  );
   expect(screen.getByLabelText("Note text")).toHaveValue(
     "Do not lose this text",
   );

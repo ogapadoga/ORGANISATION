@@ -77,6 +77,7 @@ it("reports a failed recovery read without falling back to the captured record",
   expect(edit).not.toHaveBeenCalled();
   expect(notify).toHaveBeenLastCalledWith(
     expect.stringContaining("Read failed"),
+    "error",
   );
 });
 it("opens only the freshly loaded portrait after a failed folder open", async () => {
@@ -132,6 +133,7 @@ it("does not open a stale editor when opening a folder succeeded but reloading f
   expect(edit).not.toHaveBeenCalled();
   expect(notify).toHaveBeenCalledWith(
     expect.stringMatching(/opened.*refresh/i),
+    "error",
   );
 });
 it("relinks only the folder after a delayed picker instead of overwriting newer portrait fields", async () => {

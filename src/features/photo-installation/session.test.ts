@@ -144,6 +144,7 @@ it("reports a failed clipboard import and allows a successful retry", async () =
   await vi.waitFor(() => expect(gate.busy).toBe(false));
   expect(notice).toHaveBeenCalledWith(
     expect.stringContaining("Photo not changed."),
+    "error",
   );
   expect(installed).not.toHaveBeenCalled();
   paste();

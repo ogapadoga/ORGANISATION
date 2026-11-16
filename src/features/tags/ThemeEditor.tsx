@@ -1,3 +1,4 @@
+import { userMessage } from "../../services/errors";
 import { useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -75,7 +76,7 @@ export function ThemeEditor({
         },
       }));
     } catch (cause) {
-      setError(String(cause));
+      setError(userMessage(cause));
     } finally {
       setBusy(false);
     }
@@ -90,7 +91,7 @@ export function ThemeEditor({
       setPresetName("");
       setNotice(`Saved “${name}” to your local presets.`);
     } catch (e) {
-      setError(String(e));
+      setError(userMessage(e));
     } finally {
       setBusy(false);
     }
@@ -450,7 +451,7 @@ export function ThemeEditor({
               await onSaved();
               onClose();
             } catch (e) {
-              setError(String(e));
+              setError(userMessage(e));
             } finally {
               setBusy(false);
             }
