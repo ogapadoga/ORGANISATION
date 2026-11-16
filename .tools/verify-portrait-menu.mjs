@@ -18,7 +18,7 @@ try{
   const card=page.locator('.portrait').first();await card.click({button:'right'});
   assert.deepEqual(await page.getByRole('menuitem').allTextContents(),['Link Folder','Delete','Tags']);report.checks.push('Portrait right-click contains exactly Link Folder, Delete and Tags');
   await page.screenshot({path:join(root,'evidence/portrait-menu/context-menu.png')});
-  await page.getByRole('menuitem',{name:'Tags',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search tags',exact:true})).toBeVisible();await page.getByRole('button',{name:'Close dialog',exact:true}).click();report.checks.push('Tags opens existing tag management');
+  await page.getByRole('menuitem',{name:'Tags',exact:true}).click();await expect(page.getByRole('textbox',{name:'Search collections',exact:true})).toBeVisible();await page.getByRole('button',{name:'Close dialog',exact:true}).click();report.checks.push('Tags opens existing tag management');
   await card.click({button:'right'});await page.getByRole('menuitem',{name:'Delete',exact:true}).click();await expect(page.getByRole('dialog',{name:'Type Delete to continue',exact:true})).toBeVisible();await page.getByRole('textbox',{name:'Type Delete',exact:true}).fill('Delete');await page.getByRole('button',{name:'Continue to confirmation',exact:true}).click();await expect(page.getByRole('dialog',{name:'Delete portrait card?',exact:true})).toBeVisible();await page.getByRole('button',{name:'Cancel',exact:true}).click();report.checks.push('Delete retains the intent check, portrait confirmation and Cancel');
   assert.deepEqual(report.errors,[]);report.status='PASS';
 }catch(error){report.status='FAIL';report.failure=String(error.stack??error);process.exitCode=1;console.error(error);}

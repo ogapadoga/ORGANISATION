@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { flushPageLeave } from "../../app/pageLeave";
 import { DirectorDesk } from "./DirectorDesk";
 import { director } from "./service";
 import { newBoard, newNode } from "./model";
@@ -30,7 +31,7 @@ it("retains rejected item edits and blocks board navigation until edits are appl
   );
   fireEvent.click(await screen.findByRole("button", { name: /Campaign/ }));
   fireEvent.keyDown(
-    screen.getByRole("button", { name: "Board note New idea" }),
+    screen.getByRole("button", { name: "Canvas note New idea" }),
     { key: "Enter" },
   );
   fireEvent.click(screen.getByRole("button", { name: "Edit selected" }));
@@ -45,11 +46,11 @@ it("retains rejected item edits and blocks board navigation until edits are appl
   expect(screen.getByRole("textbox", { name: "Item notes" })).toHaveValue(
     "Keep this thought",
   );
-  fireEvent(
-    screen.getByRole("dialog", { name: "Director’s Desk" }),
-    new Event("cancel", { cancelable: true }),
-  );
+  fireEvent.keyDown(screen.getByRole("region", { name: "Director’s Desk" }), {
+    key: "Escape",
+  });
   expect(close).not.toHaveBeenCalled();
+  await expect(flushPageLeave()).rejects.toThrow("Finish or cancel");
   fireEvent.click(screen.getByRole("button", { name: "Cancel editing" }));
   await waitFor(() =>
     expect(
@@ -59,7 +60,7 @@ it("retains rejected item edits and blocks board navigation until edits are appl
   expect(close).not.toHaveBeenCalled();
 });
 
-it("closes through the existing callback on native Escape cancellation", async () => {
+it("closes through the existing callback on Escape while retaining an interactive shell", async () => {
   const close = vi.fn();
   const opener = document.createElement("button");
   document.body.append(opener);
@@ -73,17 +74,12 @@ it("closes through the existing callback on native Escape cancellation", async (
     />,
   );
   await screen.findByRole("button", { name: "Back to portraits" });
-  fireEvent(
-    screen.getByRole("dialog", { name: "Director’s Desk" }),
-    new Event("cancel", { cancelable: true }),
-  );
-  expect(close).toHaveBeenCalledOnce();
-  const dialog = screen.getByRole("dialog") as HTMLDialogElement;
-  const restoreFocus = vi.spyOn(opener, "focus").mockImplementation(() => {
-    expect(dialog.open).toBe(false);
+  fireEvent.keyDown(screen.getByRole("region", { name: "Director’s Desk" }), {
+    key: "Escape",
   });
+  expect(close).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(opener.inert).toBeFalsy();
   view.unmount();
-  expect(restoreFocus).toHaveBeenCalledOnce();
-  restoreFocus.mockRestore();
   opener.remove();
 });

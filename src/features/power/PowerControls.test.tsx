@@ -183,10 +183,10 @@ describe("Studio interactions", () => {
         />
       </PowerContext.Provider>,
     );
-    fireEvent.change(screen.getByLabelText("Quick review tag"), {
+    fireEvent.change(screen.getByLabelText("Quick review collection"), {
       target: { value: "tag" },
     });
-    fireEvent.click(screen.getByText("Add tag"));
+    fireEvent.click(screen.getByText("Add collection"));
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith("assign_tags", {
         portraitIds: ["a"],

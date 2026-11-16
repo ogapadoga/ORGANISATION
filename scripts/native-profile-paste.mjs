@@ -236,14 +236,14 @@ try {
         .getByRole("button", { name: "+ Add Tags", exact: true })
         .click();
       const manage = page.getByRole("dialog", {
-        name: "Manage tags",
+        name: "Manage collections",
         exact: true,
       });
       clipboard("text", "", "Native text paste");
-      await manage.getByRole("textbox", { name: "Search tags" }).focus();
+      await manage.getByRole("textbox", { name: "Search collections" }).focus();
       await page.keyboard.press("Control+v");
       await expect(
-        manage.getByRole("textbox", { name: "Search tags" }),
+        manage.getByRole("textbox", { name: "Search collections" }),
       ).toHaveValue("Native text paste");
       await manage
         .getByRole("button", { name: "Close dialog", exact: true })

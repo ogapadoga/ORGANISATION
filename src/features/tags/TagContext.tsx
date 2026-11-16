@@ -49,7 +49,7 @@ export function CardTags({ portrait }: { portrait: Portrait }) {
         <button
           className="tag-chip tag-more"
           onClick={() => context.onManage(portrait)}
-          aria-label={`Manage all ${tags.length} tags for ${portrait.displayName}`}
+          aria-label={`Manage all ${tags.length} collections for ${portrait.displayName}`}
         >
           +{tags.length - limit}
         </button>

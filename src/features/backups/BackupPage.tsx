@@ -142,7 +142,7 @@ export function BackupPage({
                 Take your portraits to another computer and bring back their
                 names, photos, category and order. Matching IDs are updated;
                 other desktop portraits remain after the imported arrangement.
-                Desktop links, notes, tags and other details stay intact.
+                Desktop links, notes, collections and other details stay intact.
               </p>
               <p>
                 Use the same workspace file to start on the laptop if you want
@@ -310,10 +310,10 @@ export function BackupPage({
               <p>
                 <strong>Included</strong>
                 <br />
-                Names, notes, portrait order, tags and themes, app-managed
-                photos and crops, Boards, appearance, and exact linked-folder
-                paths. Feedback notes, including their categories and archive,
-                are included.
+                Names, notes, portrait order, collections and themes,
+                app-managed photos and crops, Boards, appearance, and exact
+                linked-folder paths. Feedback notes, including their categories
+                and archive, are included.
               </p>
               <p>
                 <strong>Folder links</strong>
@@ -356,7 +356,7 @@ export function BackupPage({
                 <dd>{selected.linkedFolderCount}</dd>
               </div>
               <div>
-                <dt>Tags / Boards</dt>
+                <dt>Collections / Boards</dt>
                 <dd>
                   {selected.tagCount} / {selected.boardCount}
                 </dd>
@@ -428,9 +428,9 @@ export function BackupPage({
                   Update matching portraits by stable ID and add new ones, in
                   their exported category/order. Copy names, covers/crops and
                   photos-per-row counts. Preserve existing desktop folder links,
-                  notes, tags, albums and ratings. Unmentioned portraits remain
-                  at the end of their categories. No records are deleted; this
-                  is a one-way import, not automatic conflict merging.
+                  notes, collections, albums and ratings. Unmentioned portraits
+                  remain at the end of their categories. No records are deleted;
+                  this is a one-way import, not automatic conflict merging.
                 </small>
               </label>
             </fieldset>

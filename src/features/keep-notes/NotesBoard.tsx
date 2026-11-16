@@ -1,3 +1,6 @@
+import { registerPageLeave } from "../../app/pageLeave";
+import { flushWorkspaceTasks, runWorkspaceTask } from "../workspace/pending";
+import { flushKeepNotes } from "./draft";
 import { Icon } from "../../components/Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
@@ -410,7 +413,7 @@ export function NotesBoard({
     onBusy(true);
     setError("");
     try {
-      await fn();
+      await runWorkspaceTask(fn);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -424,6 +427,16 @@ export function NotesBoard({
     new Set(values.filter((n) => n.state !== "trash").flatMap((n) => n.labels)),
   ).sort((a, b) => a.localeCompare(b));
   const shown = filterNotes(values, view, query, label);
+  useEffect(
+    () =>
+      registerPageLeave(async () => {
+        if (deleting)
+          throw new Error("Finish or cancel the note deletion first.");
+        await flushKeepNotes();
+        await flushWorkspaceTasks();
+      }),
+    [deleting],
+  );
   return (
     <ProjectPage
       title="Notes"

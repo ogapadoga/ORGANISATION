@@ -224,7 +224,7 @@ try {
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
       await actions().click();
       await page
-        .getByRole("menuitem", { name: "Section settings", exact: true })
+        .getByRole("menuitem", { name: "Catalogue settings", exact: true })
         .click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.getByRole("button", { name: "Cancel", exact: true }).click();

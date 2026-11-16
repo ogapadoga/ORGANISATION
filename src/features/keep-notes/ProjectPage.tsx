@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react";
-import { useOverlayIsolation } from "../../components/useOverlayIsolation";
+import { useRef, useEffect, type ReactNode } from "react";
+import { PageHeader } from "../../components/PageHeader";
 import "./notes.css";
 export function ProjectPage({
   title,
@@ -15,7 +15,9 @@ export function ProjectPage({
   busy?: boolean;
 }) {
   const root = useRef<HTMLElement>(null);
-  useOverlayIsolation(root);
+  useEffect(() => {
+    root.current?.focus();
+  }, []);
   return (
     <section
       ref={root}
@@ -29,10 +31,7 @@ export function ProjectPage({
       }}
     >
       <header className="keep-notes-page-header">
-        <div>
-          <span>ORGANISATION · {project}</span>
-          <h1>{title}</h1>
-        </div>
+        <PageHeader title={title} description={project} />
         <button disabled={busy} onClick={onClose}>
           Back to portraits
         </button>

@@ -340,7 +340,7 @@ try {
         .getByRole("button", { name: "Enter Review scope test", exact: true })
         .click();
       await page
-        .getByRole("textbox", { name: "Search tag people" })
+        .getByRole("textbox", { name: "Search collection people" })
         .fill(rows[2].displayName);
       await page
         .getByRole("button", { name: "Review portraits", exact: true })
@@ -354,7 +354,7 @@ try {
         dialog.getByRole("heading", { name: rows[2].displayName, exact: true }),
       ).toBeVisible();
       await page.keyboard.press("Escape");
-      await page.getByRole("textbox", { name: "Search tag people" }).fill("");
+      await page.getByRole("textbox", { name: "Search collection people" }).fill("");
       await page
         .getByRole("combobox", { name: "Sort", exact: true })
         .selectOption("reverse");

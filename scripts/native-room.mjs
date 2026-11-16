@@ -54,7 +54,7 @@ try {
     await page
       .getByRole("button", { name: "Create a tag", exact: true })
       .click();
-    await expect(page.getByRole("main", { name: "Tags Hub" })).toBeVisible();
+    await expect(page.getByRole("main", { name: "Collections Hub" })).toBeVisible();
   });
   const data = await invoke("load_catalogue");
   const themes = [
@@ -151,13 +151,13 @@ try {
     async () => {
       await page
         .getByRole("navigation", { name: "Room navigation" })
-        .getByRole("button", { name: "Tags", exact: true })
+        .getByRole("button", { name: "Collections", exact: true })
         .click();
       await page
         .getByRole("button", { name: "Open Lunar Ritual", exact: true })
         .click();
       await expect(
-        page.getByRole("button", { name: "← Tags", exact: true }),
+        page.getByRole("button", { name: "← Collections", exact: true }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Room", exact: true }).click();
       await page

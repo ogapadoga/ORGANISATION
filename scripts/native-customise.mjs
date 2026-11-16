@@ -134,7 +134,7 @@ try {
       ).toBeVisible();
       await open();
       await expect(
-        page.getByRole("main", { name: "Customise appearance" }),
+        page.getByRole("main", { name: "Appearance appearance" }),
       ).toBeVisible();
       await expect(
         page.locator(".customise-colours input[type=color]"),

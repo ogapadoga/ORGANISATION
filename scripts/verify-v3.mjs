@@ -146,7 +146,7 @@ try {
   await record('View switching and native close both wait for an accepted write; latest preference survives restart');
   for(const [label,selector] of [['Collections','.tags-hub'],['Boards','.boards-page'],['Studio','.power-page'],['Feedback','.feedback-page'],['Appearance','.customise-page'],['Backups & recovery','.backup-page']]) {
     await nav(label).click();await expect(page.locator(selector)).toBeVisible();await expect(nav(label)).toHaveAttribute('aria-current','page');
-    if(label==='Collections') {await shot('collections');await page.getByRole('button',{name:'Room view'}).click();await expect(page.locator('.room-page')).toBeVisible();}
+    if(label==='Collections') {await shot('collections');await page.getByRole('button',{name:'Room'}).click();await expect(page.locator('.room-page')).toBeVisible();}
     if(label==='Studio')await shot('studio');
     if(label==='Appearance')await shot('appearance');
   }

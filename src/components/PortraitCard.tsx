@@ -223,8 +223,8 @@ export function PortraitCard({
         {tags && (
           <button
             className="tag-action"
-            title="Manage tags"
-            aria-label={`Manage tags for ${p.displayName}`}
+            title="Manage collections"
+            aria-label={`Manage collections for ${p.displayName}`}
             onDoubleClick={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();

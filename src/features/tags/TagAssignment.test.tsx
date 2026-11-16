@@ -50,9 +50,12 @@ it("waits for a new tag before Apply can commit the selection", async () => {
       onSaved={vi.fn(async () => undefined)}
     />,
   );
-  fireEvent.change(screen.getByRole("textbox", { name: "Search tags" }), {
-    target: { value: "New" },
-  });
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Search collections" }),
+    {
+      target: { value: "New" },
+    },
+  );
   fireEvent.click(screen.getByRole("button", { name: "+ Create “New”" }));
   expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
   await act(async () => finish("new-tag"));
@@ -69,13 +72,18 @@ it("retries refreshing a created tag without creating it again", async () => {
   render(
     <TagPicker tags={[]} selected={[]} onChange={select} onCreated={refresh} />,
   );
-  fireEvent.change(screen.getByRole("textbox", { name: "Search tags" }), {
-    target: { value: "New" },
-  });
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Search collections" }),
+    {
+      target: { value: "New" },
+    },
+  );
   fireEvent.click(screen.getByRole("button", { name: "+ Create “New”" }));
   await screen.findByRole("alert");
   expect(select).toHaveBeenCalledWith(["new-tag"]);
-  fireEvent.click(screen.getByRole("button", { name: "Retry tag refresh" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Retry collection refresh" }),
+  );
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
   expect(tagsApi.save).toHaveBeenCalledOnce();
 });

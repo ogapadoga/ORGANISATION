@@ -53,13 +53,15 @@ it("preserves keyboard navigation, disabled actions, activation and focus restor
       actions={[
         { label: "Unavailable", disabled: true, run: vi.fn() },
         { label: "Edit portrait", run },
-        { label: "Manage tags", run: vi.fn() },
+        { label: "Manage collections", run: vi.fn() },
       ]}
     />,
   );
   expect(screen.getByRole("menuitem", { name: "Edit portrait" })).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowDown" });
-  expect(screen.getByRole("menuitem", { name: "Manage tags" })).toHaveFocus();
+  expect(
+    screen.getByRole("menuitem", { name: "Manage collections" }),
+  ).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowUp" });
   fireEvent.click(screen.getByRole("menuitem", { name: "Edit portrait" }));
   expect(close).toHaveBeenCalledOnce();

@@ -60,7 +60,7 @@ try {
   const profile = () =>
     page.getByRole("dialog", { name: "Portrait profile", exact: true });
   const manage = () =>
-    page.getByRole("dialog", { name: "Manage tags", exact: true });
+    page.getByRole("dialog", { name: "Manage collections", exact: true });
   await card().click();
   await expect(profile()).toBeVisible();
   await profile()
@@ -100,7 +100,7 @@ try {
     .getByRole("button", { name: "+ Add Tags", exact: true })
     .click();
   await manage()
-    .getByRole("textbox", { name: "Search tags" })
+    .getByRole("textbox", { name: "Search collections" })
     .fill("Profile new tag");
   await manage()
     .getByRole("button", { name: "+ Create “Profile new tag”", exact: true })

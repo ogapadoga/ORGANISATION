@@ -117,10 +117,10 @@ try {
         .getByRole("button", { name: "Director’s Desk", exact: true })
         .click();
       await page
-        .getByRole("textbox", { name: "New board name" })
+        .getByRole("textbox", { name: "New canvas name" })
         .fill("Midnight Casino Ω");
       await page
-        .getByRole("button", { name: "Create board", exact: true })
+        .getByRole("button", { name: "Create canvas", exact: true })
         .click();
       await expect(page.locator(".desk-canvas")).toBeVisible();
       boardId = (await views())[0].document.id;
@@ -396,7 +396,7 @@ try {
         .getByRole("button", { name: "Continue to confirmation", exact: true })
         .click();
       await page
-        .getByRole("button", { name: "Remove from board", exact: true })
+        .getByRole("button", { name: "Remove from canvas", exact: true })
         .click();
       await waitSaved();
       assert.equal((await invoke("load_catalogue")).portraits.length, count);
@@ -554,7 +554,7 @@ try {
     "Board deletion requires confirmation and a safety backup without deleting catalogue portraits",
     async () => {
       await page
-        .getByRole("button", { name: "All boards", exact: true })
+        .getByRole("button", { name: "All canvases", exact: true })
         .click();
       const before = (await invoke("load_catalogue")).portraits.length,
         previousBackups = (await invoke("list_backups")).length;
@@ -568,7 +568,7 @@ try {
       await page
         .locator(".desk-board-list article")
         .filter({ hasText: "Temporary board" })
-        .getByRole("button", { name: "Delete board", exact: true })
+        .getByRole("button", { name: "Delete canvas", exact: true })
         .click();
       const guard = page.getByRole("dialog", {
         name: "Type Delete to continue",
@@ -580,10 +580,10 @@ try {
         .click();
       await page
         .getByRole("dialog", {
-          name: "Delete this Director board?",
+          name: "Delete this Director canvas?",
           exact: true,
         })
-        .getByRole("button", { name: "Delete board", exact: true })
+        .getByRole("button", { name: "Delete canvas", exact: true })
         .click();
       await expect.poll(async () => (await views()).length).toBe(1);
       assert.equal((await invoke("load_catalogue")).portraits.length, before);

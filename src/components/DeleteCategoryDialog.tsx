@@ -81,8 +81,8 @@ export function DeleteCategoryDialog({
           <p>This category is empty. Its tab and column will be removed.</p>
         )}
         <p className="muted">
-          Portraits, photos, tags and linked folders are kept. No files will be
-          deleted.
+          Portraits, photos, collections and linked folders are kept. No files
+          will be deleted.
         </p>
         {error && (
           <p role="alert" className="error">

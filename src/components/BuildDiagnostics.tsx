@@ -79,8 +79,8 @@ export function BuildDiagnostics() {
       )}
       <p>
         Save a small technical report containing build identity, catalogue
-        status and fixed event codes. It excludes pictures, names, text, tags,
-        file and folder paths. Nothing is uploaded.
+        status and fixed event codes. It excludes pictures, names, text,
+        collections, file and folder paths. Nothing is uploaded.
       </p>
       <button type="button" disabled={busy} onClick={() => void exportReport()}>
         {busy ? "Saving diagnostics…" : "Save diagnostics"}

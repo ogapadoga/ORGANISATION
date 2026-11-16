@@ -118,7 +118,7 @@ export function FiltersPanel({
             checked={value.untagged}
             onChange={(e) => set({ untagged: e.target.checked })}
           />
-          No tags
+          No collections
         </label>
         <label>
           <input
@@ -130,7 +130,7 @@ export function FiltersPanel({
         </label>
       </div>
       <fieldset>
-        <legend>Tags</legend>
+        <legend>Collections</legend>
         <label>
           Match
           <select
@@ -140,8 +140,8 @@ export function FiltersPanel({
               set({ tagMode: e.target.value as Filters["tagMode"] })
             }
           >
-            <option value="all">All selected tags</option>
-            <option value="any">Any selected tag</option>
+            <option value="all">All selected collections</option>
+            <option value="any">Any selected collection</option>
           </select>
         </label>
         <div className="tools-checks">
@@ -161,7 +161,7 @@ export function FiltersPanel({
               {t.name}
             </label>
           ))}
-          {!tags.length && <p>No tags yet.</p>}
+          {!tags.length && <p>No collections yet.</p>}
         </div>
       </fieldset>
       <div className="tools-actions">

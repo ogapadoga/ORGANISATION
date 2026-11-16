@@ -106,8 +106,8 @@ export function ArchiveRail({
             )}
             {link("Studio", "studio", onStudio, page === "power")}
             <p className="archive-nav-label">WORKSPACE</p>
-            {link("Director’s Desk", "desk", onDirector)}
-            {link("Notes", "notes", onNotes)}
+            {link("Director’s Desk", "desk", onDirector, page === "director")}
+            {link("Notes", "notes", onNotes, page === "notes")}
             {link(
               "Feedback",
               "feedback",
@@ -130,7 +130,7 @@ export function ArchiveRail({
             () => onNavigate("customise"),
             page === "customise",
           )}
-        {link("Settings", "settings", onSettings)}
+        {link("Catalogue settings", "settings", onSettings)}
       </nav>
       <div className="archive-rail-bottom">
         {!sidebar.collapsed && (

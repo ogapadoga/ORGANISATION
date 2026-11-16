@@ -56,8 +56,6 @@ export function useAppModel() {
     setCommandsOpen,
   } = useAppDialogs();
   const windowWidth = useWindowWidth();
-  const [keepNotes, setKeepNotes] = useState(false);
-  const [directorOpen, setDirectorOpen] = useState(false);
 
   const [review, setReview] = useState<{
     ids: string[];
@@ -141,6 +139,12 @@ export function useAppModel() {
     flushSettings,
     notify: setNotice,
   });
+  const keepNotes = page === "notes";
+  const directorOpen = page === "director";
+  const setKeepNotes = (open: boolean) =>
+    navigate(open ? "notes" : "portraits");
+  const setDirectorOpen = (open: boolean) =>
+    navigate(open ? "director" : "portraits");
   const focus =
     !laptop &&
     data?.settings.last_view_mode === "focus" &&
@@ -161,7 +165,7 @@ export function useAppModel() {
         event.key.toLowerCase() === "k" &&
         !event.altKey
       ) {
-        if (laptop || keepNotes || directorOpen) return;
+        if (laptop) return;
         if (document.querySelector("dialog[open]")) return;
         event.preventDefault();
         setCommandsOpen(true);
@@ -169,7 +173,7 @@ export function useAppModel() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [laptop, keepNotes, directorOpen]);
+  }, [laptop]);
   const theme = interfaceTheme(data?.settings ?? {});
   useUiTheme(theme, setNotice);
   const [query, setQuery] = useState("");

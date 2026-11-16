@@ -21,7 +21,9 @@ export function TagOperations({
   const [error, setError] = useState("");
   return (
     <Modal
-      title={operation === "merge" ? "Merge tag?" : "Duplicate tag"}
+      title={
+        operation === "merge" ? "Merge collection?" : "Duplicate collection"
+      }
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -29,10 +31,10 @@ export function TagOperations({
       {operation === "merge" ? (
         <>
           <p>
-            All people tagged “{tag.name}” will receive the destination tag. “
-            {tag.name}” and its theme configuration will then be removed. The
-            destination theme is kept. People and linked folders are never
-            deleted.
+            All people tagged “{tag.name}” will receive the destination
+            collection. “{tag.name}” and its theme configuration will then be
+            removed. The destination theme is kept. People and linked folders
+            are never deleted.
           </p>
           <label>
             Merge into
@@ -56,9 +58,11 @@ export function TagOperations({
         </>
       ) : (
         <>
-          <p>Copy the theme and visual settings into a new, empty tag.</p>
+          <p>
+            Copy the theme and visual settings into a new, empty collection.
+          </p>
           <label>
-            New tag name
+            New collection name
             <input
               autoFocus
               data-autofocus
@@ -106,7 +110,7 @@ export function TagOperations({
           {busy
             ? "Saving…"
             : operation === "merge"
-              ? "Merge and remove source tag"
+              ? "Merge and remove source collection"
               : "Create duplicate"}
         </button>
       </div>

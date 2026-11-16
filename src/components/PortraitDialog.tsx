@@ -238,7 +238,7 @@ export function PortraitDialog({
         </label>
         {!board && (
           <fieldset className="portrait-tags-field">
-            <legend>Tags</legend>
+            <legend>Collections</legend>
             <TagPicker
               tags={tags}
               selected={form.tagIds ?? []}

@@ -32,7 +32,7 @@ export function TagPage({
   selectedId,
   cardProps,
   onBack,
-  backLabel = "← Tags",
+  backLabel = "← Collections",
   onRoom,
   onSaved,
   onDeleteAll,
@@ -144,7 +144,7 @@ export function TagPage({
         data-texture={v.texture}
         data-room-image={v.backgroundImage ? "true" : undefined}
         style={themeStyle(v, data.backgroundRoot)}
-        aria-label={`Tag ${tag.name}`}
+        aria-label={`Collection ${tag.name}`}
       >
         <RoomBackdrop values={v} backgroundRoot={data.backgroundRoot} />
         <div className="tag-world-nav">
@@ -164,7 +164,9 @@ export function TagPage({
             <button onClick={() => setAssigning(true)}>Assign people</button>
             <button onClick={() => setTheming("theme")}>Theme</button>
             <button onClick={() => setTheming("background")}>Background</button>
-            <button onClick={() => setEditing(true)}>Tag settings</button>
+            <button onClick={() => setEditing(true)}>
+              Collection settings
+            </button>
             <button
               type="button"
               className="delete-all-button"
@@ -210,7 +212,7 @@ export function TagPage({
             </div>
           )}
           <input
-            aria-label="Search tag people"
+            aria-label="Search collection people"
             placeholder="Search people…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -227,7 +229,9 @@ export function TagPage({
               <option value="created">Recently added</option>
               <option value="updated">Recently edited</option>
               <option value="column">Original column / order</option>
-              <option value="manual">Manual tag order (drag cards)</option>
+              <option value="manual">
+                Manual collection order (drag cards)
+              </option>
             </select>
           </label>
           <label>
@@ -251,7 +255,7 @@ export function TagPage({
               value={secondary}
               onChange={(e) => setSecondary(e.target.value)}
             >
-              <option value="">Any tag</option>
+              <option value="">Any collection</option>
               {data.tags
                 .filter((t) => t.id !== tag.id)
                 .map((t) => (
@@ -264,7 +268,7 @@ export function TagPage({
           <label>
             View size
             <input
-              aria-label="Tag portrait size"
+              aria-label="Collection portrait size"
               type="range"
               min="72"
               max="240"
@@ -349,11 +353,14 @@ export function TagPage({
             <h2>
               {members.length
                 ? "No people match these filters"
-                : "No people currently use this tag"}
+                : "No people currently use this collection"}
             </h2>
-            <p>Assign this tag from a portrait’s tag button or edit view.</p>
+            <p>
+              Assign this collection from a portrait’s collection button or edit
+              view.
+            </p>
             <button onClick={() => setAssigning(true)}>Assign people</button>
-            <button onClick={() => setEditing(true)}>Edit tag</button>
+            <button onClick={() => setEditing(true)}>Edit collection</button>
             <button onClick={() => setTheming("theme")}>Change theme</button>
           </div>
         )}

@@ -209,17 +209,19 @@ export function BulkPanel({
               checked={tagging}
               onChange={(e) => setTagging(e.target.checked)}
             />
-            Change tags
+            Change collections
           </label>
           <select
-            aria-label="Bulk tag operation"
+            aria-label="Bulk collection operation"
             disabled={!tagging}
             value={tagMode}
             onChange={(e) => setTagMode(e.target.value as typeof tagMode)}
           >
-            <option value="add">Add selected tags</option>
-            <option value="remove">Remove selected tags</option>
-            <option value="replace">Replace all tags with selection</option>
+            <option value="add">Add selected collections</option>
+            <option value="remove">Remove selected collections</option>
+            <option value="replace">
+              Replace all collections with selection
+            </option>
           </select>
           <div className="tools-checks">
             {tags.map((t) => (
@@ -315,7 +317,7 @@ export function BulkPanel({
                   ? `Move to ${sections.find((s) => s.id === review.edit.sectionId)?.name}. `
                   : ""}
                 {review.edit.tagIds
-                  ? `${review.edit.tagMode} ${review.edit.tagIds.length} tags. `
+                  ? `${review.edit.tagMode} ${review.edit.tagIds.length} collections. `
                   : ""}
                 {review.edit.appendNotes ? "Append notes. " : ""}
                 {review.edit.fields ? "Update custom field. " : ""}

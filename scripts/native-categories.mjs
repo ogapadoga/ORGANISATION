@@ -277,7 +277,7 @@ try {
               name: "Photo Installation Mode",
               exact: true,
             }),
-            page.getByRole("button", { name: "Settings", exact: true }),
+            page.getByRole("button", { name: "Catalogue settings", exact: true }),
           ])
             await expect(locator).toBeInViewport();
         }

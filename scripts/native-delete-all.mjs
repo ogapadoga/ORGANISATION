@@ -392,7 +392,7 @@ try {
         .getByRole("heading", { name: "Delete test collection", exact: true })
         .waitFor();
       await page
-        .getByRole("textbox", { name: "Search tag people" })
+        .getByRole("textbox", { name: "Search collection people" })
         .fill("No match");
       await mainDelete().click();
       await expect(deletion()).toContainText("2 portraits");

@@ -303,8 +303,8 @@ export function Toolbar(p: ToolbarProps) {
                 >
                   Momentum Pan
                 </button>
-                <button onClick={p.onRoom}>Collection Room</button>
-                <button onClick={p.onSettings}>Settings</button>
+                <button onClick={p.onRoom}>Collections</button>
+                <button onClick={p.onSettings}>Catalogue settings</button>
                 <button
                   className="v2-danger"
                   onClick={p.onDeleteAll}

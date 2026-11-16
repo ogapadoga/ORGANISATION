@@ -88,7 +88,7 @@ export function VirtualPeople({
       ref={ref}
       onPointerDownCapture={selection?.start}
       tabIndex={0}
-      aria-label="Scroll tag people"
+      aria-label="Scroll collection people"
       onScroll={(e) => {
         const top = e.currentTarget.scrollTop;
         setView((v) => ({ ...v, top }));
@@ -102,7 +102,7 @@ export function VirtualPeople({
         onDropCapture={insertion.onDropCapture}
         role="listbox"
         aria-multiselectable="true"
-        aria-label="People in this tag"
+        aria-label="People in this collection"
         style={{ height: rows * rowHeight }}
       >
         {insertion.preview && (

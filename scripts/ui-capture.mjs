@@ -65,7 +65,7 @@ try {
           .filter(
             (label) =>
               label &&
-              !/^(Quick search|Dark mode|Collapse sidebar|Expand sidebar|Settings)$/.test(
+              !/^(Quick search|Dark mode|Collapse sidebar|Expand sidebar|Catalogue settings)$/.test(
                 label,
               ),
           ),

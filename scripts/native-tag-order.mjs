@@ -63,7 +63,7 @@ const ids = () =>
   cards().evaluateAll((els) => els.map((el) => el.dataset.tagId));
 async function openHub() {
   if (!(await page.locator(".tags-hub").isVisible()))
-    await page.getByRole("button", { name: "Tags", exact: true }).click();
+    await page.getByRole("button", { name: "Collections", exact: true }).click();
   await expect(cards()).toHaveCount(8);
 }
 async function checkOrder(expected) {
@@ -134,11 +134,11 @@ try {
     "Self-drop and external unknown drag cannot corrupt order",
   );
   await page
-    .getByRole("textbox", { name: "Search all tags" })
+    .getByRole("textbox", { name: "Search all collections" })
     .fill("Collection 1");
   await expect(cards()).toHaveCount(1);
   await expect(cards().first()).toHaveAttribute("draggable", "false");
-  await page.getByRole("textbox", { name: "Search all tags" }).fill("");
+  await page.getByRole("textbox", { name: "Search all collections" }).fill("");
   await page.getByRole("checkbox", { name: "Pinned only" }).check();
   await expect(cards().first()).toHaveAttribute("draggable", "false");
   await page.getByRole("checkbox", { name: "Pinned only" }).uncheck();

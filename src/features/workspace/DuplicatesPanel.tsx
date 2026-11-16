@@ -178,9 +178,9 @@ export function DuplicatesPanel({
         >
           <p>
             Keep <strong>{map.get(review.keep)?.displayName}</strong> and its
-            photo, name and folder link. Add the other portraits' tags, missing
-            custom fields and notes. Conflicting custom values remain on the
-            recoverable originals.
+            photo, name and folder link. Add the other portraits' collections,
+            missing custom fields and notes. Conflicting custom values remain on
+            the recoverable originals.
           </p>
           <p>
             {review.others.length} other portraits will move to Recently Deleted

@@ -143,11 +143,11 @@ export function ReviewControls({
       {tags.length > 0 && (
         <>
           <select
-            aria-label="Quick review tag"
+            aria-label="Quick review collection"
             value={tag}
             onChange={(e) => setTag(e.target.value)}
           >
-            <option value="">Choose tag…</option>
+            <option value="">Choose collection…</option>
             {tags.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -168,7 +168,7 @@ export function ReviewControls({
                 .catch(() => undefined);
             }}
           >
-            Add tag
+            Add collection
           </button>
         </>
       )}

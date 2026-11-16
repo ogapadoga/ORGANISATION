@@ -118,31 +118,31 @@ try {
     },
   );
   await page.reload();
-  await page.getByRole("button", { name: "Tags", exact: true }).click();
+  await page.getByRole("button", { name: "Collections", exact: true }).click();
   await check(
-    "Neutral Tags Hub creates and searches an empty tag",
+    "Neutral Collections Hub creates and searches an empty tag",
     async () => {
       await page
         .getByRole("button", { name: "+ Add tag", exact: true })
         .click();
       const modal = page.getByRole("dialog", {
-        name: "Create tag",
+        name: "Create collection",
         exact: true,
       });
       await modal.getByLabel("Tag name").fill("Empty collection");
       await modal
-        .getByRole("button", { name: "Create tag", exact: true })
+        .getByRole("button", { name: "Create collection", exact: true })
         .click();
       await expect(modal).toHaveCount(0);
-      await page.getByLabel("Search all tags").fill("Empty collection");
+      await page.getByLabel("Search all collections").fill("Empty collection");
       await expect(page.locator(".tag-hub-card")).toHaveCount(1);
       await page
         .getByRole("button", { name: "Open Empty collection", exact: true })
         .click();
       await expect(
-        page.getByRole("heading", { name: "No people currently use this tag" }),
+        page.getByRole("heading", { name: "No people currently use this collection" }),
       ).toBeVisible();
-      await page.getByRole("button", { name: "← Tags", exact: true }).click();
+      await page.getByRole("button", { name: "← Collections", exact: true }).click();
     },
   );
   await check(
@@ -159,11 +159,11 @@ try {
         .selectOption("cream");
       await expect(page.locator(".tag-world-footer")).toContainText("40 shown");
       await page.getByLabel("Source column", { exact: true }).selectOption("");
-      await page.getByLabel("Search tag people").fill("NOT A PERSON");
+      await page.getByLabel("Search collection people").fill("NOT A PERSON");
       await expect(
         page.getByRole("heading", { name: "No people match these filters" }),
       ).toBeVisible();
-      await page.getByLabel("Search tag people").fill("");
+      await page.getByLabel("Search collection people").fill("");
     },
   );
   await check(
@@ -173,10 +173,10 @@ try {
       const name = await first.getAttribute("aria-label");
       await first.hover();
       await first
-        .getByRole("button", { name: `Manage tags for ${name}`, exact: true })
+        .getByRole("button", { name: `Manage collections for ${name}`, exact: true })
         .click();
       const modal = page.getByRole("dialog", {
-        name: "Manage tags",
+        name: "Manage collections",
         exact: true,
       });
       await modal.getByLabel("Wiccan", { exact: true }).uncheck();
@@ -272,7 +272,7 @@ try {
       });
     }
     await page.reload();
-    await page.getByRole("button", { name: "Tags", exact: true }).click();
+    await page.getByRole("button", { name: "Collections", exact: true }).click();
     const session = await browser.contexts()[0].newCDPSession(page);
     await check(
       `${themes.length} themes render distinct worlds and stay usable at desktop widths`,
@@ -347,7 +347,7 @@ try {
             path: resolve(`evidence/tags-theme-${theme}.png`),
           });
           await page
-            .getByRole("button", { name: "← Tags", exact: true })
+            .getByRole("button", { name: "← Collections", exact: true })
             .click();
         }
         assert.equal(new Set(layouts.slice(0, 5).map((v) => v.header)).size, 5);
@@ -355,7 +355,7 @@ try {
       },
     );
     await session.detach();
-  } else await page.getByRole("button", { name: "Tags", exact: true }).click();
+  } else await page.getByRole("button", { name: "Collections", exact: true }).click();
   if (phase === "polish") {
     await polishChecks({ page, browser, invoke, check, root });
     await check(
@@ -371,7 +371,7 @@ try {
           (await invoke("load_catalogue")).settings,
           catalogue.settings,
         );
-        await page.getByRole("button", { name: "Tags", exact: true }).click();
+        await page.getByRole("button", { name: "Collections", exact: true }).click();
       },
     );
   }

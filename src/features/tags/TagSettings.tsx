@@ -32,7 +32,7 @@ export function TagSettings({
   const [error, setError] = useState("");
   return (
     <Modal
-      title={tag ? "Tag settings" : "Create tag"}
+      title={tag ? "Collection settings" : "Create collection"}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -54,7 +54,7 @@ export function TagSettings({
         }}
       >
         <label>
-          Tag name
+          Collection name
           <input
             autoFocus
             data-autofocus
@@ -104,7 +104,7 @@ export function TagSettings({
             disabled={busy}
             onChange={(e) => setDraft({ ...draft, pinned: e.target.checked })}
           />
-          Pin to the top of Tags
+          Pin to the top of Collections
         </label>
         {error && (
           <p className="error" role="alert">
@@ -116,7 +116,7 @@ export function TagSettings({
             Cancel
           </button>
           <button className="primary" disabled={busy || !draft.name.trim()}>
-            {busy ? "Saving…" : tag ? "Save tag" : "Create tag"}
+            {busy ? "Saving…" : tag ? "Save collection" : "Create collection"}
           </button>
         </div>
       </form>

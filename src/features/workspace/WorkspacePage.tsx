@@ -229,9 +229,9 @@ function TrashPanel({ sections }: { sections: Section[] }) {
     <section aria-label="Recently Deleted">
       <h2>Recently Deleted</h2>
       <p>
-        Restore portraits, their photo/crop, tags, custom fields and folder link
-        within 30 days. Deleting or restoring a card never changes its linked
-        folder.
+        Restore portraits, their photo/crop, collections, custom fields and
+        folder link within 30 days. Deleting or restoring a card never changes
+        its linked folder.
       </p>
       <div className="tools-form-grid">
         <label>

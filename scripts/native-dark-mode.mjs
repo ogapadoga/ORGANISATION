@@ -273,7 +273,7 @@ try {
     },
   );
   await check(
-    "Room directory and Tags Hub use dark chrome while authored collection themes are preserved",
+    "Room directory and Collections Hub use dark chrome while authored collection themes are preserved",
     async () => {
       await page.getByRole("button", { name: "Room", exact: true }).click();
       assert.equal(
@@ -289,7 +289,7 @@ try {
         assert.equal(await css(".tag-world", "background-color"), bg);
         await page.getByRole("button", { name: "← Back to Room", exact: true }).click();
       }
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       assert.equal(
         await css(".tags-hub", "background-color"),
         "rgb(57, 57, 57)",

@@ -208,13 +208,13 @@ export function CustomisePage({
   return (
     <div className="customise-page">
       <div className="customise-layout">
-        <main className="customise-panel" aria-label="Customise appearance">
+        <main className="customise-panel" aria-label="Appearance">
           <PageHeader
             title="Appearance"
             description="Make this archive your own."
             actions={
               <button onClick={onSettings}>
-                <Icon name="settings" /> Settings
+                <Icon name="settings" /> Catalogue settings
               </button>
             }
           />

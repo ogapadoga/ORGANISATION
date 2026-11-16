@@ -21,7 +21,7 @@ export function Inspector({
   return (
     <form
       className="desk-inspector"
-      aria-label="Board item properties"
+      aria-label="Canvas item properties"
       onSubmit={(event) => {
         event.preventDefault();
         void onSave(draft);

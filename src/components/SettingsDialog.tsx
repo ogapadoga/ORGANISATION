@@ -84,7 +84,7 @@ export function SettingsDialog({
             ))}
             {onCustomise && (
               <button type="button" onClick={onCustomise}>
-                Customise colours and appearance
+                Open Appearance
               </button>
             )}
             <label className="checkbox">

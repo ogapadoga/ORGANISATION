@@ -804,11 +804,11 @@ export class Workload {
     if (before.length) await this.click(existing);
     else {
       await this.fill(
-        desk.getByRole("textbox", { name: "New board name" }),
+        desk.getByRole("textbox", { name: "New canvas name" }),
         "Stress board",
       );
       await this.click(
-        desk.getByRole("button", { name: "Create board", exact: true }),
+        desk.getByRole("button", { name: "Create canvas", exact: true }),
       );
     }
     const saved = () =>

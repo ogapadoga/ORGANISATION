@@ -245,7 +245,7 @@ export function DeskCanvas(p: Props) {
     <div
       ref={viewport}
       tabIndex={0}
-      aria-label="Director board canvas"
+      aria-label="Director canvas"
       className={`desk-canvas ${space ? "hand" : ""} ${dragging ? "grabbing" : ""} ${p.connecting ? "connecting" : ""}`}
       style={{ backgroundColor: p.board.background }}
       onPointerDown={begin}
@@ -299,7 +299,7 @@ export function DeskCanvas(p: Props) {
           transform: `translate(${camera.x}px,${camera.y}px) scale(${camera.scale})`,
         }}
       >
-        <svg className="desk-connections" aria-label="Board connections">
+        <svg className="desk-connections" aria-label="Canvas connections">
           <defs>
             <marker
               id="desk-arrow"
@@ -353,8 +353,8 @@ export function DeskCanvas(p: Props) {
               tabIndex={p.present ? -1 : 0}
               aria-label={
                 node.kind === "portrait"
-                  ? `Board portrait ${person?.displayName ?? "Unavailable portrait"}`
-                  : `Board ${node.kind} ${node.title}`
+                  ? `Canvas portrait ${person?.displayName ?? "Unavailable portrait"}`
+                  : `Canvas ${node.kind} ${node.title}`
               }
               aria-pressed={p.selected.has(node.id)}
               className={`desk-object desk-${node.kind} ${p.selected.has(node.id) && !p.present ? "selected" : ""} ${startLink === node.id ? "link-start" : ""}`}

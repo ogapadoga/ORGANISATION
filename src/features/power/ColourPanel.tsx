@@ -140,13 +140,13 @@ export function ColourPanel({
           onChange={(e) => setQuery(e.target.value)}
         />
         <label>
-          Tag
+          Collection
           <select
-            aria-label="Colour result tag"
+            aria-label="Colour result collection"
             value={tag}
             onChange={(e) => setTag(e.target.value)}
           >
-            <option value="">Any tag</option>
+            <option value="">Any collection</option>
             {tags.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}

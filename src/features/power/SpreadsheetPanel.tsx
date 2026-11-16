@@ -11,7 +11,7 @@ function parseTagLabels(raw: string): string[] {
   if (!raw.trim().startsWith("[")) return raw.split(";");
   const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed) || !parsed.every((v) => typeof v === "string"))
-    throw new Error("Tags must be a text list.");
+    throw new Error("Collections must be a text list.");
   return parsed;
 }
 export function SpreadsheetPanel({
@@ -39,7 +39,7 @@ export function SpreadsheetPanel({
     { id: "category", name: "Category" },
     { id: "folder", name: "Folder" },
     { id: "notes", name: "Notes" },
-    { id: "tags", name: "Tags (; separated)" },
+    { id: "tags", name: "Collections (; separated)" },
     ...workspace.fields.map((f) => ({
       id: `field:${f.id}`,
       name: `Field: ${f.name}`,
@@ -118,7 +118,7 @@ export function SpreadsheetPanel({
                 );
                 if (!tag)
                   throw new Error(
-                    `Row ${index + 2}: unknown tag ${label}. Create it in Tags first.`,
+                    `Row ${index + 2}: unknown collection ${label}. Create it in Collections first.`,
                   );
                 return tag.id;
               })
@@ -325,7 +325,7 @@ export function SpreadsheetPanel({
                   <th>Name</th>
                   <th>Category</th>
                   <th>Folder</th>
-                  <th>Tags</th>
+                  <th>Collections</th>
                 </tr>
               </thead>
               <tbody>

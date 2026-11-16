@@ -140,8 +140,8 @@ it("reports a completed save separately when refreshing the catalogue fails", as
 
 it("does not intercept text pastes in tag management and restores profile pasting after returning", async () => {
   render(profile());
-  fireEvent.click(screen.getByRole("button", { name: "+ Add Tags" }));
-  const input = screen.getByRole("textbox", { name: "Search tags" });
+  fireEvent.click(screen.getByRole("button", { name: "+ Add Collections" }));
+  const input = screen.getByRole("textbox", { name: "Search collections" });
   const shortcut = new KeyboardEvent("keydown", {
     key: "v",
     ctrlKey: true,

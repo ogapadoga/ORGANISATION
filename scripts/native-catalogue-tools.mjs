@@ -758,12 +758,12 @@ try {
   await check(
     "Saved collection views restore their collection, search, source filter, sort and display size",
     async () => {
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       await page
         .getByRole("button", { name: "Toolkit tag", exact: true })
         .click();
       await page
-        .getByRole("textbox", { name: "Search tag people", exact: true })
+        .getByRole("textbox", { name: "Search collection people", exact: true })
         .fill("Native Test");
       await page
         .getByRole("combobox", { name: "Sort", exact: true })
@@ -772,7 +772,7 @@ try {
         .getByRole("combobox", { name: "Source column", exact: true })
         .selectOption("cream");
       await page
-        .getByRole("slider", { name: "Tag portrait size", exact: true })
+        .getByRole("slider", { name: "Collection portrait size", exact: true })
         .fill("160");
       await goTab("Saved views");
       await page
@@ -798,7 +798,7 @@ try {
         .click();
       await expect(page.locator(".tag-world")).toBeVisible();
       await expect(
-        page.getByRole("textbox", { name: "Search tag people", exact: true }),
+        page.getByRole("textbox", { name: "Search collection people", exact: true }),
       ).toHaveValue("Native Test");
       await expect(
         page.getByRole("combobox", { name: "Sort", exact: true }),
@@ -807,7 +807,7 @@ try {
         page.getByRole("combobox", { name: "Source column", exact: true }),
       ).toHaveValue("cream");
       await expect(
-        page.getByRole("slider", { name: "Tag portrait size", exact: true }),
+        page.getByRole("slider", { name: "Collection portrait size", exact: true }),
       ).toHaveValue("160");
       await expect(page.locator(".tag-people-scroll .portrait")).toHaveCount(1);
     },

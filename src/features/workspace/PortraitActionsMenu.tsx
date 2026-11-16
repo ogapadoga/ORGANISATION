@@ -39,7 +39,7 @@ export function PortraitActionsMenu({
       danger: true,
       run: () => onDelete(portrait),
     },
-    { label: "Tags", disabled: busy, run: () => onTag(portrait) },
+    { label: "Collections", disabled: busy, run: () => onTag(portrait) },
   ];
   return (
     <ActionsMenu

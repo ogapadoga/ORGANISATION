@@ -41,9 +41,12 @@ it("preserves newer form edits and waits for a pending tag before saving the por
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
     target: { value: "Before" },
   });
-  fireEvent.change(screen.getByRole("textbox", { name: "Search tags" }), {
-    target: { value: "Tag" },
-  });
+  fireEvent.change(
+    screen.getByRole("textbox", { name: "Search collections" }),
+    {
+      target: { value: "Tag" },
+    },
+  );
   fireEvent.click(screen.getByRole("button", { name: "+ Create “Tag”" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Name" }), {
     target: { value: "After" },

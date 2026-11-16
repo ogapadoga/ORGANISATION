@@ -1,3 +1,4 @@
+import { registerPageLeave } from "./pageLeave";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { flushFeedback } from "../features/feedback/draft";
@@ -119,4 +120,39 @@ it("does not change the current collection when its navigation save fails", asyn
   expect(options.notify).toHaveBeenCalledWith("Error: Disk unavailable");
   await act(async () => result.current.openTagsHub());
   expect(result.current.tagPageId).toBeNull();
+});
+
+it.each(["notes", "director"] as const)(
+  "keeps %s mounted until its leave barrier finishes",
+  async (page) => {
+    const { result } = setup();
+    await act(async () => result.current.navigate(page));
+    let release!: () => void;
+    const stop = registerPageLeave(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    act(() => result.current.navigate("boards"));
+    expect(result.current.page).toBe(page);
+    await act(async () => release());
+    expect(result.current.page).toBe("boards");
+    stop();
+  },
+);
+it("keeps Notes open after a failed draft flush and retries before leaving", async () => {
+  const { result, options } = setup();
+  await act(async () => result.current.navigate("notes"));
+  const flush = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("Draft failed"))
+    .mockResolvedValue(undefined);
+  const stop = registerPageLeave(flush);
+  await act(async () => result.current.navigate("director"));
+  expect(result.current.page).toBe("notes");
+  expect(options.notify).toHaveBeenCalledWith("Error: Draft failed");
+  await act(async () => result.current.navigate("director"));
+  expect(result.current.page).toBe("director");
+  stop();
 });

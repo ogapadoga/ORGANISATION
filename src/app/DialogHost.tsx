@@ -95,6 +95,13 @@ export function DialogHost({
         <>
           {commandsOpen && (
             <CommandPalette
+              destinations={[
+                { name: "Notes", run: () => navigate("notes") },
+                { name: "Director’s Desk", run: () => navigate("director") },
+                { name: "Collections", run: model.openTagsHub },
+                { name: "Appearance", run: () => navigate("customise") },
+                { name: "Catalogue settings", run: openSettings },
+              ]}
               people={portraits}
               tags={tagData.tags}
               onClose={() => setCommandsOpen(false)}
@@ -206,7 +213,7 @@ export function DialogHost({
                     setFocus(focus === sectionMenu.id ? null : sectionMenu.id),
                 },
                 {
-                  label: "Section settings",
+                  label: "Catalogue settings",
                   disabled: laptop,
                   run: openSettings,
                 },

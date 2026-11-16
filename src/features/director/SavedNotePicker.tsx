@@ -28,12 +28,12 @@ export function SavedNotePicker({
   );
   return (
     <Modal
-      title="Copy a saved note to this board"
+      title="Copy a saved note to this canvas"
       onClose={() => !busy && onClose()}
     >
       <p>
         This copies the note text and checklist marks. The original Notes entry
-        stays unchanged. Board notes support up to 4,000 text characters.
+        stays unchanged. Canvas notes support up to 4,000 text characters.
       </p>
       <input
         aria-label="Find saved note"
@@ -61,8 +61,8 @@ export function SavedNotePicker({
               disabled={busy || text.length > 4000}
               title={
                 text.length > 4000
-                  ? "This note is too long for a board note."
-                  : "Copy to board"
+                  ? "This note is too long for a canvas note."
+                  : "Copy to canvas"
               }
               aria-label={`Copy saved note ${note.title || "Untitled note"}`}
               onClick={() => void onChoose(note, text)}
@@ -75,7 +75,7 @@ export function SavedNotePicker({
       </div>
       {loaded && !matches.length && (
         <p>
-          No matching active notes. Create one in Notes, or add a new board
+          No matching active notes. Create one in Notes, or add a new canvas
           note.
         </p>
       )}

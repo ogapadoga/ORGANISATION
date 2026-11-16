@@ -643,7 +643,7 @@ try {
         .getByRole("button", { name: "Customise", exact: true })
         .click();
       await expect(
-        page.getByRole("main", { name: "Customise appearance" }),
+        page.getByRole("main", { name: "Appearance appearance" }),
       ).toBeVisible();
       await expect(
         page.locator(".customise-colours input[type=color]"),
@@ -703,9 +703,9 @@ try {
   }
   if (verifyTags) {
     const beforeTags = JSON.stringify(data.tags);
-    await page.getByRole("button", { name: "Tags", exact: true }).click();
+    await page.getByRole("button", { name: "Collections", exact: true }).click();
     await expect(
-      page.getByRole("main", { name: "Tags Hub", exact: true }),
+      page.getByRole("main", { name: "Collections Hub", exact: true }),
     ).toBeVisible();
     await expect(page.locator(".tag-hub-card")).toHaveCount(
       data.tags.tags.length,
@@ -736,7 +736,7 @@ try {
       };
     }
     await page.getByRole("button", { name: "+ Add tag", exact: true }).click();
-    const modal = page.getByRole("dialog", { name: "Create tag", exact: true });
+    const modal = page.getByRole("dialog", { name: "Create collection", exact: true });
     await expect(modal.locator("select option")).toHaveCount(
       10 + data.tags.presets.length,
     );
@@ -899,7 +899,7 @@ try {
         .getByRole("button", { name: "+ Add Tags", exact: true })
         .click();
       const picker = page.getByRole("dialog", {
-        name: "Manage tags",
+        name: "Manage collections",
         exact: true,
       });
       await expect(picker).toBeVisible();
@@ -941,7 +941,7 @@ try {
         .getByRole("button", { name: `Enter ${tag.name}`, exact: true })
         .click();
       await expect(
-        page.getByRole("main", { name: `Tag ${tag.name}`, exact: true }),
+        page.getByRole("main", { name: `Collection ${tag.name}`, exact: true }),
       ).toBeVisible();
       const count = data.tags.memberships.filter(
         (m) => m.tagId === tag.id,

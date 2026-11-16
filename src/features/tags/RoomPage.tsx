@@ -1,3 +1,4 @@
+import { CollectionTabs } from "./CollectionTabs";
 import { PageHeader } from "../../components/PageHeader";
 import { SmartRoomDoors } from "../power/RoomsPanel";
 import { useMemo, useState } from "react";
@@ -40,7 +41,14 @@ export function RoomPage({
     <div className="room-page" hidden={hidden}>
       <main className="room-main" aria-label="Room">
         <PageHeader
-          title="Room"
+          title="Collections"
+          tabs={
+            <CollectionTabs
+              room
+              onCollections={onTags}
+              onRoom={() => undefined}
+            />
+          }
           description="Choose a doorway. Step into a different atmosphere."
           actions={
             <>
@@ -113,18 +121,18 @@ export function RoomPage({
             <p>
               {tags.length
                 ? "Try another collection name or theme."
-                : "Create a tag and choose its theme to add your first doorway."}
+                : "Create a collection and choose its theme to add your first doorway."}
             </p>
             {tags.length ? (
               <button onClick={() => setQuery("")}>Clear search</button>
             ) : (
-              <button onClick={onTags}>Create a tag</button>
+              <button onClick={onTags}>Create a collection</button>
             )}
           </div>
         )}
         <footer className="room-footer">
           <span>One catalogue. Many worlds.</span>
-          <button onClick={onTags}>Manage collections in Tags ↗</button>
+          <button onClick={onTags}>Manage collections ↗</button>
         </footer>
       </main>
     </div>

@@ -276,10 +276,10 @@ try {
       await expect(card).toBeFocused();
       await rightClick(target);
       await page
-        .getByRole("menuitem", { name: "Manage tags", exact: true })
+        .getByRole("menuitem", { name: "Manage collections", exact: true })
         .click();
       const manage = page.getByRole("dialog", {
-        name: "Manage tags",
+        name: "Manage collections",
         exact: true,
       });
       await expect(manage).toBeVisible();

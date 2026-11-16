@@ -164,7 +164,9 @@ export function AppPages({ model }: { model: AppModel }) {
             people={portraits}
             sections={sections}
             selectedId={selected}
-            backLabel={tagOrigin === "room" ? "← Back to Room" : "← Tags"}
+            backLabel={
+              tagOrigin === "room" ? "← Back to Room" : "← Collections"
+            }
             onBack={() => {
               setTagPageId(null);
               if (tagOrigin === "room") navigate("room");
@@ -260,7 +262,6 @@ export function AppPages({ model }: { model: AppModel }) {
           people={portraits}
           onClose={() => {
             setDirectorOpen(false);
-            void reload().catch((e) => setNotice(String(e)));
           }}
           onPortrait={setProfileId}
           onFolder={(person) => {

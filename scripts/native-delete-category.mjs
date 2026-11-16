@@ -189,7 +189,7 @@ try {
   report.checks.push(
     "Deleting a focused populated category removes its tab/column, appends portraits with IDs and metadata intact, returns to All and fills width with two columns",
   );
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Catalogue settings" });
   await settings.getByRole("textbox").first().fill("Kept Ω");
   await settings.getByRole("button", { name: "Save settings" }).click();

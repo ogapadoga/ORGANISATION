@@ -8,7 +8,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
   const open = async (name) =>
     page.getByRole("button", { name: `Open ${name}`, exact: true }).click();
   const back = () =>
-    page.getByRole("button", { name: "← Tags", exact: true }).click();
+    page.getByRole("button", { name: "← Collections", exact: true }).click();
   const editor = () => page.getByRole("dialog", { name: /^Theme ·/ });
   const editTheme = () =>
     page.getByRole("button", { name: "Theme", exact: true }).click();
@@ -21,7 +21,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
         input: { ...base, id: null, name: "Lunar sibling" },
       });
       await page.reload();
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       await open("World lunar");
       await editTheme();
       await editor()
@@ -178,19 +178,19 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
     "Hub bulk tagging supports selected people and preserves unrelated memberships",
     async () => {
       await page
-        .getByRole("button", { name: "Tag people", exact: true })
+        .getByRole("button", { name: "Add people", exact: true })
         .click();
       let picker = page.getByRole("dialog", {
-        name: "Select people to tag",
+        name: "Select people to collection",
         exact: true,
       });
       await picker.getByRole("checkbox").nth(0).check();
       await picker.getByRole("checkbox").nth(1).check();
       await picker
-        .getByRole("button", { name: "Choose tags", exact: true })
+        .getByRole("button", { name: "Choose collections", exact: true })
         .click();
       let assignment = page.getByRole("dialog", {
-        name: "Tag 2 people",
+        name: "Collections for 2 people",
         exact: true,
       });
       await assignment.getByLabel("Empty collection", { exact: true }).check();
@@ -215,10 +215,10 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
         })
         .click();
       await page
-        .getByRole("button", { name: "Duplicate tag", exact: true })
+        .getByRole("button", { name: "Duplicate collection", exact: true })
         .click();
       let modal = page.getByRole("dialog", {
-        name: "Duplicate tag",
+        name: "Duplicate collection",
         exact: true,
       });
       await modal.getByLabel("New tag name").fill("Mystical duplicate");
@@ -242,13 +242,13 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
       await page
         .getByRole("button", { name: "Merge into…", exact: true })
         .click();
-      modal = page.getByRole("dialog", { name: "Merge tag?", exact: true });
+      modal = page.getByRole("dialog", { name: "Merge collection?", exact: true });
       await modal
         .getByLabel("Merge into", { exact: true })
         .selectOption(duplicate.id);
       await modal
         .getByRole("button", {
-          name: "Merge and remove source tag",
+          name: "Merge and remove source collection",
           exact: true,
         })
         .click();
@@ -271,7 +271,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
       await page
         .getByRole("button", { name: "Delete tag", exact: true })
         .click();
-      modal = page.getByRole("dialog", { name: "Delete tag?", exact: true });
+      modal = page.getByRole("dialog", { name: "Delete collection?", exact: true });
       await expect(modal).toContainText("2 people");
       await modal
         .getByRole("button", { name: "Delete tag", exact: true })
@@ -317,7 +317,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
         (await invoke("load_catalogue")).portraits.map(({ tagIds, ...p }) => p),
         before.map(({ tagIds, ...p }) => p),
       );
-      await page.getByLabel("Tag portrait size").fill("180");
+      await page.getByLabel("Collection portrait size").fill("180");
       await page.waitForTimeout(500);
       await back();
     },
@@ -331,9 +331,9 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
       const p = before[0];
       await invoke("link_folder", { kind: "portrait", id: p.id, path: folder });
       await page.reload();
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       await open("World lunar");
-      await page.getByLabel("Search tag people").fill(p.displayName);
+      await page.getByLabel("Search collection people").fill(p.displayName);
       await page
         .getByRole("button", {
           name: `Open folder for ${p.displayName}`,
@@ -369,7 +369,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
             ).displayName,
         )
         .toBe("Renamed inside tag");
-      await page.getByLabel("Search tag people").fill("");
+      await page.getByLabel("Search collection people").fill("");
       await page.getByText("Editing modes", { exact: true }).click();
       await page
         .getByRole("button", { name: "Name Editing Mode", exact: true })
@@ -436,7 +436,7 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
         mode: "add",
       });
       await page.reload();
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       await open("Lunar sibling");
       await expect(page.locator(".tag-world-footer")).toContainText(
         `${people.length} people`,
@@ -451,9 +451,9 @@ export async function polishChecks({ page, browser, invoke, check, root }) {
       assert.ok(
         (await page.locator(".tag-people-grid .portrait").count()) < 150,
       );
-      await page.getByLabel("Search tag people").fill("Portrait 9999");
+      await page.getByLabel("Search collection people").fill("Portrait 9999");
       await expect(page.locator(".tag-world-footer")).toContainText("1 shown");
-      await page.getByLabel("Search tag people").fill("");
+      await page.getByLabel("Search collection people").fill("");
       await back();
     },
   );

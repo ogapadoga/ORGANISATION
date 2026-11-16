@@ -146,7 +146,7 @@ export function ThemeEditor({
               value={copyFrom}
               onChange={(e) => setCopyFrom(e.target.value)}
             >
-              <option value="">Choose another tag</option>
+              <option value="">Choose another collection</option>
               {data.tags
                 .filter((t) => t.id !== tag.id)
                 .map((t) => (
@@ -425,7 +425,7 @@ export function ThemeEditor({
             Save as new preset
           </button>
           <small>
-            Saved presets are kept even if you cancel this tag’s edits.
+            Saved presets are kept even if you cancel this collection’s edits.
           </small>
         </fieldset>
       )}

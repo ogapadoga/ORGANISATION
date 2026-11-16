@@ -53,7 +53,7 @@ export function TagPicker({
     } catch (e) {
       setError(
         created.current
-          ? `Tag created, but the view could not refresh. ${String(e)}`
+          ? `Collection created, but the view could not refresh. ${String(e)}`
           : String(e),
       );
     } finally {
@@ -70,8 +70,8 @@ export function TagPicker({
   return (
     <div className="tag-picker">
       <input
-        aria-label="Search tags"
-        placeholder="Search tags…"
+        aria-label="Search collections"
+        placeholder="Search collections…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         disabled={disabled || busy || needsRefresh}
@@ -94,7 +94,7 @@ export function TagPicker({
             <span>{t.name}</span>
           </label>
         ))}
-        {!matches.length && <p className="muted">No matching tags.</p>}
+        {!matches.length && <p className="muted">No matching collections.</p>}
       </div>
       {needsRefresh ? (
         <button
@@ -102,7 +102,7 @@ export function TagPicker({
           disabled={disabled || busy}
           onClick={() => void create()}
         >
-          Retry tag refresh
+          Retry collection refresh
         </button>
       ) : (
         query.trim() &&
@@ -119,7 +119,7 @@ export function TagPicker({
         )
       )}
       <small>
-        {selected.length} selected · New tags are created immediately;
+        {selected.length} selected · New collections are created immediately;
         membership is saved with Apply or Save portrait.
       </small>
       {error && (
@@ -158,8 +158,8 @@ export function TagAssignment({
     <Modal
       title={
         portraitIds.length === 1
-          ? "Manage tags"
-          : `Tag ${portraitIds.length} people`
+          ? "Manage collections"
+          : `Collections for ${portraitIds.length} people`
       }
       onClose={() => {
         if (!pending.current && !creatingRef.current) onClose();
@@ -176,8 +176,8 @@ export function TagAssignment({
               setSelected([]);
             }}
           >
-            <option value="add">Add selected tags</option>
-            <option value="remove">Remove selected tags</option>
+            <option value="add">Add selected collections</option>
+            <option value="remove">Remove selected collections</option>
           </select>
         </label>
       )}
@@ -222,7 +222,7 @@ export function TagAssignment({
             } catch (e) {
               setError(
                 committed.current
-                  ? `Tags saved, but the view could not refresh. ${String(e)}`
+                  ? `Collections saved, but the view could not refresh. ${String(e)}`
                   : String(e),
               );
             } finally {

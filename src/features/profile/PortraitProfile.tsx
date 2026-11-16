@@ -201,16 +201,16 @@ export function PortraitProfile({
           <h3 className="profile-name">{portrait.displayName}</h3>
           <ProfileFields id={portrait.id} />
           <ProfileExtras portrait={portrait} />
-          <section className="profile-tags" aria-label="Profile tags">
+          <section className="profile-tags" aria-label="Profile collections">
             <h4>
-              Tags <span>{tags.length}</span>
+              Collections <span>{tags.length}</span>
             </h4>
             <button
               className="profile-add-tags"
               disabled={savingPhoto}
               onClick={() => setEditingTags(true)}
             >
-              + Add Tags
+              + Add Collections
             </button>
             {tags.length ? (
               <>
@@ -230,7 +230,7 @@ export function PortraitProfile({
                 </div>
               </>
             ) : (
-              <p>No tags assigned yet.</p>
+              <p>No collections assigned yet.</p>
             )}
           </section>
         </div>

@@ -28,7 +28,7 @@ it("shows exactly Link Folder, Delete and Tags even with the inherited Fit on Sc
   );
   expect(
     screen.getAllByRole("menuitem").map((item) => item.textContent),
-  ).toEqual(["Link Folder", "Delete", "Tags"]);
+  ).toEqual(["Link Folder", "Delete", "Collections"]);
   rerender(
     <PortraitActionsMenu
       {...config}
@@ -37,7 +37,7 @@ it("shows exactly Link Folder, Delete and Tags even with the inherited Fit on Sc
   );
   expect(
     screen.getAllByRole("menuitem").map((item) => item.textContent),
-  ).toEqual(["Link Folder", "Delete", "Tags"]);
+  ).toEqual(["Link Folder", "Delete", "Collections"]);
 });
 it("routes all three actions to the clicked portrait and closes the menu", () => {
   const config = props();
@@ -46,7 +46,7 @@ it("routes all three actions to the clicked portrait and closes the menu", () =>
   expect(config.folder.relink).toHaveBeenCalledWith(config.portrait);
   fireEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
   expect(config.onDelete).toHaveBeenCalledWith(config.portrait);
-  fireEvent.click(screen.getByRole("menuitem", { name: "Tags" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "Collections" }));
   expect(config.onTag).toHaveBeenCalledWith(config.portrait);
   expect(config.onClose).toHaveBeenCalledTimes(3);
 });

@@ -196,15 +196,15 @@ export function RoomsPanel({
             </label>
           </div>
           <label>
-            Tag match
+            Collection match
             <select
               value={rule.tagMode}
               onChange={(e) =>
                 setRule({ ...rule, tagMode: e.target.value as "all" | "any" })
               }
             >
-              <option value="all">All selected tags</option>
-              <option value="any">Any selected tag</option>
+              <option value="all">All selected collections</option>
+              <option value="any">Any selected collection</option>
             </select>
           </label>
           <div className="power-checks">

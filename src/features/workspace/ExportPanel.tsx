@@ -266,7 +266,7 @@ export function ExportPanel({
               checked={options.tags}
               onChange={(e) => set({ tags: e.target.checked })}
             />
-            Include tags
+            Include collections
           </label>
           <label>
             <input

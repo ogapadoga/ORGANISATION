@@ -528,7 +528,7 @@ try {
     "Tag deletion requires both stages, resets after cancellation and keeps portrait records",
     async () => {
       await reload();
-      await page.getByRole("button", { name: "Tags", exact: true }).click();
+      await page.getByRole("button", { name: "Collections", exact: true }).click();
       const open = async () => {
         await page
           .getByRole("button", {
@@ -543,7 +543,7 @@ try {
       await open();
       await unlockDeleteWord(page);
       const final = page.getByRole("dialog", {
-        name: "Delete tag?",
+        name: "Delete collection?",
         exact: true,
       });
       await final.getByRole("button", { name: "Cancel", exact: true }).click();

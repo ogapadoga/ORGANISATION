@@ -3,7 +3,8 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import type { Portrait } from "../../types/domain";
-import { useOverlayIsolation } from "../../components/useOverlayIsolation";
+import { registerPageLeave } from "../../app/pageLeave";
+import { flushWorkspaceTasks, beginWorkspaceTask } from "../workspace/pending";
 import { Modal } from "../../components/Modal";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { director } from "./service";
@@ -65,13 +66,12 @@ export function DirectorDesk({
     doc = current?.document;
   const initialFocus = useRef<HTMLButtonElement>(null);
   const [savedNoteOpen, setSavedNoteOpen] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useOverlayIsolation(dialog);
+  const dialog = useRef<HTMLElement>(null);
+
   useEffect(() => {
     if (present) dialog.current?.focus();
   }, [present]);
   useEffect(() => {
-    dialog.current?.showModal();
     void director
       .load()
       .then((values) => {
@@ -93,6 +93,7 @@ export function DirectorDesk({
   };
   async function run(work: () => Promise<BoardView | void>): Promise<boolean> {
     if (locked.current) return false;
+    const finish = beginWorkspaceTask();
     locked.current = true;
     setBusy(true);
     setError("");
@@ -106,6 +107,7 @@ export function DirectorDesk({
     } finally {
       locked.current = false;
       setBusy(false);
+      finish();
     }
   }
   const save = (next: Board) =>
@@ -212,6 +214,46 @@ export function DirectorDesk({
       .includes(query.toLowerCase()),
   );
   const blocked = busy || dirty;
+  const leaveState = useRef({
+    busy,
+    dirty,
+    review,
+    rename,
+    edge,
+    savedNoteOpen,
+    present,
+  });
+  leaveState.current = {
+    busy,
+    dirty,
+    review,
+    rename,
+    edge,
+    savedNoteOpen,
+    present,
+  };
+  useEffect(
+    () =>
+      registerPageLeave(async () => {
+        await flushWorkspaceTasks();
+        const state = leaveState.current;
+        if (
+          locked.current ||
+          state.dirty ||
+          state.review ||
+          state.rename ||
+          state.edge ||
+          state.savedNoteOpen
+        )
+          throw new Error(
+            "Finish or cancel the canvas edits before leaving Director’s Desk.",
+          );
+        if (state.present)
+          await getCurrentWindow().setFullscreen(previousFullscreen.current);
+        await onRefresh?.();
+      }),
+    [onRefresh],
+  );
   const selectedNode = doc?.nodes.find((n) => n.id === inspect),
     selectedEdge = doc?.edges.find((e) => e.id === edge);
   const history = (redo: boolean) => {
@@ -222,22 +264,33 @@ export function DirectorDesk({
     clear();
   };
   return (
-    <dialog
+    <section
       ref={dialog}
       tabIndex={-1}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (present) void presentation(false);
-        else if (!blocked && !review && !rename && !edge && !savedNoteOpen)
-          onClose();
-      }}
       className={`director-desk ${present ? "desk-presentation" : ""}`}
       aria-label="Director’s Desk"
       onKeyDown={(event) => {
-        event.stopPropagation();
+        if (
+          !(event.ctrlKey || event.metaKey) ||
+          event.key.toLowerCase() !== "k"
+        )
+          event.stopPropagation();
         const editing = (event.target as HTMLElement).closest(
           "input,textarea,select",
         );
+        if (
+          event.key === "Escape" &&
+          !event.defaultPrevented &&
+          !present &&
+          !blocked &&
+          !review &&
+          !rename &&
+          !edge &&
+          !savedNoteOpen
+        ) {
+          event.preventDefault();
+          onClose();
+        }
         if (event.key === "Escape" && present) {
           event.preventDefault();
           void presentation(false);
@@ -278,7 +331,7 @@ export function DirectorDesk({
                 setId(null);
               }}
             >
-              All boards
+              All canvases
             </button>
             <button disabled={blocked} onClick={onClose}>
               Back to portraits
@@ -297,13 +350,13 @@ export function DirectorDesk({
           <button onClick={() => setNotice("")}>×</button>
         </p>
       )}
-      {!loaded && !error && <p role="status">Loading boards…</p>}
+      {!loaded && !error && <p role="status">Loading canvases…</p>}
       {loaded && !doc && (
         <main className="desk-directory">
           <h2>Develop a project visually</h2>
           <p>
-            Arrange linked portraits, references, notes and palettes on a board.
-            Portrait names and photos stay connected to your catalogue.
+            Arrange linked portraits, references, notes and palettes on a
+            canvas. Portrait names and photos stay connected to your catalogue.
           </p>
           <form
             onSubmit={(event) => {
@@ -312,16 +365,16 @@ export function DirectorDesk({
             }}
           >
             <label>
-              Board name
+              Canvas name
               <input
-                aria-label="New board name"
+                aria-label="New canvas name"
                 value={name}
                 maxLength={100}
                 onChange={(e) => setName(e.target.value)}
               />
             </label>
             <button className="primary" disabled={busy || !name.trim()}>
-              Create board
+              Create canvas
             </button>
           </form>
           <div className="desk-board-list">
@@ -344,7 +397,7 @@ export function DirectorDesk({
                   disabled={busy}
                   onClick={() => setReview({ kind: "board", view })}
                 >
-                  Delete board
+                  Delete canvas
                 </button>
               </article>
             ))}
@@ -374,7 +427,7 @@ export function DirectorDesk({
                   )
                 }
               >
-                Duplicate board
+                Duplicate canvas
               </button>
               <span className="desk-divider" />
               <button
@@ -453,9 +506,9 @@ export function DirectorDesk({
                 Remove selected
               </button>
               <label className="desk-background">
-                Board colour
+                Canvas colour
                 <input
-                  aria-label="Board background"
+                  aria-label="Canvas background"
                   type="color"
                   value={doc.background}
                   disabled={blocked}
@@ -475,7 +528,7 @@ export function DirectorDesk({
                 disabled={blocked}
                 onClick={() => void presentation(true)}
               >
-                Present board
+                Present canvas
               </button>
               {(["png", "pdf"] as const).map((format) => (
                 <button
@@ -486,7 +539,7 @@ export function DirectorDesk({
                       const missing = await exportBoard(doc, people, format);
                       if (missing !== null)
                         setNotice(
-                          `Board exported${missing ? `; ${missing} unavailable images shown as placeholders` : ""}.`,
+                          `Canvas exported${missing ? `; ${missing} unavailable images shown as placeholders` : ""}.`,
                         );
                     })
                   }
@@ -526,7 +579,7 @@ export function DirectorDesk({
                   onChange={(e) => setQuery(e.target.value)}
                 />
                 <p>
-                  Click to add, or drag onto the board. Double-click a board
+                  Click to add, or drag onto the canvas. Double-click a canvas
                   portrait to open its profile.
                 </p>
                 <div className="desk-person-list">
@@ -676,7 +729,7 @@ export function DirectorDesk({
         />
       )}
       {rename && doc && (
-        <Modal title="Rename board" onClose={() => !busy && setRename(false)}>
+        <Modal title="Rename canvas" onClose={() => !busy && setRename(false)}>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -696,7 +749,7 @@ export function DirectorDesk({
                 maxLength={100}
               />
             </label>
-            <button disabled={busy}>Save board name</button>
+            <button disabled={busy}>Save canvas name</button>
           </form>
         </Modal>
       )}
@@ -742,8 +795,8 @@ export function DirectorDesk({
         <ProtectedDeleteModal
           title={
             review.kind === "board"
-              ? "Delete this Director board?"
-              : "Remove from this board?"
+              ? "Delete this Director canvas?"
+              : "Remove from this canvas?"
           }
           onClose={() => !busy && setReview(null)}
         >
@@ -756,14 +809,14 @@ export function DirectorDesk({
           </p>
           {review.kind === "board" && (
             <p>
-              This permanently removes this board and its history. A verified
+              This permanently removes this canvas and its history. A verified
               safety backup is created first.
             </p>
           )}
           <p>
             This does not delete catalogue portraits, source images or linked
             folders. Removing a group frame leaves its member items on the
-            board.
+            canvas.
           </p>
           <button
             data-autofocus
@@ -808,10 +861,10 @@ export function DirectorDesk({
               })();
             }}
           >
-            {review.kind === "board" ? "Delete board" : "Remove from board"}
+            {review.kind === "board" ? "Delete canvas" : "Remove from canvas"}
           </button>
         </ProtectedDeleteModal>
       )}
-    </dialog>
+    </section>
   );
 }

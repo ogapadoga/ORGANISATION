@@ -49,7 +49,7 @@ export function PeoplePicker({
   );
   return (
     <Modal
-      title={tag ? `Assign people · ${tag.name}` : "Select people to tag"}
+      title={tag ? `Assign people · ${tag.name}` : "Add people to collections"}
       className="people-picker"
       onClose={() => {
         if (!busy) onClose();
@@ -68,15 +68,15 @@ export function PeoplePicker({
                 setTop(0);
               }}
             >
-              <option value="add">Add to this tag</option>
-              <option value="remove">Remove from this tag</option>
+              <option value="add">Add to this collection</option>
+              <option value="remove">Remove from this collection</option>
             </select>
           </label>
         )}
         <input
           autoFocus
           data-autofocus
-          aria-label="Find people to tag"
+          aria-label="Find people for collections"
           placeholder="Search names and notes…"
           value={query}
           onChange={(e) => {
@@ -157,8 +157,8 @@ export function PeoplePicker({
         {!matches.length && <p>No matching people.</p>}
       </div>
       <p className="muted">
-        Only the selected tag memberships change. Other tags, portraits and
-        linked folders are kept.
+        Only the selected collection memberships change. Other collections,
+        portraits and linked folders are kept.
       </p>
       {error && (
         <p className="error" role="alert">
@@ -197,7 +197,7 @@ export function PeoplePicker({
               ? mode === "add"
                 ? "Assign selected people"
                 : "Remove selected memberships"
-              : "Choose tags"}
+              : "Choose collections"}
         </button>
       </div>
     </Modal>

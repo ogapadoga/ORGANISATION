@@ -565,7 +565,7 @@ try {
             p.sectionId === "cream",
         ),
       );
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
     },
   );

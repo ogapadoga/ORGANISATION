@@ -88,7 +88,7 @@ try {
   await page.getByRole('button',{name:'Add portrait',exact:true}).click();
   dialog=page.getByRole('dialog',{name:'Add portrait',exact:true});
   await dialog.getByLabel('Name',{exact:true}).fill('Before '+suffix);
-  await dialog.getByRole('textbox',{name:'Search tags'}).fill('Workflow tag '+suffix);
+  await dialog.getByRole('textbox',{name:'Search collections'}).fill('Workflow tag '+suffix);
   await arm('save_tag');
   await dialog.getByRole('button',{name:'+ Create “Workflow tag '+suffix+'”'}).click();await entered();
   await dialog.getByLabel('Name',{exact:true}).fill('After '+suffix);
@@ -135,6 +135,33 @@ try {
   await expect(page.getByRole('alert')).toContainText('Operation completed');
   assert.equal((await invoke('power_load')).projects.filter(p=>p.name==='Workflow project '+suffix).length,1);
   await check('Studio acknowledges a committed project despite refresh failure and closes the create form');
+
+  await nav('Notes').click();
+  await expect(nav('Notes')).toHaveAttribute('aria-current','page');
+  await page.getByRole('button',{name:'Take a note…',exact:true}).click();
+  await page.getByLabel('Note title',{exact:true}).fill('Leave barrier '+suffix);
+  await arm('save_project_note');
+  await page.getByRole('button',{name:'Save now',exact:true}).click();await entered();
+  await nav('Boards').click();
+  await expect(page.locator('.keep-notes-page')).toBeVisible();
+  await page.getByLabel('Note text',{exact:true}).fill('Latest text while save is pending');
+  await release();
+  await expect(page.locator('.boards-page')).toBeVisible();
+  assert.equal((await invoke('load_project_notes')).find(n=>n.title==='Leave barrier '+suffix).body,'Latest text while save is pending');
+  await nav('Notes').click();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('textbox',{name:'Search commands and portraits'}).fill('Director’s Desk');
+  await page.keyboard.press('Enter');
+  await expect(nav('Director’s Desk')).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('complementary',{name:'Main navigation'})).toBeVisible();
+  await page.getByLabel('New canvas name').fill('Leave canvas '+suffix);
+  await arm('director_save');await page.getByRole('button',{name:'Create canvas',exact:true}).click();await entered();
+  await nav('Boards').click();await expect(page.locator('.director-desk')).toBeVisible();
+  await release();await expect(page.locator('.boards-page')).toBeVisible();
+  assert.ok((await invoke('director_load')).some(b=>b.document.name==='Leave canvas '+suffix));
+  await nav('Director’s Desk').click();await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading',{name:'Portrait catalogue.'})).toBeVisible();
+  await check('Notes and Director shell navigation waits for accepted writes, preserves newer text, and supports palette and Escape');
 
   await nav('Backups & recovery').click();
   const previews=page.getByRole('button',{name:'Preview / Restore',exact:true});

@@ -14,6 +14,7 @@ export function CommandPalette({
   onRoom,
   onReset,
   onTools,
+  destinations = [],
 }: {
   people: Portrait[];
   tags: Tag[];
@@ -24,11 +25,17 @@ export function CommandPalette({
   onRoom: () => void;
   onReset: () => void;
   onTools: () => void;
+  destinations?: { name: string; run: () => void }[];
 }) {
   const power = usePowerContext(),
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
   const entries = [
+    ...destinations.map((entry) => ({
+      ...entry,
+      id: `page-${entry.name}`,
+      kind: "Action",
+    })),
     { id: "reset", name: "Reset view", kind: "Action", run: onReset },
     { id: "rooms", name: "Open Room", kind: "Action", run: onRoom },
     {

@@ -1,3 +1,4 @@
+import { flushPageLeave } from "../../app/pageLeave";
 import {
   act,
   fireEvent,
@@ -319,7 +320,7 @@ it("retains the source when conflict-copy cleanup fails, then retries without an
   expect(recoveryDrafts.list()).toEqual([]);
 });
 
-it("focuses Notes, isolates the background and restores the opener after Escape", async () => {
+it("focuses the Notes page without making the shell inert and leaves on Escape", async () => {
   vi.mocked(notes.load).mockResolvedValue([]);
   const opener = document.createElement("button");
   document.body.append(opener);
@@ -329,13 +330,40 @@ it("focuses Notes, isolates the background and restores the opener after Escape"
     <NotesBoard projectName="A" onClose={close} onBusy={vi.fn()} />,
   );
   await screen.findByRole("button", { name: "Take a note…" });
-  expect(opener.inert).toBe(true);
+  expect(opener.inert).toBeFalsy();
   const page = document.querySelector(".keep-notes-page")!;
   expect(page).toHaveFocus();
   fireEvent.keyDown(page, { key: "Escape" });
   expect(close).toHaveBeenCalledOnce();
   view.unmount();
   expect(opener.inert).toBeFalsy();
-  expect(opener).toHaveFocus();
   opener.remove();
+});
+
+it("flushes the latest Notes draft through shell navigation and retains failures", async () => {
+  vi.mocked(notes.load).mockResolvedValue([]);
+  vi.mocked(notes.save).mockRejectedValueOnce(new Error("Disk unavailable"));
+  render(
+    <NotesBoard projectName="Local notes" onClose={vi.fn()} onBusy={vi.fn()} />,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Take a note…" }));
+  fireEvent.change(screen.getByLabelText("Note title"), {
+    target: { value: "Keep on leave" },
+  });
+  await act(async () => {
+    await expect(flushPageLeave()).rejects.toThrow("Disk unavailable");
+  });
+  expect(screen.getByLabelText("Note title")).toHaveValue("Keep on leave");
+  vi.mocked(notes.save).mockImplementation(async (v) => ({
+    ...v,
+    revision: v.revision + 1,
+    updatedAt: 1,
+  }));
+  await act(async () => {
+    await flushPageLeave();
+  });
+  expect(notes.save).toHaveBeenLastCalledWith(
+    expect.objectContaining({ title: "Keep on leave" }),
+  );
+  expect(recoveryDrafts.list()).toEqual([]);
 });

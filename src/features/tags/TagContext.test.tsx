@@ -52,7 +52,7 @@ it("tag chips navigate by stable ID, keep overflow management and do not open th
   fireEvent.doubleClick(screen.getByRole("button", { name: "Tag 0" }));
   expect(folder).not.toHaveBeenCalled();
   fireEvent.click(
-    screen.getByRole("button", { name: "Manage all 12 tags for Anna" }),
+    screen.getByRole("button", { name: "Manage all 12 collections for Anna" }),
   );
   expect(onManage).toHaveBeenCalledWith(portrait);
   expect(screen.getByText("+11")).toBeVisible();

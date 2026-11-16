@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushPageLeave } from "./pageLeave";
 import { flushFeedback } from "../features/feedback/draft";
 
 export type AppPage =
@@ -10,7 +11,9 @@ export type AppPage =
   | "backups"
   | "feedback"
   | "tools"
-  | "power";
+  | "power"
+  | "notes"
+  | "director";
 
 interface NavigationOptions {
   laptop: boolean;
@@ -43,7 +46,8 @@ export function useAppNavigation({
     if (laptop && next !== "portraits" && next !== "backups") return;
     const request = ++navigation.current;
     beforeNavigate();
-    void flushFeedback()
+    void flushPageLeave()
+      .then(flushFeedback)
       .then(flushSettings)
       .then(() => {
         if (request !== navigation.current) return;

@@ -1,4 +1,5 @@
 import { Icon } from "../../components/Icon";
+import { CollectionTabs } from "./CollectionTabs";
 import { PageHeader } from "../../components/PageHeader";
 import { ThemePreview } from "./ThemePreview";
 import { useMemo, useRef, useState } from "react";
@@ -108,24 +109,30 @@ export function TagsHub({
     );
   return (
     <div className="tags-hub">
-      <main className="tags-hub-main" aria-label="Tags Hub">
+      <main className="tags-hub-main" aria-label="Collections Hub">
         <PageHeader
-          title="Tags"
+          title="Collections"
+          tabs={
+            <CollectionTabs
+              room={false}
+              onCollections={() => undefined}
+              onRoom={onRoom}
+            />
+          }
           description="People can belong in more than one story."
           actions={
             <>
-              <button onClick={onRoom}>Room view</button>
-              <button onClick={() => setPicking(true)}>Tag people</button>
+              <button onClick={() => setPicking(true)}>Add people</button>
               <button className="primary" onClick={() => setEditing(null)}>
-                + Add tag
+                + Add collection
               </button>
             </>
           }
         />
         <div className="tags-hub-tools">
           <input
-            aria-label="Search all tags"
-            placeholder="Search tags and descriptions…"
+            aria-label="Search all collections"
+            placeholder="Search collections and descriptions…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -147,14 +154,14 @@ export function TagsHub({
             Pinned only
           </label>
           <label>
-            Tags on cards
+            Collections on cards
             <select
               value={visibility}
               onChange={(e) => onVisibility(e.target.value as ChipVisibility)}
             >
-              <option value="hide">Hide tags</option>
-              <option value="first">First tag</option>
-              <option value="three">First 3 tags</option>
+              <option value="hide">Hide collections</option>
+              <option value="first">First collection</option>
+              <option value="three">First 3 collections</option>
               <option value="all">All that fit</option>
             </select>
           </label>
@@ -260,7 +267,9 @@ export function TagsHub({
                       ⠿
                     </button>
                   )}
-                  <button onClick={() => onOpen(t.id)}>Open tag ↗</button>
+                  <button onClick={() => onOpen(t.id)}>
+                    Open collection ↗
+                  </button>
                   <button onClick={() => setEditing(t)}>Edit</button>
                   <button
                     aria-label={`${t.pinned ? "Unpin" : "Pin"} ${t.name}`}
@@ -300,7 +309,7 @@ export function TagsHub({
                         setMore(null);
                       }}
                     >
-                      Duplicate tag
+                      Duplicate collection
                     </button>
                     <button
                       disabled={data.tags.length < 2}
@@ -341,7 +350,7 @@ export function TagsHub({
                         setMore(null);
                       }}
                     >
-                      Delete tag
+                      Delete collection
                     </button>
                   </div>
                 )}
@@ -357,10 +366,12 @@ export function TagsHub({
                 : "A new way to gather people"}
             </h2>
             <p>
-              Create a tag, assign people from any colour column, and give the
-              collection its own atmosphere.
+              Create a collection, assign people from any colour column, and
+              give the collection its own atmosphere.
             </p>
-            <button onClick={() => setEditing(null)}>Create a tag</button>
+            <button onClick={() => setEditing(null)}>
+              Create a collection
+            </button>
           </div>
         )}
       </main>
@@ -414,7 +425,7 @@ export function TagsHub({
       )}
       {deleting && (
         <ProtectedDeleteModal
-          title="Delete tag?"
+          title="Delete collection?"
           onClose={() => {
             if (!busy) setDeleting(null);
           }}
@@ -454,7 +465,7 @@ export function TagsHub({
                 }
               }}
             >
-              Delete tag
+              Delete collection
             </button>
           </div>
         </ProtectedDeleteModal>

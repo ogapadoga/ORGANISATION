@@ -37,7 +37,7 @@ it("keeps the laptop edition in three columns and hides desktop destinations", a
   expect(
     screen.queryByRole("navigation", { name: "Section focus" }),
   ).not.toBeInTheDocument();
-  for (const name of ["Room", "Tags", "Studio tools", "Customise"])
+  for (const name of ["Room", "Collections", "Studio tools", "Appearance"])
     expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Show Blush category" }));
   expect(gallery.querySelectorAll(".section:not([hidden])")).toHaveLength(3);
@@ -399,7 +399,9 @@ it("keeps Customise open after a failed settings flush and retries the pending e
     new Error("fixture disk unavailable"),
   );
   fireEvent.change(radius, { target: { value: "18" } });
-  fireEvent.click(screen.getAllByRole("button", { name: "Settings" })[0]);
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "Catalogue settings" })[0],
+  );
   await screen.findByText(
     /Appearance\/settings could not be saved:.*fixture disk unavailable/,
   );
@@ -407,7 +409,9 @@ it("keeps Customise open after a failed settings flush and retries the pending e
     screen.queryByRole("dialog", { name: "Catalogue settings" }),
   ).not.toBeInTheDocument();
   expect(radius).toHaveValue("18");
-  fireEvent.click(screen.getAllByRole("button", { name: "Settings" })[0]);
+  fireEvent.click(
+    screen.getAllByRole("button", { name: "Catalogue settings" })[0],
+  );
   await screen.findByRole("dialog", { name: "Catalogue settings" });
   expect(catalogue.settings).toHaveBeenLastCalledWith(
     { thumbnail_corner_radius: 18 },
