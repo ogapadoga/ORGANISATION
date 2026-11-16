@@ -444,7 +444,11 @@ export function TagsHub({
             </p>
           )}
           <div className="dialog-footer">
-            <button disabled={busy} onClick={() => setDeleting(null)}>
+            <button
+              data-autofocus
+              disabled={busy}
+              onClick={() => setDeleting(null)}
+            >
               Cancel
             </button>
             <button

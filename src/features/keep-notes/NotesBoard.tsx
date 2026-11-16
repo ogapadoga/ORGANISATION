@@ -209,6 +209,7 @@ function NoteEditor({
         <div className="note-editor-heading">
           <input
             autoFocus
+            data-autofocus
             aria-label="Note title"
             placeholder="Title"
             maxLength={200}
@@ -729,7 +730,11 @@ export function NotesBoard({
               ? "This permanently removes this note."
               : "You can restore this note from Trash."}
           </p>
-          <button disabled={working} onClick={() => setDeleting(null)}>
+          <button
+            data-autofocus
+            disabled={working}
+            onClick={() => setDeleting(null)}
+          >
             Cancel
           </button>
           <button

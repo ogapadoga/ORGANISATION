@@ -53,7 +53,7 @@ export function ConfirmAction({
     >
       <div className="tools-confirm">{children}</div>
       <div className="dialog-actions">
-        <button disabled={busy} onClick={onClose}>
+        <button data-autofocus disabled={busy} onClick={onClose}>
           Cancel
         </button>
         <button

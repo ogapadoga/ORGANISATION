@@ -318,3 +318,24 @@ it("retains the source when conflict-copy cleanup fails, then retries without an
   expect(notes.save).toHaveBeenCalledTimes(1);
   expect(recoveryDrafts.list()).toEqual([]);
 });
+
+it("focuses Notes, isolates the background and restores the opener after Escape", async () => {
+  vi.mocked(notes.load).mockResolvedValue([]);
+  const opener = document.createElement("button");
+  document.body.append(opener);
+  opener.focus();
+  const close = vi.fn();
+  const view = render(
+    <NotesBoard projectName="A" onClose={close} onBusy={vi.fn()} />,
+  );
+  await screen.findByRole("button", { name: "Take a note…" });
+  expect(opener.inert).toBe(true);
+  const page = document.querySelector(".keep-notes-page")!;
+  expect(page).toHaveFocus();
+  fireEvent.keyDown(page, { key: "Escape" });
+  expect(close).toHaveBeenCalledOnce();
+  view.unmount();
+  expect(opener.inert).toBeFalsy();
+  expect(opener).toHaveFocus();
+  opener.remove();
+});

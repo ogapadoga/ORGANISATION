@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import type { Portrait } from "../../types/domain";
+import { useOverlayIsolation } from "../../components/useOverlayIsolation";
 import { Modal } from "../../components/Modal";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { director } from "./service";
@@ -65,6 +66,7 @@ export function DirectorDesk({
   const initialFocus = useRef<HTMLButtonElement>(null);
   const [savedNoteOpen, setSavedNoteOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  useOverlayIsolation(dialog);
   useEffect(() => {
     if (present) dialog.current?.focus();
   }, [present]);
@@ -226,6 +228,8 @@ export function DirectorDesk({
       onCancel={(event) => {
         event.preventDefault();
         if (present) void presentation(false);
+        else if (!blocked && !review && !rename && !edge && !savedNoteOpen)
+          onClose();
       }}
       className={`director-desk ${present ? "desk-presentation" : ""}`}
       aria-label="Director’s Desk"
@@ -761,7 +765,11 @@ export function DirectorDesk({
             folders. Removing a group frame leaves its member items on the
             board.
           </p>
-          <button disabled={busy} onClick={() => setReview(null)}>
+          <button
+            data-autofocus
+            disabled={busy}
+            onClick={() => setReview(null)}
+          >
             Cancel
           </button>
           <button

@@ -75,6 +75,7 @@ export function PeoplePicker({
         )}
         <input
           autoFocus
+          data-autofocus
           aria-label="Find people to tag"
           placeholder="Search names and notes…"
           value={query}

@@ -228,6 +228,9 @@
   text-align: left;
   padding: 10px;
 }
+.power-command-results .power-command-active {
+  outline: 2px solid var(--org-ink);
+}
 .power-command-input {
   width: 100%;
   margin: 12px 0;

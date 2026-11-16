@@ -584,7 +584,9 @@ export function FeedbackPage({
             later.
           </p>
           <div className="dialog-footer">
-            <button onClick={() => setDeleting(null)}>Cancel</button>
+            <button data-autofocus onClick={() => setDeleting(null)}>
+              Cancel
+            </button>
             <button
               className="feedback-delete"
               disabled={busy}

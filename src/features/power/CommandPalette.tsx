@@ -29,11 +29,12 @@ export function CommandPalette({
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
   const entries = [
-    { id: "reset", name: "Action · Reset view", run: onReset },
-    { id: "rooms", name: "Action · Open Room", run: onRoom },
+    { id: "reset", name: "Reset view", kind: "Action", run: onReset },
+    { id: "rooms", name: "Open Room", kind: "Action", run: onRoom },
     {
       id: "tools",
-      name: "Action · Catalogue tools / missing folders",
+      name: "Catalogue tools / missing folders",
+      kind: "Action",
       run: onTools,
     },
     ...(
@@ -47,32 +48,45 @@ export function CommandPalette({
       ] as const
     ).map((t) => ({
       id: t.id,
-      name: `Action · ${t.name}`,
+      name: t.name,
+      kind: "Action",
       run: () => onStudio(t.id),
     })),
     ...tags.map((t) => ({
       id: t.id,
-      name: `Collection · ${t.name}`,
+      name: t.name,
+      kind: "Collection",
       run: () => onTag(t.id),
     })),
     ...(power?.data.projects ?? []).map((p) => ({
       id: p.id,
-      name: `Project · ${p.name}`,
+      name: p.name,
+      kind: "Project",
       run: () => onStudio("projects", p.id),
     })),
     ...(power?.data.smart_rooms ?? []).map((r) => ({
       id: r.id,
-      name: `Smart Room · ${r.name}`,
+      name: r.name,
+      kind: "Smart Room",
       run: () => onStudio("smart", r.id),
     })),
     ...people.map((p) => ({
       id: p.id,
-      name: `Portrait · ${p.displayName}`,
+      name: p.displayName,
+      kind: "Portrait",
       run: () => onPortrait(p.id),
     })),
   ];
+  const needle = query.trim().toLowerCase();
+  const rank = (name: string) => {
+    const text = name.toLowerCase();
+    if (text.startsWith(needle)) return 0;
+    if (text.split(/\s+/).some((word) => word.startsWith(needle))) return 1;
+    return text.includes(needle) ? 2 : 3;
+  };
   const matches = entries
-      .filter((e) => e.name.toLowerCase().includes(query.toLowerCase()))
+      .filter((e) => rank(e.name) < 3)
+      .sort((a, b) => rank(a.name) - rank(b.name))
       .slice(0, 40),
     index = Math.min(active, Math.max(0, matches.length - 1));
   const choose = (run: () => void) => {
@@ -104,6 +118,7 @@ export function CommandPalette({
     >
       <input
         autoFocus
+        data-autofocus
         className="power-command-input"
         aria-label="Search commands and portraits"
         placeholder="Find a portrait, Room or action…"
@@ -118,10 +133,10 @@ export function CommandPalette({
           <button
             key={entry.id}
             aria-current={i === index ? "true" : undefined}
-            style={i === index ? { outline: "2px solid #8296b5" } : undefined}
+            className={i === index ? "power-command-active" : undefined}
             onClick={() => choose(entry.run)}
           >
-            {entry.name}
+            {entry.kind} · {entry.name}
           </button>
         ))}
       </div>

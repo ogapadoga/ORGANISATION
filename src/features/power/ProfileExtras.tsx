@@ -38,6 +38,7 @@ export function ConfirmButton({
             type="button"
             disabled={disabled}
             autoFocus
+            data-autofocus
             onClick={() => setConfirm(false)}
           >
             Cancel

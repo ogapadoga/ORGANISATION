@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useOverlayIsolation } from "../../components/useOverlayIsolation";
 import "./notes.css";
 export function ProjectPage({
   title,
@@ -13,11 +14,15 @@ export function ProjectPage({
   children: ReactNode;
   busy?: boolean;
 }) {
+  const root = useRef<HTMLElement>(null);
+  useOverlayIsolation(root);
   return (
     <section
+      ref={root}
+      tabIndex={-1}
       className="keep-notes-page"
       onKeyDown={(event) => {
-        if (event.key === "Escape" && !busy) {
+        if (event.key === "Escape" && !event.defaultPrevented && !busy) {
           event.preventDefault();
           onClose();
         }

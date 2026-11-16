@@ -511,7 +511,9 @@ export function BackupPage({
             from ORGANISATION’s backup list.
           </p>
           <div className="dialog-footer">
-            <button onClick={() => setDeleting(null)}>Cancel</button>
+            <button data-autofocus onClick={() => setDeleting(null)}>
+              Cancel
+            </button>
             <button
               className="error"
               disabled={!!busy}

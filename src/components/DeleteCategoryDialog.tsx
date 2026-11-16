@@ -90,7 +90,13 @@ export function DeleteCategoryDialog({
           </p>
         )}
         <div className="dialog-footer">
-          <button type="button" disabled={busy} autoFocus onClick={onClose}>
+          <button
+            type="button"
+            disabled={busy}
+            autoFocus
+            data-autofocus
+            onClick={onClose}
+          >
             Cancel
           </button>
           <button

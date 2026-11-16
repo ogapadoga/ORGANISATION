@@ -201,7 +201,7 @@ export function BoardsPage({
           <Icon name="search" />
           <input
             aria-label="Search boards"
-            placeholder="Search your notes, projects, ideas…"
+            placeholder="Search boards…"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);

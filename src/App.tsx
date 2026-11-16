@@ -93,6 +93,8 @@ import {
 } from "./features/customise/uiTheme";
 import "./styles/dark-theme.css";
 import "./styles/v2.css";
+const COLLAPSED_RAIL_WIDTH = 64;
+
 export default function App() {
   const [keepNotes, setKeepNotes] = useState(false);
   const [directorOpen, setDirectorOpen] = useState(false);
@@ -217,6 +219,11 @@ export default function App() {
   );
   const [addSection, setAddSection] = useState("blush");
   const [settings, setSettings] = useState(false);
+  const openSettings = () => {
+    void flushSettings()
+      .then(() => setSettings(true))
+      .catch(() => undefined);
+  };
   const [menu, setMenu] = useState<Portrait | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition>();
   const openPortraitMenu = useCallback(
@@ -531,7 +538,7 @@ export default function App() {
                       style={
                         {
                           ...appearanceStyle(data.settings),
-                          "--archive-rail-width": `${sidebarCollapsed ? 64 : sideWidth}px`,
+                          "--archive-rail-width": `${sidebarCollapsed ? COLLAPSED_RAIL_WIDTH : sideWidth}px`,
                         } as import("react").CSSProperties
                       }
                       data-ui-theme={theme}
@@ -569,11 +576,7 @@ export default function App() {
                         }}
                         onNotes={() => setKeepNotes(true)}
                         onDirector={() => setDirectorOpen(true)}
-                        onSettings={() => {
-                          void flushSettings()
-                            .then(() => setSettings(true))
-                            .catch(() => undefined);
-                        }}
+                        onSettings={openSettings}
                         onCommands={() => setCommandsOpen(true)}
                         theme={theme}
                         onThemeChange={() =>
@@ -588,7 +591,7 @@ export default function App() {
                           className={`app editorial-gallery${zenMode ? " zen-mode" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
                           style={
                             {
-                              "--sidebar-width": `${sidebarCollapsed ? 56 : sideWidth}px`,
+                              "--sidebar-width": `${sidebarCollapsed ? COLLAPSED_RAIL_WIDTH : sideWidth}px`,
                             } as import("react").CSSProperties
                           }
                           hidden={page !== "portraits"}
@@ -670,7 +673,7 @@ export default function App() {
                             onCategoryMenu={setSectionMenu}
                             query={query}
                             onQuery={setQuery}
-                            onSettings={() => setSettings(true)}
+                            onSettings={openSettings}
                             onBoards={() => navigate("boards")}
                             onCustomise={() => navigate("customise")}
                             onTags={() => {
@@ -1004,7 +1007,7 @@ export default function App() {
                             onSaved={reload}
                             tags={tagData.tags}
                           />
-                        )}{" "}
+                        )}
                         {imageImport && (
                           <ImageImportDialog
                             sources={imageImport.sources}
@@ -1047,7 +1050,7 @@ export default function App() {
                             onTag={setTagging}
                             onDelete={setDeleting}
                           />
-                        )}{" "}
+                        )}
                         {viewMenu.position && (
                           <ActionsMenu
                             name="View"
@@ -1095,7 +1098,7 @@ export default function App() {
                               {
                                 label: "Section settings",
                                 disabled: laptop,
-                                run: () => setSettings(true),
+                                run: openSettings,
                               },
                               {
                                 label: "Change column colour",
@@ -1323,12 +1326,7 @@ export default function App() {
                             onNavigate={(next) =>
                               next === "tags" ? openTagsHub() : navigate(next)
                             }
-                            onSettings={() => {
-                              void flushSettings()
-                                .then(() => setSettings(true))
-                                // The writer has already reported the retained edit.
-                                .catch(() => undefined);
-                            }}
+                            onSettings={openSettings}
                             onChange={persist}
                             onFlush={flushSettingsInBackground}
                           />

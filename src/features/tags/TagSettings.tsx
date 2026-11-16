@@ -57,6 +57,7 @@ export function TagSettings({
           Tag name
           <input
             autoFocus
+            data-autofocus
             required
             maxLength={80}
             value={draft.name}

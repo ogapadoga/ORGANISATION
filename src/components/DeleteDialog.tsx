@@ -31,7 +31,7 @@ export function DeleteDialog({
         </p>
       )}
       <div className="dialog-footer">
-        <button disabled={busy} onClick={onClose} autoFocus>
+        <button disabled={busy} onClick={onClose} autoFocus data-autofocus>
           Cancel
         </button>
         <button

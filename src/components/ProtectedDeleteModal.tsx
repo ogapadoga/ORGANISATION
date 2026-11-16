@@ -41,6 +41,7 @@ export function DeleteWordGuard({
           Type Delete
           <input
             autoFocus
+            data-autofocus
             type="text"
             value={word}
             onChange={(event) => setWord(event.target.value)}

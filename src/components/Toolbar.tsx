@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { Section } from "../types/domain";
 import { Icon } from "./Icon";
 import { EditingModeToggles } from "../features/name-editing/EditingModeToggles";
@@ -66,6 +67,21 @@ export interface ToolbarProps {
   portraitCount: number;
 }
 export function Toolbar(p: ToolbarProps) {
+  const tools = useRef<HTMLDetailsElement>(null);
+  const closeTools = () => {
+    if (tools.current) tools.current.open = false;
+  };
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !tools.current?.contains(event.target)
+      )
+        closeTools();
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
   if (p.laptop)
     return (
       <header className="masthead v2-masthead">
@@ -203,9 +219,30 @@ export function Toolbar(p: ToolbarProps) {
           <button aria-label="Enter Zen Mode" onClick={p.onZen}>
             <Icon name="zen" size={15} />
           </button>
-          <details className="v2-tool-menu">
+          <details
+            ref={tools}
+            className="v2-tool-menu"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && tools.current?.open) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeTools();
+                tools.current.querySelector("summary")?.focus();
+              }
+            }}
+          >
             <summary>Edit & tools</summary>
-            <div className="v2-tool-popover">
+            <div
+              className="v2-tool-popover"
+              onClickCapture={(event) => {
+                if (
+                  (event.target as HTMLElement).closest("button:not(:disabled)")
+                ) {
+                  closeTools();
+                  tools.current?.querySelector("summary")?.focus();
+                }
+              }}
+            >
               <h3>Editing modes</h3>
               <EditingModeToggles
                 installation={p.installation}

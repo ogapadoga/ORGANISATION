@@ -18,10 +18,22 @@ export function Modal({
   onKeyDown?: KeyboardEventHandler<HTMLDialogElement>;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const opener = useRef(document.activeElement);
   useEffect(() => {
     const dialog = ref.current;
-    const returnFocus = document.activeElement;
+    const returnFocus = opener.current;
+    const reactAutofocus = dialog?.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement)
+      : null;
     dialog?.showModal();
+    const target =
+      dialog?.querySelector<HTMLElement>("[data-autofocus], [autofocus]") ??
+      reactAutofocus ??
+      dialog?.querySelector<HTMLElement>(
+        "input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)",
+      ) ??
+      dialog?.querySelector<HTMLElement>('[aria-label="Close dialog"]');
+    target?.focus({ preventScroll: true });
     return () => {
       dialog?.close();
       if (

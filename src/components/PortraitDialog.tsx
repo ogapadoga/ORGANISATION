@@ -163,6 +163,7 @@ export function PortraitDialog({
           <input
             disabled={locked}
             autoFocus
+            data-autofocus
             required
             maxLength={300}
             value={form.displayName}

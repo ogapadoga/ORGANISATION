@@ -42,6 +42,7 @@ it("opens a separate final confirmation and never deletes merely by typing Delet
     screen.getByRole("dialog", { name: "Delete portrait card?" }),
   ).toBeVisible();
   expect(screen.queryByLabelText("Type Delete")).toBeNull();
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
   expect(remove).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Delete card" }));
   await waitFor(() => expect(remove).toHaveBeenCalledOnce());
@@ -107,6 +108,7 @@ it("protected batch confirmations require both stages while ordinary edits keep 
   expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
   unlock();
   expect(run).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
   await waitFor(() => expect(run).toHaveBeenCalledOnce());
   unmount();

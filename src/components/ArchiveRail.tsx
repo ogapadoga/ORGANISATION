@@ -68,7 +68,7 @@ export function ArchiveRail({
           <strong>ORGANISATION</strong>
           <span>A personal visual archive</span>
         </div>
-        <b>V2</b>
+        <b>V3</b>
       </div>
       <button
         className="archive-command"

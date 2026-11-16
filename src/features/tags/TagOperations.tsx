@@ -61,6 +61,7 @@ export function TagOperations({
             New tag name
             <input
               autoFocus
+              data-autofocus
               maxLength={80}
               value={name}
               disabled={busy}
