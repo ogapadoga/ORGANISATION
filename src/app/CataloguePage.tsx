@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { SectionColumn } from "../components/SectionColumn";
 import { Toolbar } from "../components/Toolbar";
@@ -9,6 +10,7 @@ import { catalogue } from "../services/catalogue";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
 import { PORTRAIT_ZOOM_BASE } from "../state/gridLayout";
 import { COLLAPSED_RAIL_WIDTH } from "./useAppActions";
+import { useWindowWidth } from "./useWindowWidth";
 
 import type { AppModel } from "./useAppModel";
 
@@ -78,6 +80,17 @@ export function CataloguePage({ model }: { model: AppModel }) {
     reviewPeople,
     openReview,
   } = model;
+  const windowWidth = useWindowWidth();
+  const [navigatorExpanded, setNavigatorExpanded] = useState<boolean | null>(
+    null,
+  );
+  const navigatorVisible =
+    (navigatorExpanded ?? windowWidth >= 1400) &&
+    data.settings.navigator_visible !== false;
+  const toggleNavigator = () => {
+    setNavigatorExpanded(!navigatorVisible);
+    persist({ navigator_visible: !navigatorVisible });
+  };
   return (
     <div
       className={`app editorial-gallery${zenMode ? " zen-mode" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
@@ -99,12 +112,8 @@ export function CataloguePage({ model }: { model: AppModel }) {
         onCommands={() => setCommandsOpen(true)}
         onReview={() => openReview()}
         reviewDisabled={!reviewPeople.length}
-        navigatorVisible={data.settings.navigator_visible !== false}
-        onNavigator={() =>
-          persist({
-            navigator_visible: data.settings.navigator_visible === false,
-          })
-        }
+        navigatorVisible={navigatorVisible}
+        onNavigator={toggleNavigator}
         theme={theme}
         onThemeChange={toggleTheme}
         workspace={{
@@ -218,7 +227,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
       )}
       <PortraitCanvas
         navigator={{
-          visible: data.settings.navigator_visible !== false,
+          visible: navigatorVisible,
           width: navigatorWidth(data.settings.navigator_width),
           sections: galleryLayout.tracks.map((track) => ({
             ...sections.find((s) => s.id === track.id)!,
@@ -314,12 +323,18 @@ export function CataloguePage({ model }: { model: AppModel }) {
           />
         ))}
       </PortraitCanvas>
+      {!navigatorVisible && (
+        <button
+          className="navigator-launch"
+          aria-label="Open Navigator"
+          title="Open Navigator"
+          onClick={toggleNavigator}
+        >
+          <Icon name="navigator" size={18} />
+          Navigator
+        </button>
+      )}
       <footer className="footer">
-        <span>
-          {portraits.length} portraits · {sections.length} sections
-          {query &&
-            ` · ${filtered.filter((p) => !focus || p.sectionId === focus).length} matches${focus ? ` in ${sections.find((s) => s.id === focus)?.name}` : ""}`}
-        </span>
         {installation.enabled || naming.enabled || linking.enabled ? (
           <span
             className="photo-install-hint"

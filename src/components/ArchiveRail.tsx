@@ -6,7 +6,6 @@ import type { ToolbarProps } from "./Toolbar";
 export function ArchiveRail({
   laptop = false,
   page,
-  count,
   collections,
   boardsName,
   sidebar,
@@ -87,7 +86,6 @@ export function ArchiveRail({
           "catalogue",
           () => onNavigate("portraits"),
           page === "portraits",
-          count,
         )}
         {!laptop && (
           <>

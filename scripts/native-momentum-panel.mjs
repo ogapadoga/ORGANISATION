@@ -1,28 +1,36 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 
-const root = resolve(`test-data/momentum-panel-${Date.now()}`),
-  port = 9410;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("momentum-panel");
 const report = { status: "PENDING", root, checks: [], errors: [] };
 let child, browser, page;
 const snapshot = () =>
   page.evaluate(() => window.__TAURI_INTERNALS__.invoke("load_catalogue"));
 const panel = () => page.getByRole("region", { name: "Momentum Pan settings" });
 async function launch(seed = false) {
-  const environment = { ...process.env };
-  delete environment.ORGANISATION_SEED;
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  const environment = { ...browserEnv };
+  delete environment.ORGANISATION_V3_SEED;
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
       ...environment,
-      ORGANISATION_DATA_DIR: root,
-      ...(seed ? { ORGANISATION_SEED: "1000" } : {}),
-      WEBVIEW2_USER_DATA_FOLDER: join(root, `webview-${Date.now()}`),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+
+      ...(seed ? { ORGANISATION_V3_SEED: "1000" } : {}),
+      WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -38,10 +46,18 @@ async function launch(seed = false) {
   assert.ok(ready);
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
-  await page
-    .getByRole("button", { name: "Momentum Pan", exact: true })
-    .waitFor();
+  await page.getByRole("button", { name: "Reset view", exact: true }).waitFor();
+}
+async function toggleMomentum() {
+  const button = page.getByRole("button", {
+    name: "Momentum Pan",
+    exact: true,
+  });
+  if (!(await button.isVisible()))
+    await page.locator(".v2-tool-menu summary").click();
+  await button.click();
 }
 async function shutdown() {
   await browser?.close();
@@ -118,6 +134,7 @@ try {
   await mkdir(root, { recursive: true });
   await mkdir("evidence", { recursive: true });
   await launch(true);
+  await page.waitForTimeout(500);
   const before = await snapshot();
   await page.evaluate(() =>
     window.__TAURI_INTERNALS__.invoke("save_settings", {
@@ -126,7 +143,7 @@ try {
     }),
   );
   await page.reload();
-  await page.getByRole("button", { name: "Momentum Pan", exact: true }).click();
+  await toggleMomentum();
   await expect(panel()).toBeVisible();
   await expect(
     panel().getByRole("button", { name: "Balanced", exact: true }),
@@ -205,7 +222,7 @@ try {
   );
   await shutdown();
   await launch();
-  await page.getByRole("button", { name: "Momentum Pan", exact: true }).click();
+  await toggleMomentum();
   for (const [name, value] of [
     ["Throw speed", 175],
     ["Deceleration", 80],
@@ -224,9 +241,7 @@ try {
     .toBe(50);
   await page.keyboard.press("Escape");
   await expect(panel()).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Momentum Pan", exact: true }),
-  ).toBeFocused();
+  await expect(page.locator(".v2-tool-menu summary")).toBeFocused();
   await page.getByRole("button", { name: "Blush", exact: true }).click();
   await expect
     .poll(async () => Number((await snapshot()).settings.portrait_size))
@@ -255,10 +270,12 @@ try {
   await expect(panel()).toHaveCount(0);
   await expect(page.locator(".app.zen-mode")).toBeVisible();
   await page.getByRole("button", { name: "Exit Zen Mode" }).click();
+  await expect(page.locator(".app")).not.toHaveClass(/zen-mode/);
   report.checks.push(
     "Reset defaults, focus restoration, Focus and Zen work; Escape closes panel before exiting Zen",
   );
-  await page.getByRole("button", { name: "Momentum Pan", exact: true }).click();
+  await toggleMomentum();
+  await page.getByRole("button", { name: "Collections", exact: true }).click();
   await page.getByRole("button", { name: "Room", exact: true }).click();
   await expect(panel()).toHaveCount(0);
   const after = await snapshot();

@@ -1,11 +1,18 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 
-const root = resolve(`test-data/pan-runway-${Date.now()}`),
-  port = 9412;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("pan-runway");
 const report = { status: "PENDING", root, checks: [], errors: [] };
 let child, browser, page;
 const snapshot = () =>
@@ -36,9 +43,9 @@ const reset = async () => {
     .click();
   await expect(async () => {
     const g = await position();
-    assert.ok(g.planeX >= 31.5 && g.planeY >= 31.5);
-    assert.ok(Math.abs(g.planeX - (g.width - g.planeRight)) < 1);
-    assert.ok(Math.abs(g.planeY - (g.height - g.planeBottom)) < 1);
+    assert.ok(Math.abs(g.planeX - 16) < 1);
+    assert.ok(Math.abs(g.planeY - 16) < 1);
+    assert.ok(g.planeRight <= g.width - 15);
   }).toPass({ timeout: 5000 });
 };
 const position = () =>
@@ -99,15 +106,15 @@ async function size(value) {
 try {
   await mkdir(root, { recursive: true });
   await mkdir("evidence", { recursive: true });
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
-      ...process.env,
-      ORGANISATION_DATA_DIR: root,
-      ORGANISATION_SEED: "1000",
+      ...browserEnv,
+      ORGANISATION_V3_SEED: "1000",
       WEBVIEW2_USER_DATA_FOLDER: join(root, "webview"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -123,6 +130,7 @@ try {
   assert.ok(ready);
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Reset view", exact: true }).waitFor();
   await page.waitForTimeout(500);
@@ -148,10 +156,15 @@ try {
   assert.ok(Math.abs(report.spacing.fit.horizontalGap - 8) < 0.2);
   assert.ok(Math.abs(report.spacing.fit.nameTopPadding - 2.4) < 0.05);
   const fixedGrid = await grid();
-  assert.equal(
-    (fixedGrid.image.match(/rgba\(83, 106, 140, 0\.25\)/g) || []).length,
-    2,
-  );
+  const gridColour = await gallery().evaluate((el) => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--grid)";
+    el.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+  assert.equal(fixedGrid.image.split(gridColour).length - 1, 2);
   assert.equal(fixedGrid.size, "48px 48px, 48px 48px");
   assert.equal(fixedGrid.position, "0px 0px, 0px 0px");
   assert.equal(fixedGrid.attachment, "scroll, scroll");
@@ -159,7 +172,7 @@ try {
   assert.equal(initial.x, 0);
   assert.equal(initial.y, 0);
   assert.ok(
-    Math.abs(initial.planeX - 144) < 1 && Math.abs(initial.planeY - 144) < 1,
+    Math.abs(initial.planeX - 16) < 1 && Math.abs(initial.planeY - 16) < 1,
   );
   assert.ok(
     initial.runwayX >= 0 &&
@@ -168,7 +181,7 @@ try {
       initial.runwayY <= 48,
   );
   report.checks.push(
-    "Normal opening retains the three-square inset with at most one grid square of extra leading travel",
+    "Normal opening uses the compact 16px inset with at most one grid square of extra leading travel",
   );
   const released = await flick(120, 100),
     stopped = await coast();
@@ -280,8 +293,9 @@ try {
   report.checks.push(
     "Enlarged canvas remains reachable at its right/bottom limits and Reset reframes the full roster",
   );
+  await page.getByRole("button", { name: "Collections", exact: true }).click();
   await page.getByRole("button", { name: "Room", exact: true }).click();
-  await page.getByRole("button", { name: "Portraits", exact: true }).click();
+  await page.getByRole("button", { name: "Catalogue", exact: true }).click();
   await settle();
   assert.equal((await position()).x, 0);
   assert.equal((await position()).y, 0);
@@ -299,10 +313,10 @@ try {
   await page.getByRole("button", { name: "Exit Zen Mode" }).click();
   assert.deepEqual(await grid(), fixedGrid);
   report.checks.push(
-    "Fixed 25% blue-grey grid with 48px squares remains stationary during pan, momentum, zoom, Reset view, navigation and Zen",
+    "Token-coloured grid with 48px squares remains stationary during pan, momentum, zoom, Reset view, navigation and Zen",
   );
   for (const selector of [
-    ".gallery-sidebar",
+    ".archive-rail",
     ".masthead",
     ".footer",
     ".section:not([hidden])",

@@ -54,12 +54,14 @@ export function ColumnColourPicker({
         type="button"
         className="section-colour-marker"
         aria-label={`Change ${name} column colour`}
-        title={`Change ${name} column colour`}
+        title={`Column colour · ${name}`}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-haspopup="dialog"
         onClick={onOpen}
-      />
+      >
+        <span className="column-colour-label">Column colour</span>
+      </button>
       {open && (
         <div
           ref={panel}

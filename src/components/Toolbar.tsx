@@ -123,29 +123,49 @@ export function Toolbar(p: ToolbarProps) {
       </div>
     );
   return (
-    <div className="masthead v2-masthead">
-      <PageHeader
-        title="Portrait catalogue."
-        description="A place for every face. A little room to discover."
-        actions={
-          <>
-            <button className="v2-secondary" onClick={p.onImportImages}>
-              <Icon name="folder" size={16} /> Import images
+    <div className="masthead v2-masthead catalogue-toolbar">
+      <header className="catalogue-header">
+        <div className="catalogue-title">
+          <h1>Portrait catalogue.</h1>
+          <span>
+            {p.query || p.workspace?.filtered
+              ? `${p.matchCount} matches`
+              : `${p.portraitCount} portraits`}
+          </span>
+        </div>
+        <label className="search">
+          <Icon name="search" size={16} />
+          <input
+            aria-label="Search portraits"
+            placeholder="Search names & notes…"
+            value={p.query}
+            onChange={(e) => p.onQuery(e.target.value)}
+          />
+          {p.query && (
+            <button aria-label="Clear search" onClick={() => p.onQuery("")}>
+              <Icon name="close" size={16} />
             </button>
-            <button className="v2-primary" onClick={p.onAdd}>
-              <Icon name="plus" size={17} /> Add portrait
-            </button>
-          </>
-        }
-      />
-      <div className="v2-catalogue-bar">
-        <nav aria-label="Section focus">
+          )}
+        </label>
+        <div className="catalogue-primary-actions">
+          <button className="v2-secondary" onClick={p.onImportImages}>
+            <Icon name="folder" size={16} />
+            Import images
+          </button>
+          <button className="v2-primary" onClick={p.onAdd}>
+            <Icon name="plus" size={16} />
+            Add portrait
+          </button>
+        </div>
+      </header>
+      <div className="catalogue-controls">
+        <nav className="section-segments" aria-label="Section focus">
           <button
             aria-label="ALL"
             aria-pressed={!p.focus}
             onClick={() => p.onFocus(null)}
           >
-            All portraits
+            All
           </button>
           {p.sections.map((s) => (
             <button
@@ -171,152 +191,172 @@ export function Toolbar(p: ToolbarProps) {
             </button>
           ))}
         </nav>
-        <label className="search">
-          <Icon name="search" size={16} />
-          <input
-            aria-label="Search portraits"
-            placeholder="Search names & notes…"
-            value={p.query}
-            onChange={(e) => p.onQuery(e.target.value)}
-          />
-          {p.query && (
-            <button aria-label="Clear search" onClick={() => p.onQuery("")}>
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </label>
-      </div>
-      <div className="v2-view-bar">
-        <span className="v2-count">
-          {p.query ? p.matchCount + " matches" : p.portraitCount + " portraits"}
-          <span> / {p.sections.length} sections</span>
-        </span>
-        <div className="v2-view-actions">
+        <div
+          className="catalogue-view-controls"
+          role="group"
+          aria-label="View controls"
+        >
           <button
-            onClick={p.onReview}
-            disabled={p.reviewDisabled}
+            title="Review portraits"
             aria-label="Review portraits"
+            disabled={p.reviewDisabled}
+            onClick={p.onReview}
           >
-            Review
+            <Icon name="review" size={18} />
           </button>
           <button
+            title="Navigator"
             aria-label="Navigator"
             aria-pressed={p.navigatorVisible}
             onClick={p.onNavigator}
           >
-            Navigator
+            <Icon name="navigator" size={18} />
           </button>
           <button
+            title="Zoom tool · drag right to zoom in; left to zoom out"
             aria-label="Zoom tool"
             aria-pressed={p.zoomTool}
-            title="Drag right to zoom in; left to zoom out"
             onClick={p.onZoomTool}
           >
-            Zoom
+            <Icon name="zoom" size={18} />
           </button>
-          <button onClick={p.onResetView}>Reset view</button>
-          <button aria-label="Enter Zen Mode" onClick={p.onZen}>
-            <Icon name="zen" size={15} />
+          <button
+            title="Reset view"
+            aria-label="Reset view"
+            onClick={p.onResetView}
+          >
+            <Icon name="fullscreen" size={18} />
           </button>
-          <details
-            ref={tools}
-            className="v2-tool-menu"
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && tools.current?.open) {
-                event.preventDefault();
-                event.stopPropagation();
+          <button
+            title="Enter Zen Mode"
+            aria-label="Enter Zen Mode"
+            onClick={p.onZen}
+          >
+            <Icon name="zen" size={18} />
+          </button>
+        </div>
+        {p.workspace && (
+          <div className="catalogue-history" role="group" aria-label="History">
+            <button
+              title="Undo (Ctrl+Z)"
+              onClick={p.workspace.onUndo}
+              disabled={
+                p.workspace.busy || !p.workspace.history.some((h) => h.applied)
+              }
+            >
+              <Icon name="undo" size={16} />
+              Undo
+            </button>
+            <button
+              title="Redo (Ctrl+Y)"
+              onClick={p.workspace.onRedo}
+              disabled={
+                p.workspace.busy || !p.workspace.history.some((h) => !h.applied)
+              }
+            >
+              <Icon name="redo" size={16} />
+              Redo
+            </button>
+          </div>
+        )}
+        <div className="catalogue-mode" role="group" aria-label="Mode">
+          <span>Mode</span>
+          <button
+            aria-label="Photo Installation Mode"
+            title="Photo Installation Mode"
+            aria-pressed={p.installation.enabled}
+            onClick={p.installation.toggle}
+          >
+            Photo
+          </button>
+          <button
+            aria-label="Name Editing Mode"
+            title="Name Editing Mode"
+            aria-pressed={p.naming.enabled}
+            onClick={p.naming.toggle}
+          >
+            Names
+          </button>
+          <button
+            aria-label="Folder Linking Mode"
+            title="Folder Linking Mode"
+            aria-pressed={p.linking.enabled}
+            onClick={p.linking.toggle}
+          >
+            Folders
+          </button>
+        </div>
+        <details
+          ref={tools}
+          className="v2-tool-menu"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && tools.current?.open) {
+              event.preventDefault();
+              event.stopPropagation();
+              closeTools();
+              tools.current.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary>Tools</summary>
+          <div
+            className="v2-tool-popover"
+            onClickCapture={(event) => {
+              if (
+                (event.target as HTMLElement).closest("button:not(:disabled)")
+              ) {
                 closeTools();
-                tools.current.querySelector("summary")?.focus();
+                tools.current?.querySelector("summary")?.focus();
               }
             }}
           >
-            <summary>Edit & tools</summary>
-            <div
-              className="v2-tool-popover"
-              onClickCapture={(event) => {
-                if (
-                  (event.target as HTMLElement).closest("button:not(:disabled)")
-                ) {
-                  closeTools();
-                  tools.current?.querySelector("summary")?.focus();
-                }
-              }}
-            >
-              <h3>Editing modes</h3>
-              <EditingModeToggles
-                installation={p.installation}
-                naming={p.naming}
-                linking={p.linking}
-              />
-              {p.workspace && (
-                <>
-                  <h3>Catalogue tools</h3>
-                  <div className="v2-tool-grid">
-                    <button
-                      onClick={p.workspace.onUndo}
-                      disabled={
-                        p.workspace.busy ||
-                        !p.workspace.history.some((h) => h.applied)
-                      }
-                    >
-                      Undo
-                    </button>
-                    <button
-                      onClick={p.workspace.onRedo}
-                      disabled={
-                        p.workspace.busy ||
-                        !p.workspace.history.some((h) => !h.applied)
-                      }
-                    >
-                      Redo
-                    </button>
-                    <button
-                      aria-pressed={p.workspace.selecting}
-                      onClick={p.workspace.onSelect}
-                    >
-                      Select portraits
-                    </button>
-                    <button onClick={() => p.workspace?.onTools("bulk")}>
-                      Edit {p.workspace.selected} selected
-                    </button>
-                    <button onClick={() => p.workspace?.onTools("filters")}>
-                      Filters{p.workspace.filtered ? " · on" : ""}
-                    </button>
-                    <button onClick={() => p.workspace?.onTools("views")}>
-                      Saved views
-                    </button>
-                    <button onClick={() => p.workspace?.onTools("compare")}>
-                      Compare
-                    </button>
-                    <button onClick={() => p.workspace?.onTools("history")}>
-                      Catalogue tools
-                    </button>
-                  </div>
-                </>
-              )}
-              <h3>View & category</h3>
+            {p.workspace && (
               <div className="v2-tool-grid">
                 <button
-                  aria-label="Momentum Pan"
-                  aria-expanded={p.momentumOpen}
-                  onClick={p.onMomentum}
+                  aria-pressed={p.workspace.selecting}
+                  onClick={p.workspace.onSelect}
                 >
-                  Momentum Pan
+                  Select portraits
                 </button>
-                <button onClick={p.onRoom}>Collections</button>
-                <button onClick={p.onSettings}>Catalogue settings</button>
-                <button
-                  className="v2-danger"
-                  onClick={p.onDeleteAll}
-                  disabled={p.deleteAllDisabled}
-                  title="Select a category to remove its portraits"
-                >
-                  Delete all
+                <button onClick={() => p.workspace?.onTools("bulk")}>
+                  Edit {p.workspace.selected} selected
+                </button>
+                <button onClick={() => p.workspace?.onTools("filters")}>
+                  Filters{p.workspace.filtered ? " · on" : ""}
+                </button>
+                <button onClick={() => p.workspace?.onTools("views")}>
+                  Saved views
+                </button>
+                <button onClick={() => p.workspace?.onTools("compare")}>
+                  Compare
+                </button>
+                <button onClick={() => p.workspace?.onTools("history")}>
+                  Catalogue tools
                 </button>
               </div>
+            )}
+            <div className="v2-tool-grid">
+              <button
+                aria-label="Momentum Pan"
+                aria-expanded={p.momentumOpen}
+                onClick={p.onMomentum}
+              >
+                Momentum Pan
+              </button>
+              <button onClick={p.onSettings}>Catalogue settings</button>
             </div>
-          </details>
-        </div>
+            <div className="catalogue-danger">
+              <button
+                className="v2-danger"
+                onClick={p.onDeleteAll}
+                disabled={p.deleteAllDisabled}
+              >
+                Delete all in{" "}
+                {p.sections.find((s) => s.id === p.focus)?.name ?? "section"}
+              </button>
+            </div>
+          </div>
+        </details>
       </div>
     </div>
   );

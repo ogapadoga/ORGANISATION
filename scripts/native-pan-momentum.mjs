@@ -1,11 +1,18 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 
-const root = resolve(`test-data/pan-momentum-${Date.now()}`),
-  port = 9409;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("pan-momentum");
 const report = { status: "PENDING", root, checks: [], errors: [] };
 let child, browser, page;
 const snapshot = () =>
@@ -146,15 +153,15 @@ async function size(value) {
 try {
   await mkdir(root, { recursive: true });
   await mkdir("evidence", { recursive: true });
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
-      ...process.env,
-      ORGANISATION_DATA_DIR: root,
-      ORGANISATION_SEED: "1000",
+      ...browserEnv,
+      ORGANISATION_V3_SEED: "1000",
       WEBVIEW2_USER_DATA_FOLDER: join(root, "webview"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -170,6 +177,7 @@ try {
   assert.ok(ready);
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Reset view", exact: true }).waitFor();
   const beforeData = await snapshot();

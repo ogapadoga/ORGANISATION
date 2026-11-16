@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_MOMENTUM } from "./momentumPreferences";
 import { PortraitCanvas } from "./PortraitCanvas";
 import { usePortraitCanvas } from "./usePortraitCanvas";
-import { CANVAS_GRID_SIZE, CANVAS_ROSTER_MARGIN } from "./canvasFrame";
+import { CANVAS_ROSTER_MARGIN } from "./canvasFrame";
 
 const sizeChanged = vi.fn<(size: number) => void>();
 const exitZoom = vi.fn();
@@ -222,25 +222,25 @@ it("anchors from original zoom using the whole plane, ignoring stale inner colum
   ).toBeCloseTo(120);
 });
 
-it("Reset fits and centres the roster while original-zoom Fit retains its legacy frame", () => {
+it("Reset fits the roster and original-zoom Fit keeps compact margins", () => {
   const view = render(<Harness size={144} />);
   const { gallery, origin } = canvasElements();
-  expect(CANVAS_ROSTER_MARGIN).toBe(CANVAS_GRID_SIZE * 3);
-  expect(gallery.style.getPropertyValue("--roster-inset")).toBe("144px");
+  expect(CANVAS_ROSTER_MARGIN).toBe(16);
+  expect(gallery.style.getPropertyValue("--roster-inset")).toBe("16px");
   expect(gallery.style.getPropertyValue("--canvas-grid-size")).toBe("48px");
   gallery.scrollLeft = origin.x + 100;
   gallery.scrollTop = origin.y + 200;
   fireEvent.scroll(gallery);
   fireEvent.click(screen.getByText("Reset view"));
-  expect(sizeChanged).toHaveBeenLastCalledWith(66);
-  view.rerender(<Harness size={66} />);
+  expect(sizeChanged).toHaveBeenLastCalledWith(69);
+  view.rerender(<Harness size={69} />);
   expect([gallery.scrollLeft, gallery.scrollTop]).toEqual([origin.x, origin.y]);
   expect(gallery.dataset.framed).toBe("true");
-  expect(Number(gallery.dataset.frameInsetX)).toBeCloseTo(53.333333);
-  expect(Number(gallery.dataset.frameInsetY)).toBeCloseTo(33.333333);
+  expect(Number(gallery.dataset.frameInsetX)).toBe(16);
+  expect(Number(gallery.dataset.frameInsetY)).toBe(16);
   fireEvent.click(screen.getByText("Fit on Screen"));
   expect(sizeChanged).toHaveBeenLastCalledWith(72);
-  expect(gallery.dataset.rosterMargin).toBe("144");
+  expect(gallery.dataset.rosterMargin).toBe("16");
 });
 
 it("cleans up observers and input on navigation and unmount, including StrictMode replay", () => {
@@ -298,8 +298,8 @@ it("Reset stops motion and chooses a fit zoom, and original Fit cancels a pendin
   gallery.scrollTop = origin.y + 600;
   fireEvent.scroll(gallery);
   fireEvent.click(screen.getByText("Reset view"));
-  expect(sizeChanged).toHaveBeenLastCalledWith(66);
-  view.rerender(<Harness size={66} />);
+  expect(sizeChanged).toHaveBeenLastCalledWith(69);
+  view.rerender(<Harness size={69} />);
   expect([gallery.scrollLeft, gallery.scrollTop]).toEqual([origin.x, origin.y]);
   expect(screen.getByLabelText("Canvas offset")).toHaveTextContent(
     '{"left":0,"top":0}',

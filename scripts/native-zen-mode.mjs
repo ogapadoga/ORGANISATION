@@ -1,15 +1,18 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 
-const root = resolve(`test-data/zen-mode-${Date.now()}`);
-const port = 9393;
-const executable = resolve(
-  process.env.ORGANISATION_ZEN_EXECUTABLE ??
-    "src-tauri/target/debug/organisation.exe",
-);
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("zen-mode");
 const report = {
   status: "PENDING",
   root,
@@ -36,11 +39,11 @@ try {
     windowsHide: true,
     stdio: "ignore",
     env: {
-      ...process.env,
-      ORGANISATION_DATA_DIR: root,
-      ORGANISATION_SEED: "1000",
+      ...browserEnv,
+      ORGANISATION_V3_SEED: "1000",
       WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -56,6 +59,7 @@ try {
   assert.ok(ready, "The native app did not start in time");
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Enter Zen Mode" }).waitFor();
   await page.getByRole("button", { name: "Powder", exact: true }).click();
@@ -63,9 +67,11 @@ try {
   const before = await dimensions(page);
   await page.getByRole("button", { name: "Enter Zen Mode" }).click();
   await expect(page.locator(".editorial-gallery")).toHaveClass(/zen-mode/);
-  await expect(page.getByRole("button", { name: "Exit Zen Mode" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Exit Zen Mode" }),
+  ).toBeVisible();
   const visibility = await page.evaluate(() => ({
-    sidebar: getComputedStyle(document.querySelector(".gallery-sidebar")).display,
+    sidebar: getComputedStyle(document.querySelector(".archive-rail")).display,
     header: getComputedStyle(document.querySelector(".masthead")).display,
     footer: getComputedStyle(document.querySelector(".footer")).display,
   }));

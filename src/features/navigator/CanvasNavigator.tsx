@@ -66,7 +66,11 @@ export function CanvasNavigator({
     <aside
       className="canvas-navigator"
       aria-label="Canvas Navigator"
-      style={{ width: options.width }}
+      style={{
+        width: Math.min(options.width, viewport.width * 0.4),
+        maxHeight: viewport.height * 0.5,
+        boxSizing: "border-box",
+      }}
     >
       <header>
         <strong>Navigator</strong>
@@ -80,6 +84,7 @@ export function CanvasNavigator({
         </button>
       </header>
       <svg
+        style={{ height: Math.min(140, viewport.height * 0.22) }}
         className="navigator-map"
         role="group"
         aria-label="Navigate portrait canvas"

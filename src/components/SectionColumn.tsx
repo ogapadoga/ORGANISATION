@@ -15,7 +15,7 @@ import { PortraitCard, type CardProps } from "./PortraitCard";
 import { fixedPortraitLayout, galleryGridMetrics } from "../state/gridLayout";
 import { hasUnavailableFolder } from "../state/folderStatus";
 import { sectionStyle } from "../features/customise/appearance";
-import { Icon } from "./Icon";
+import { ColumnMenu } from "./ColumnMenu";
 import { ColumnColourPicker } from "../features/customise/ColumnColourPicker";
 import { PhotosPerRowControl } from "../features/portrait-size/PhotosPerRowControl";
 interface Props extends Omit<CardProps, "portrait" | "selected"> {
@@ -339,6 +339,8 @@ export function SectionColumn({
               ? `${portraits.length} / ${totalCount} matches`
               : `${totalCount} ${totalCount === 1 ? "portrait" : "portraits"}`}
           </small>
+        </div>
+        <ColumnMenu name={s.name}>
           <PhotosPerRowControl
             key={viewMode}
             name={s.name}
@@ -346,15 +348,17 @@ export function SectionColumn({
             resolved={g.columns}
             onChange={onPhotoColumnsChange}
           />
-        </div>
-        <button
-          className="section-menu-button icon-button"
-          aria-label={`Section actions for ${s.name}`}
-          title={`Section actions for ${s.name}`}
-          onClick={onSectionMenu}
-        >
-          <Icon name="more" />
-        </button>
+          <button
+            onClick={(event) => {
+              event.currentTarget
+                .closest<HTMLElement>("[popover]")
+                ?.hidePopover();
+              onSectionMenu();
+            }}
+          >
+            More section actions…
+          </button>
+        </ColumnMenu>
       </div>
       <div
         className="section-scroll"
@@ -449,11 +453,6 @@ export function SectionColumn({
             )}
           </div>
         )}
-      </div>
-      <div className="section-footer">
-        <span>
-          {totalCount} {totalCount === 1 ? "portrait" : "portraits"}
-        </span>
       </div>
     </section>
   );

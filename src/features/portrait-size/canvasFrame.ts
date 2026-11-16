@@ -1,8 +1,8 @@
-/** The roster's home position sits three squares inside the stationary grid. */
+/** Home starts close to the viewport edge; panning retains the full runway. */
 import { clampPortraitSize } from "./wheelSize";
 export const CANVAS_GRID_SIZE = 48;
-export const CANVAS_ROSTER_MARGIN = CANVAS_GRID_SIZE * 3;
-export const RESET_FRAME_PADDING = 32;
+export const CANVAS_ROSTER_MARGIN = 16;
+export const RESET_FRAME_PADDING = 16;
 
 /** Fit the complete committed roster without changing its grid layout. */
 export function resetFrameSize(
@@ -19,16 +19,16 @@ export function resetFrameSize(
 }
 
 export function resetFrameInsets(
-  width: number,
-  height: number,
-  rosterWidth: number,
-  rosterHeight: number,
-  scale: number,
+  _width: number,
+  _height: number,
+  _rosterWidth: number,
+  _rosterHeight: number,
+  _scale: number,
   framed: boolean,
 ) {
   if (!framed) return { x: CANVAS_ROSTER_MARGIN, y: CANVAS_ROSTER_MARGIN };
   return {
-    x: Math.max(RESET_FRAME_PADDING, (width - rosterWidth * scale) / 2),
-    y: Math.max(RESET_FRAME_PADDING, (height - rosterHeight * scale) / 2),
+    x: RESET_FRAME_PADDING,
+    y: RESET_FRAME_PADDING,
   };
 }

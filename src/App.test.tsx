@@ -23,6 +23,19 @@ vi.mock("./services/catalogue", () => ({
 }));
 import App from "./App";
 import { catalogue } from "./services/catalogue";
+it("starts with a collapsed Navigator on a small window and opens and closes it on request", async () => {
+  render(<App />);
+  const open = await screen.findByRole("button", { name: "Open Navigator" });
+  expect(
+    screen.queryByRole("complementary", { name: "Canvas Navigator" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(open);
+  expect(
+    screen.getByRole("complementary", { name: "Canvas Navigator" }),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Hide Navigator" }));
+  expect(screen.getByRole("button", { name: "Open Navigator" })).toBeVisible();
+});
 it("keeps the laptop edition in three columns and hides desktop destinations", async () => {
   vi.mocked(catalogue.load).mockResolvedValueOnce({
     edition: "laptop",
@@ -48,15 +61,24 @@ it("keeps category row counts independent without moving the view, and retains c
   render(<App />);
   await screen.findByRole("heading", { name: "Portrait catalogue." });
   const gallery = screen.getByRole("main");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Section actions for Blush" }),
+  );
   gallery.scrollTop = Number(gallery.dataset.panOriginY) + 800;
   fireEvent.scroll(gallery);
   fireEvent.change(
     screen.getByRole("spinbutton", { name: "Photos per row for Blush" }),
     { target: { value: "5" } },
   );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Section actions for Powder" }),
+  );
   fireEvent.change(
     screen.getByRole("spinbutton", { name: "Photos per row for Powder" }),
     { target: { value: "7" } },
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Section actions for Cream" }),
   );
   fireEvent.change(
     screen.getByRole("spinbutton", { name: "Photos per row for Cream" }),
@@ -74,6 +96,9 @@ it("keeps category row counts independent without moving the view, and retains c
   expect(gallery.scrollTop).toBe(Number(gallery.dataset.panOriginY) + 800);
   expect(gallery).toHaveAttribute("data-zoom-scale", String(96 / 72));
   fireEvent.click(screen.getByRole("button", { name: "Powder" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Section actions for Powder" }),
+  );
   expect(
     screen.getByRole("spinbutton", { name: "Photos per row for Powder" }),
   ).toHaveValue(null);
@@ -121,6 +146,9 @@ it("keeps category row counts independent without moving the view, and retains c
 it("keeps focus row choices separate, and Auto fills the category without overwriting overview choices", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Portrait catalogue." });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Section actions for Blush" }),
+  );
   fireEvent.change(
     screen.getByRole("spinbutton", { name: "Photos per row for Blush" }),
     { target: { value: "4" } },
@@ -156,13 +184,15 @@ it("keeps focus row choices separate, and Auto fills the category without overwr
 it("limits Delete all to a selected category and reviews its complete count despite search filters", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Portrait catalogue." });
-  fireEvent.click(screen.getByText("Edit & tools"));
-  expect(screen.getByRole("button", { name: "Delete all" })).toBeDisabled();
+  fireEvent.click(screen.getByText("Tools"));
+  expect(
+    screen.getByRole("button", { name: /^Delete all in / }),
+  ).toBeDisabled();
   fireEvent.click(screen.getByRole("button", { name: "Powder" }));
   fireEvent.change(screen.getByRole("textbox", { name: "Search portraits" }), {
     target: { value: "no results for this search" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Delete all" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Delete all in / }));
   expect(
     screen.getByRole("dialog", { name: "Type Delete to continue" }),
   ).toBeVisible();
@@ -298,6 +328,9 @@ it("headings focus their category, repeated selection stays focused, and menus d
     }),
   );
   expect(gallery.getAllByRole("region")).toHaveLength(3);
+  fireEvent.click(
+    screen.getByRole("button", { name: /^More section actions/ }),
+  );
   fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
   for (const name of ["Blush", "Powder", "Cream"]) {
     fireEvent.click(focus.getByRole("button", { name: "ALL" }));
@@ -322,6 +355,21 @@ it("launches the application shell", async () => {
   expect(
     screen.getByRole("heading", { name: "Portrait catalogue." }),
   ).toBeInTheDocument();
+});
+it("returns focus to Tools after Escape closes Momentum Pan", async () => {
+  render(<App />);
+  const trigger = await screen.findByText("Tools");
+  Object.defineProperty(trigger, "offsetParent", { value: document.body });
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("button", { name: "Momentum Pan" }));
+  expect(
+    screen.getByRole("region", { name: "Momentum Pan settings" }),
+  ).toBeVisible();
+  fireEvent.keyDown(document, { key: "Escape" });
+  await waitFor(() => expect(trigger).toHaveFocus());
+  expect(
+    screen.queryByRole("region", { name: "Momentum Pan settings" }),
+  ).not.toBeInTheDocument();
 });
 it("enters and leaves Zen Mode with F11, the exit control, and Escape", async () => {
   setZenFullscreen.mockClear();
@@ -361,6 +409,9 @@ it("section menu opens the existing add workflow for the chosen section", async 
   fireEvent.click(
     screen.getByRole("button", { name: "Section actions for Powder" }),
   );
+  fireEvent.click(
+    screen.getByRole("button", { name: /^More section actions/ }),
+  );
   fireEvent.click(screen.getByRole("menuitem", { name: "Add Portrait" }));
   expect(screen.getByRole("combobox")).toHaveValue("powder");
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -374,11 +425,7 @@ it("reports scoped search counts and preserves selection across focus changes", 
   fireEvent.change(screen.getByRole("textbox", { name: "Search portraits" }), {
     target: { value: "Portrait 0001" },
   });
-  await waitFor(() =>
-    expect(screen.getByRole("contentinfo")).toHaveTextContent(
-      "0 matches in Powder",
-    ),
-  );
+  await waitFor(() => expect(screen.getByText("0 matches")).toBeVisible());
   expect(screen.getByRole("region", { name: "Powder" })).toHaveTextContent(
     "0 / 30 matches",
   );
@@ -445,4 +492,29 @@ it("the primary Add portrait action uses the focused section", async () => {
   expect(screen.getByRole("combobox")).toHaveValue("powder");
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("makes catalogue Photo, Names and Folders modes exclusive and toggles the active mode off", async () => {
+  document.elementFromPoint = vi.fn(() => null);
+  render(<App />);
+  await screen.findByRole("heading", { name: "Portrait catalogue." });
+  const names = [
+    "Photo Installation Mode",
+    "Name Editing Mode",
+    "Folder Linking Mode",
+  ];
+  for (const name of names) {
+    fireEvent.click(screen.getByRole("button", { name }));
+    for (const candidate of names)
+      expect(screen.getByRole("button", { name: candidate })).toHaveAttribute(
+        "aria-pressed",
+        String(candidate === name),
+      );
+  }
+  fireEvent.click(screen.getByRole("button", { name: names[2] }));
+  for (const name of names)
+    expect(screen.getByRole("button", { name })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
 });

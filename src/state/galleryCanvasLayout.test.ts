@@ -40,9 +40,9 @@ it("keeps automatic categories filling the normal composition", () => {
       null,
       gap,
     );
-    expect(automatic.width).toBeCloseTo(1140);
+    expect(automatic.width).toBeCloseTo(1140 - RESET_FRAME_PADDING * 2);
     expect(automatic.tracks[2].left + automatic.tracks[2].width).toBeCloseTo(
-      1140,
+      1140 - RESET_FRAME_PADDING * 2,
     );
   }
 });
@@ -81,7 +81,7 @@ it("fits manual category boundaries to the photo rows with equal insets, without
           fewer.tracks[index - 1].left + fewer.tracks[index - 1].width + 8,
         );
     }
-    expect(fewer.width).toBe(viewport);
+    expect(fewer.width).toBe(viewport - RESET_FRAME_PADDING * 2);
   }
 });
 

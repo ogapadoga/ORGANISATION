@@ -12,10 +12,7 @@ export function galleryCanvasLayout(
     (category) => !focus || category.id === focus,
   );
   const count = Math.max(1, visible.length);
-  const layoutWidth = Math.max(
-    1,
-    viewportWidth - (focus ? RESET_FRAME_PADDING * 2 : 0),
-  );
+  const layoutWidth = Math.max(1, viewportWidth - RESET_FRAME_PADDING * 2);
   const normalWidth = Math.max(1, (layoutWidth - gap * (count - 1)) / count);
   const baseWidth = Math.max(1, normalWidth - 2);
   let left = 0;

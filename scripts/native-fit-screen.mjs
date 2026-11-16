@@ -1,11 +1,18 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 
-const root = resolve(`test-data/fit-screen-${Date.now()}`),
-  port = 9414;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("fit-screen");
 const report = { status: "PENDING", root, checks: [], errors: [] };
 let child, browser, page;
 const invoke = (command, args = {}) =>
@@ -23,17 +30,18 @@ const settle = () =>
       ),
   );
 async function launch(seed = false) {
-  const environment = { ...process.env };
-  delete environment.ORGANISATION_SEED;
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  const environment = { ...browserEnv };
+  delete environment.ORGANISATION_V3_SEED;
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
       ...environment,
-      ORGANISATION_DATA_DIR: root,
-      ...(seed ? { ORGANISATION_SEED: "1000" } : {}),
-      WEBVIEW2_USER_DATA_FOLDER: join(root, `webview-${Date.now()}`),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+
+      ...(seed ? { ORGANISATION_V3_SEED: "1000" } : {}),
+      WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -49,6 +57,7 @@ async function launch(seed = false) {
   assert.ok(ready);
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Reset view", exact: true }).waitFor();
   await settle();
@@ -116,10 +125,19 @@ try {
   await zoom();
   await page.getByRole("button", { name: "Zoom tool", exact: true }).click();
   await page.locator(".portrait-photo").first().click({ button: "right" });
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Link Folder",
+    "Delete",
+    "Collections",
+  ]);
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "ALL", exact: true })
+    .click({ button: "right" });
   await page.screenshot({ path: "evidence/fit-screen-menu.png" });
   await chooseFit();
   report.checks.push(
-    "Portrait right-click Fit restores 100% zoom, origin and every column offset, exits Zoom tool and saves without changing records",
+    "V3 portrait menu stays limited to its three actions; canvas Fit restores 100% zoom, origin and every column offset, exits Zoom tool and saves without changing records",
   );
   await zoom();
   await page
@@ -154,7 +172,7 @@ try {
     .fill("Portrait");
   await page.getByRole("button", { name: "Enter Zen Mode" }).click();
   await expect(page.locator(".app.zen-mode")).toBeVisible();
-  await page.locator(".portrait-photo").first().click({ button: "right" });
+  await page.locator(".section-heading").first().click({ button: "right" });
   await chooseFit();
   await expect(page.locator(".app.zen-mode")).toBeVisible();
   await page.getByRole("button", { name: "Exit Zen Mode" }).click();
@@ -168,10 +186,8 @@ try {
     "Fit works in focused Zen and retains category, search and Zen state",
   );
   await zoom();
-  await page.locator(".portrait-photo").first().click({ button: "right" });
-  await page
-    .getByRole("menuitem", { name: "Adjust thumbnail", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Add portrait", exact: true }).click();
+  await page.getByRole("button", { name: /^Adjust thumbnail/ }).click();
   const editor = page.getByRole("dialog", {
     name: "Adjust Thumbnail Photo",
     exact: true,
@@ -192,6 +208,10 @@ try {
   await expect(editor).toBeVisible();
   await expect(editor.locator(".crop-workspace")).toBeFocused();
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Add portrait", exact: true })
+    .getByRole("button", { name: "Cancel", exact: true })
+    .click();
   report.checks.push(
     "Thumbnail-editor context menu retains Paste and adds Fit; Fit closes only its menu and preserves the unsaved photo editor",
   );
@@ -218,7 +238,7 @@ try {
   await expect
     .poll(async () => (await snapshot()).settings.portrait_size)
     .toBe(72);
-  await page.getByRole("button", { name: "‹ Portraits", exact: true }).click();
+  await page.getByRole("button", { name: "Catalogue", exact: true }).click();
   await fitted();
   assert.deepEqual(await invoke("load_boards"), beforeBoards);
   report.checks.push(

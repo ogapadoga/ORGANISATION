@@ -1,25 +1,33 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
 
-const root = resolve(`test-data/scrubby-zoom-${Date.now()}`);
-const port = 9408;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("scrubby-zoom");
 const report = { status: "PENDING", root, checks: [], errors: [] };
 let child, browser, page;
 async function start(seed = false) {
-  const environment = { ...process.env };
-  delete environment.ORGANISATION_SEED;
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  const environment = { ...browserEnv };
+  delete environment.ORGANISATION_V3_SEED;
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
       ...environment,
-      ORGANISATION_DATA_DIR: root,
-      ...(seed ? { ORGANISATION_SEED: "1000" } : {}),
-      WEBVIEW2_USER_DATA_FOLDER: join(root, `webview-${Date.now()}`),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+
+      ...(seed ? { ORGANISATION_V3_SEED: "1000" } : {}),
+      WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -35,6 +43,7 @@ async function start(seed = false) {
   assert.ok(ready, "Native app failed to start");
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Zoom tool", exact: true }).waitFor();
 }
@@ -114,6 +123,8 @@ try {
   await mkdir(root, { recursive: true });
   await mkdir("evidence", { recursive: true });
   await start(true);
+  // Wait for the initial fit and its coalesced settings write before injecting a saved zoom.
+  await page.waitForTimeout(500);
   const beforeData = await snapshot();
   await page.evaluate(() =>
     window.__TAURI_INTERNALS__.invoke("save_settings", {

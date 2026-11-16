@@ -76,7 +76,7 @@ try {
   await page.getByRole('button',{name:'Reset view',exact:true}).click();
   await shot('catalogue-wide');
   await page.getByRole('textbox',{name:'Search portraits'}).fill('NO_MATCH_V3_VERIFICATION');
-  await expect(page.locator('.v2-count')).toContainText('0 matches');await shot('catalogue-empty');
+  await expect(page.locator('.catalogue-title > span')).toContainText('0 matches');await shot('catalogue-empty');
   await page.getByRole('button',{name:'Clear search'}).click();
   await page.getByRole('button',{name:'Powder',exact:true}).click();
   await expect(page.getByRole('region',{name:'Powder',exact:true})).toBeVisible();assert.equal(await page.getByRole('region').count(),1);

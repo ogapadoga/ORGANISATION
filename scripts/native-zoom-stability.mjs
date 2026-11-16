@@ -1,25 +1,32 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 
-const root = resolve(`test-data/zoom-stability-${Date.now()}`);
-const port = 9398;
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("zoom-stability");
 const report = { status: "PENDING", root };
 let child;
 let browser;
 try {
   await mkdir(root, { recursive: true });
-  child = spawn(resolve("src-tauri/target/debug/organisation.exe"), [], {
+  child = spawn(executable, [], {
     windowsHide: true,
     stdio: "ignore",
     env: {
-      ...process.env,
-      ORGANISATION_DATA_DIR: root,
-      ORGANISATION_SEED: "50",
+      ...browserEnv,
+      ORGANISATION_V3_SEED: "50",
       WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -35,6 +42,7 @@ try {
   assert.ok(ready, "The native app did not start in time");
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   await page.getByRole("button", { name: "Blush", exact: true }).waitFor();
   const result = await page.locator(".catalogue").evaluate(async (gallery) => {
     const plane = gallery.querySelector(".catalogue-plane");

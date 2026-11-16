@@ -4,19 +4,23 @@ import { Toolbar, type ToolbarProps } from "./Toolbar";
 vi.mock("../features/name-editing/EditingModeToggles", () => ({
   EditingModeToggles: () => <button>Names</button>,
 }));
-function show() {
+function show(overrides: Partial<ToolbarProps> = {}) {
   const onSettings = vi.fn();
   render(
     <Toolbar
       {...({
+        installation: { enabled: false, toggle: vi.fn() },
+        naming: { enabled: false, toggle: vi.fn() },
+        linking: { enabled: false, toggle: vi.fn() },
         sections: [],
         onSettings,
         portraitCount: 0,
         query: "",
+        ...overrides,
       } as unknown as ToolbarProps)}
     />,
   );
-  const trigger = screen.getByText("Edit & tools");
+  const trigger = screen.getByText("Tools");
   const disclosure = trigger.parentElement as HTMLDetailsElement;
   disclosure.open = true;
   return { trigger, disclosure, onSettings };
@@ -42,4 +46,22 @@ it("closes before an activated item opens its destination", () => {
   onSettings.mockImplementation(() => expect(disclosure.open).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "Catalogue settings" }));
   expect(onSettings).toHaveBeenCalledOnce();
+});
+it("keeps history visible and disables unavailable Undo and Redo", () => {
+  const onUndo = vi.fn(),
+    onRedo = vi.fn();
+  const { disclosure } = show({
+    workspace: {
+      history: [{ applied: true }],
+      busy: false,
+      onUndo,
+      onRedo,
+    } as unknown as NonNullable<ToolbarProps["workspace"]>,
+  });
+  disclosure.open = false;
+  expect(screen.getByRole("button", { name: "Undo" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(onUndo).toHaveBeenCalledOnce();
+  expect(onRedo).not.toHaveBeenCalled();
 });

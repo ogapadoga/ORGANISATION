@@ -91,6 +91,7 @@ export function PortraitCanvas({
         }}
         style={
           {
+            "--canvas-scale": scale,
             "--card-size": `${PORTRAIT_ZOOM_BASE}px`,
             "--category-count": sectionCount,
             "--gallery-grid-inset": `${galleryGridMetrics.inset}px`,

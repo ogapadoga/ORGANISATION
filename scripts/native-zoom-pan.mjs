@@ -1,21 +1,19 @@
+import { nativeInteractionSession } from "./native-interaction-session.mjs";
+import { verifyPage } from "./verification-session.mjs";
 import { chromium, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { resetCanvasForMeasurement } from "./stress/canvas-settling.mjs";
 
-const root = resolve(`test-data/zoom-pan-${Date.now()}`);
-const port = 9394;
-const executable = resolve(
-  process.env.ORGANISATION_ZOOM_EXECUTABLE ??
-    "src-tauri/target/debug/organisation.exe",
-);
-if (/[\\/]release[\\/]/.test(executable)) {
-  throw new Error(
-    "This interaction test requires the isolated debug executable; the release app ignores ORGANISATION_DATA_DIR.",
-  );
-}
+const {
+  root,
+  port,
+  executable,
+  env: browserEnv,
+  marker,
+} = await nativeInteractionSession("zoom-pan");
 const evidenceName = "zoom-pan-native";
 const report = { status: "PENDING", root, executable, checks: [], errors: [] };
 let child;
@@ -28,11 +26,11 @@ try {
     windowsHide: true,
     stdio: "ignore",
     env: {
-      ...process.env,
-      ORGANISATION_DATA_DIR: root,
-      ORGANISATION_SEED: "1000",
+      ...browserEnv,
+      ORGANISATION_V3_SEED: "1000",
       WEBVIEW2_USER_DATA_FOLDER: join(root, "webview-profile"),
-      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:
+        browserEnv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS,
     },
   });
   let ready = false;
@@ -48,6 +46,7 @@ try {
   assert.ok(ready, "The native app did not start in time");
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const page = browser.contexts()[0].pages()[0];
+  await verifyPage(page, marker);
   page.on("pageerror", (error) => report.errors.push(String(error)));
   await page.getByRole("button", { name: "Enter Zen Mode" }).waitFor();
   await page.getByRole("button", { name: "Blush", exact: true }).click();
@@ -266,13 +265,13 @@ try {
   await page.keyboard.down("Control");
   for (let i = 0; i < 8; i++) {
     await page.mouse.wheel(0, 4000);
-    if ((await gallery.getAttribute("data-zoom-scale")) === String(1 / 72))
+    if ((await gallery.getAttribute("data-zoom-scale")) === String(44 / 72))
       break;
   }
   await page.keyboard.up("Control");
   await expect(page.locator(".catalogue")).toHaveAttribute(
     "data-zoom-scale",
-    String(1 / 72),
+    String(44 / 72),
   );
   // The current canvas supports zooming below 72 px. Return to 72 px to
   // independently exercise whole-field panning and base layout geometry.
@@ -285,7 +284,7 @@ try {
         ),
       ),
     )
-    .toBe(1);
+    .toBe(44);
   await page.evaluate(async () => {
     await window.__TAURI_INTERNALS__.invoke("save_settings", {
       sections: [],
@@ -445,7 +444,7 @@ try {
     "deep canvas scrolling keeps only nearby portrait rows mounted",
     "Space release restores normal card clicks",
     "shared Space drag moves all three columns with zero inner offsets",
-    "1 px minimum zoom and explicit 72 px base layout",
+    "44 px minimum zoom and explicit 72 px base layout",
     "the three panels, headings, and inter-column spacing scale together",
     "columns touch at base size",
     "adjacent thumbnails have an 8 px horizontal gap",

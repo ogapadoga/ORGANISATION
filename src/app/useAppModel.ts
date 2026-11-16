@@ -31,6 +31,7 @@ import type { Portrait, Section } from "../types/domain";
 import { useAppActions } from "./useAppActions";
 import { useAppDialogs } from "./useAppDialogs";
 import { useWindowWidth } from "./useWindowWidth";
+import { claimInitialFrame } from "../features/portrait-size/initialFrame";
 
 export function useAppModel() {
   const {
@@ -78,8 +79,8 @@ export function useAppModel() {
     setMomentumOpen(false);
     requestAnimationFrame(() =>
       Array.from(
-        document.querySelectorAll<HTMLButtonElement>(
-          'button[aria-label="Momentum Pan"]',
+        document.querySelectorAll<HTMLElement>(
+          'button[aria-label="Momentum Pan"], .catalogue-toolbar .v2-tool-menu summary',
         ),
       )
         .find((button) => button.offsetParent !== null)
@@ -267,11 +268,25 @@ export function useAppModel() {
     resetView,
     fitOnScreen,
   } = canvas;
+  const initiallyFramed = useRef(false);
   useEffect(() => {
-    if (!laptop) return;
-    const frame = requestAnimationFrame(resetView);
-    return () => cancelAnimationFrame(frame);
-  }, [laptop, resetView]);
+    if (!data || initiallyFramed.current) return;
+    let second = 0;
+    const frame = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        initiallyFramed.current = true;
+        if (
+          canvas.galleryRef.current?.clientWidth &&
+          claimInitialFrame(window.localStorage, currentSize)
+        )
+          resetView();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(second);
+    };
+  }, [!!data, resetView, currentSize]);
   const workspace = useWorkspace({
     catalogue: data,
     canvas,
