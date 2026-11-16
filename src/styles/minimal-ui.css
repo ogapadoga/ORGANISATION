@@ -1,26 +1,9 @@
 /* Neutral interface surfaces only. Media, saved section colours, collection
    artwork, note colours and colour-picker swatches retain their own colours. */
-:root:not([data-ui-theme="dark"]) {
-  color-scheme: light;
-  --org-background: #fafafa;
-  --org-ink: #242424;
-  --org-muted-ink: #686868;
-  --org-gold: #303030;
-  --org-fine-border: #dedede;
-  --org-hover-wash: #00000006;
-  --org-selection-ring: #444444;
+:root .editorial-gallery {
+  background: var(--app);
 }
-:root:not([data-ui-theme="dark"]) .editorial-gallery {
-  --bg-app: #fafafa;
-  --bg-sidebar: #f5f5f5;
-  --text-primary: #242424;
-  --text-secondary: #686868;
-  --accent-slate: #303030;
-  --border-subtle: #dedede;
-  --shadow-panel: 0 2px 8px #00000008;
-  background: #fafafa;
-}
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .customise-page,
     .workspace-page,
@@ -31,8 +14,28 @@
     .keep-notes-page,
     .director-desk
   ) {
-  background: #fafafa;
-  color: #242424;
+  background: var(--app);
+  color: var(--ink);
+}
+:root
+  :is(
+    dialog,
+    .context-menu,
+    .toast,
+    .customise-panel,
+    .workspace-panel,
+    .backup-panel,
+    .feedback-editor,
+    .feedback-card,
+    .power-panel,
+    .canvas-navigator,
+    .momentum-panel,
+    .v2-tool-popover
+  ) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: var(--shadow-md);
 }
 :root:not([data-ui-theme="dark"])
   :is(
@@ -49,17 +52,15 @@
     .momentum-panel,
     .v2-tool-popover
   ) {
-  background: #ffffff;
-  color: #242424;
-  border-color: #dedede;
-  border-radius: 6px;
-  box-shadow: 0 8px 28px #0000000d;
+  border-radius: var(--radius-md);
+}
+:root dialog::backdrop {
+  background: var(--backdrop);
 }
 :root:not([data-ui-theme="dark"]) dialog::backdrop {
-  background: #00000038;
   backdrop-filter: blur(2px);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .v2-heading h1,
     .v2-heading h1 span,
@@ -76,9 +77,9 @@
     .profile-footer,
     .photo-install-hint
   ) {
-  color: #303030;
+  color: var(--ink);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .appearance-root,
     dialog,
@@ -86,10 +87,10 @@
     .canvas-navigator,
     .momentum-panel
   )
-  :is(button, summary) {
-  border-color: #dedede;
+  :is(button, summary):not(:where(.tag-world *, .theme-preview *)) {
+  border-color: var(--line);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .appearance-root,
     dialog,
@@ -97,14 +98,42 @@
     .canvas-navigator,
     .momentum-panel
   )
-  :is(button, summary):hover:not(:disabled) {
-  background-color: #ededed;
-  color: #202020;
+  :is(button, summary):hover:not(:disabled):not(
+    :where(
+      .tag-world *,
+      .room-door,
+      .note-colors *,
+      .note-card-content,
+      .column-palette-swatch,
+      .theme-preview *
+    )
+  ) {
+  background-color: var(--hover);
+  color: var(--ink);
+}
+:root
+  :is(button, input, select, textarea, [tabindex]):focus-visible:not(
+    :where(.tag-world *, .theme-preview *)
+  ) {
+  outline: 2px solid var(--focus-ring);
 }
 :root:not([data-ui-theme="dark"])
   :is(button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #444444;
   outline-offset: 2px;
+}
+:root
+  :is(.appearance-root, dialog, .canvas-navigator)
+  :is(
+    input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not(
+        [type="radio"]
+      ),
+    select,
+    textarea
+  ):not(:where(.tag-world *, .note-editor *)) {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+  box-shadow: none;
 }
 :root:not([data-ui-theme="dark"])
   :is(.appearance-root, dialog, .canvas-navigator)
@@ -115,20 +144,18 @@
     select,
     textarea
   ) {
-  background: #ffffff;
-  color: #242424;
-  border-color: #d6d6d6;
-  border-radius: 5px;
-  box-shadow: none;
+  border-radius: var(--radius-5);
 }
-:root:not([data-ui-theme="dark"]) :is(input, textarea)::placeholder {
-  color: #737373;
+:root
+  :is(input, textarea):not(
+    :where(.tag-world *, .theme-preview *, .note-editor *)
+  )::placeholder {
+  color: var(--ink-muted);
 }
-:root:not([data-ui-theme="dark"])
-  :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
-  accent-color: #444444;
+:root :is(input[type="range"], input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--focus-ring);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .primary,
     .v2-primary,
@@ -139,17 +166,16 @@
     .power-page nav button[aria-selected="true"],
     .feedback-tabs button[aria-selected="true"]
   ) {
-  background: #303030;
-  border-color: #303030;
-  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--line);
+  color: var(--accent-ink);
   box-shadow: none;
 }
-:root:not([data-ui-theme="dark"])
-  :is(.primary, .v2-primary, .add-button):hover:not(:disabled) {
-  background: #171717;
-  color: #ffffff;
+:root :is(.primary, .v2-primary, .add-button):hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .editing-mode-toggles,
     .editorial-gallery .search,
@@ -163,44 +189,43 @@
     .workspace-panel button,
     .zen-exit-button
   ) {
-  background: #f5f5f5;
-  color: #303030;
-  border-color: #dedede;
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
   box-shadow: none;
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .archive-nav-item[aria-current="page"],
     .v2-view-actions > button[aria-pressed="true"],
     .customise-nav button[aria-current],
     .backup-nav button[aria-current]
   ) {
-  background: #e8e8e8;
-  color: #202020;
+  background: var(--selected);
+  color: var(--ink);
 }
-:root:not([data-ui-theme="dark"]) .editorial-gallery .catalogue {
-  background-color: #f5f5f5;
+:root .editorial-gallery .catalogue {
+  background-color: var(--canvas);
   background-image:
-    linear-gradient(to right, #dedede80 1px, transparent 1px),
-    linear-gradient(to bottom, #dedede80 1px, transparent 1px);
-  border-color: #dedede;
-  scrollbar-color: #b5b5b5 #f5f5f5;
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  border-color: var(--line);
+  scrollbar-color: var(--line-strong) var(--canvas);
 }
-:root:not([data-ui-theme="dark"]) .navigator-map {
-  background: #eeeeee;
-  color: #777777;
+:root .navigator-map {
+  background: var(--canvas);
+  color: var(--ink-muted);
 }
-:root:not([data-ui-theme="dark"]) .navigator-viewport {
-  stroke: #333333;
+:root .navigator-viewport {
+  stroke: var(--focus-ring);
 }
-:root:not([data-ui-theme="dark"])
-  :is(.error, [role="alert"], .danger, .backup-error, .project-error) {
-  color: #242424;
-  border-color: #686868;
+:root :is(.error, [role="alert"], .danger, .backup-error, .project-error) {
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 /* Flat navigation keeps the chrome quiet; outlines remain for keyboard focus. */
-:root:not([data-ui-theme="dark"])
+:root
   .appearance-root
   :is(
     .archive-nav-item,
@@ -209,16 +234,16 @@
   ) {
   border-color: transparent;
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .customise-panel section:first-child,
     .colour-field,
     .tag-picker-options,
     .thumbnail-picker
   ) {
-  border-color: #dedede;
+  border-color: var(--line);
 }
-:root:not([data-ui-theme="dark"])
+:root
   :is(
     .customise-slider label,
     .customise-slider output,
@@ -226,56 +251,63 @@
     .column-palette-trigger,
     .customise-colour small
   ) {
-  color: #686868;
+  color: var(--ink-muted);
 }
-:root:not([data-ui-theme="dark"]) .column-palette {
-  background: #ffffff;
-  border-color: #dedede;
-  box-shadow: 0 6px 20px #00000014;
+:root .column-palette {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--shadow-md);
 }
-:root:not([data-ui-theme="dark"]) .column-palette-swatch[aria-pressed="true"] {
-  outline-color: #444444;
+:root .column-palette-swatch[aria-pressed="true"] {
+  outline-color: var(--focus-ring);
 }
-:root:not([data-ui-theme="dark"]) .customise-switch {
-  background: #cccccc;
+:root .customise-switch {
+  background: var(--line-strong);
 }
-:root:not([data-ui-theme="dark"]) .customise-switch[aria-checked="true"] {
-  background: #444444;
+:root .customise-switch[aria-checked="true"] {
+  background: var(--accent);
 }
-:root:not([data-ui-theme="dark"]) .customise-slider input {
+:root .customise-slider input {
   background: linear-gradient(
     to right,
-    #555555 var(--range-progress),
-    #dddddd var(--range-progress)
+    var(--accent) var(--range-progress),
+    var(--line) var(--range-progress)
   );
 }
-:root:not([data-ui-theme="dark"])
-  .customise-slider
-  input::-webkit-slider-thumb {
-  background: #555555;
+:root .customise-slider input::-webkit-slider-thumb {
+  background: var(--line-strong);
 }
 
-:root:not([data-ui-theme="dark"])
-  .appearance-root
-  .v2-catalogue-bar
-  nav
-  button[aria-pressed="true"] {
-  border-bottom-color: #444444;
+:root .appearance-root .v2-catalogue-bar nav button[aria-pressed="true"] {
+  border-bottom-color: var(--line);
+}
+:root .director-desk :is(button, input, textarea) {
+  background-color: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root .director-desk button[aria-pressed="true"] {
+  background-color: var(--selected);
 }
 
-:root:not([data-ui-theme="dark"]) .keep-notes-page {
-  --project-ink: #303030;
-  --project-bg: #fafafa;
-  --project-panel: #ffffff;
-  --project-border: #dedede;
-  --project-selected: #e8e8e8;
-  --project-error: #303030;
+/* Floating chrome uses the same theme layer as page chrome. */
+:root
+  :is(
+    dialog,
+    .context-menu,
+    .toast,
+    .v2-tool-popover,
+    .canvas-navigator,
+    .momentum-panel
+  ) {
+  background: var(--overlay);
 }
-:root:not([data-ui-theme="dark"]) .director-desk :is(button, input, textarea) {
-  background-color: #ffffff;
-  border-color: #dedede;
-  color: #303030;
+:root :is(.primary.danger, button.delete-all-button) {
+  background: var(--danger);
+  color: var(--danger-ink);
+  border-color: var(--danger);
 }
-:root:not([data-ui-theme="dark"]) .director-desk button[aria-pressed="true"] {
-  background-color: #e8e8e8;
+:root .appearance-root .director-desk .desk-object .desk-folder {
+  background: #fffdfa;
+  color: #352d28;
 }

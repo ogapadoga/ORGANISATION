@@ -2,12 +2,12 @@ dialog.thumbnail-adjuster {
   width: 875px;
   max-width: calc(100vw - 40px);
   max-height: calc(100dvh - 32px);
-  padding: 24px 26px 22px;
-  background: #fcfafb;
-  color: #25242d;
-  border: 1px solid #e7e3e6;
+  padding: var(--spacing-6) 26px 22px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 28px 100px #25212f44;
+  box-shadow: var(--shadow-md);
   overflow: auto;
 }
 dialog.thumbnail-adjuster[open] {
@@ -16,28 +16,28 @@ dialog.thumbnail-adjuster[open] {
   height: min(790px, calc(100dvh - 32px));
 }
 .thumbnail-adjuster::backdrop {
-  background: #29263266;
+  background: var(--backdrop);
   backdrop-filter: blur(1px);
 }
 .thumbnail-adjuster .crop-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 16px;
-  gap: 12px;
+  margin-bottom: var(--spacing-4);
+  gap: var(--spacing-3);
 }
 .thumbnail-adjuster .crop-heading h2 {
   font: var(--org-heading-weight) 34px/1.15 var(--org-font-display);
   margin: 0 0 5px;
 }
 .thumbnail-adjuster .crop-heading p {
-  font-size: 14px;
-  color: #858391;
+  font-size: var(--type-14);
+  color: var(--ink-muted);
   margin: 0;
 }
 .thumbnail-adjuster .crop-heading button {
   font: 300 30px/1 sans-serif;
-  color: #8c8894;
+  color: var(--ink-muted);
   padding: 0 3px;
   border: 0;
   background: transparent;
@@ -45,7 +45,7 @@ dialog.thumbnail-adjuster[open] {
 .thumbnail-adjuster .crop-body {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(260px, 1fr);
-  gap: 20px;
+  gap: var(--spacing-5);
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -59,7 +59,7 @@ dialog.thumbnail-adjuster[open] {
   height: clamp(280px, calc(100dvh - 320px), 536px);
   position: relative;
   background: #292a29;
-  border-radius: 10px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -89,7 +89,7 @@ dialog.thumbnail-adjuster[open] {
   transform: translateX(-50%);
   background: #313134e0;
   border: 1px solid #ffffff40;
-  border-radius: 10px;
+  border-radius: var(--radius-xl);
   min-width: 66px;
   padding: 5px 10px;
   color: white;
@@ -162,17 +162,17 @@ dialog.thumbnail-adjuster[open] {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--spacing-2);
   padding-top: 9px;
 }
 .thumbnail-adjuster .crop-import span {
   margin-right: auto;
-  font-size: 11px;
-  color: #858391;
+  font-size: var(--type-11);
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-import button {
   padding: 5px 9px;
-  font-size: 11px;
+  font-size: var(--type-11);
   white-space: nowrap;
 }
 .thumbnail-adjuster .crop-settings {
@@ -181,29 +181,29 @@ dialog.thumbnail-adjuster[open] {
   overflow-y: auto;
 }
 .thumbnail-adjuster .crop-preview {
-  padding: 16px 18px;
-  border: 1px solid #e5e1e7;
-  border-radius: 12px;
-  background: #f7f5f7;
+  padding: var(--spacing-4) 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
+  background: var(--panel);
 }
 .thumbnail-adjuster .crop-preview strong {
-  font-size: 13px;
+  font-size: var(--type-13);
   font-weight: 600;
 }
 .thumbnail-adjuster .crop-preview p {
   margin: 5px 0 14px;
-  font-size: 12px;
+  font-size: var(--type-12);
   line-height: 1.4;
-  color: #858391;
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-preview-image {
   position: relative;
   isolation: isolate;
   width: 124px;
   margin: auto;
-  border: 1px solid #000;
+  border: 1px solid var(--line);
   border-radius: var(--org-photo-radius);
-  background: #eee9e3;
+  background: var(--panel);
   overflow: hidden;
   box-shadow: var(--thumbnail-shadow);
 }
@@ -217,21 +217,21 @@ dialog.thumbnail-adjuster[open] {
   align-items: center;
   justify-content: center;
   height: 158px;
-  color: #858391;
-  font-size: 12px;
+  color: var(--ink-muted);
+  font-size: var(--type-12);
 }
 .thumbnail-adjuster fieldset {
   margin: 15px 0 0;
   padding: 13px 0 0;
   border: 0;
-  border-top: 1px solid #e8e4e8;
+  border-top: 1px solid var(--line);
   min-width: 0;
 }
 .thumbnail-adjuster .crop-zoom-label {
   display: block;
-  margin: 0 0 6px 36px;
-  font-size: 13px;
-  color: #5c5867;
+  margin: 0 0 6px var(--spacing-9);
+  font-size: var(--type-13);
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-zoom {
   display: flex;
@@ -247,17 +247,17 @@ dialog.thumbnail-adjuster[open] {
   flex: 1;
   width: 80px;
   min-width: 40px;
-  accent-color: #a58d53;
+  accent-color: var(--focus-ring);
   padding: 0;
 }
 .thumbnail-adjuster .crop-zoom label {
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--type-12);
 }
 .thumbnail-adjuster .crop-zoom input[type="number"] {
   width: 45px;
-  padding: 4px 1px;
+  padding: var(--spacing-1) 1px;
   background: transparent;
   text-align: right;
   border-color: transparent;
@@ -269,40 +269,40 @@ dialog.thumbnail-adjuster[open] {
 .thumbnail-adjuster .crop-fit {
   display: flex;
   align-items: center;
-  gap: 24px;
-  font-size: 13px;
-  color: #5c5867;
+  gap: var(--spacing-6);
+  font-size: var(--type-13);
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-fit > div {
   display: flex;
   flex: 1;
   padding: 2px;
-  border: 1px solid #e0dce3;
-  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
 }
 .thumbnail-adjuster .crop-fit button {
   flex: 1;
   border: 0;
   background: transparent;
   padding: 7px;
-  border-radius: 10px;
-  color: #858391;
+  border-radius: var(--radius-xl);
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-fit button[aria-pressed="true"] {
-  background: #a48a50;
-  color: white;
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 .thumbnail-adjuster .crop-tools {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  margin: 17px 0 24px;
+  margin: 17px 0 var(--spacing-6);
 }
 .thumbnail-adjuster .crop-tools label {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-1);
 }
 .thumbnail-adjuster .crop-tools button {
   width: 100%;
@@ -310,19 +310,19 @@ dialog.thumbnail-adjuster[open] {
   padding: 0;
   font-size: 23px;
   background: transparent;
-  border: 1px solid #e3dfe6;
+  border: 1px solid var(--line);
 }
 .thumbnail-adjuster .crop-tools span {
   font-size: 9px;
   white-space: nowrap;
 }
 .thumbnail-adjuster .crop-tools button[aria-pressed="true"] {
-  background: #eee5ce;
-  border-color: #ad955a;
+  background: var(--selected);
+  border-color: var(--line);
 }
 .thumbnail-adjuster .crop-colour {
-  border-top: 1px solid #e8e4e8;
-  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+  padding: 14px 0 var(--spacing-4);
   display: grid;
   gap: 11px;
 }
@@ -338,23 +338,23 @@ dialog.thumbnail-adjuster[open] {
   justify-content: space-between;
 }
 .thumbnail-adjuster .crop-colour-heading strong {
-  font-size: 13px;
+  font-size: var(--type-13);
   font-weight: 600;
 }
 .thumbnail-adjuster .crop-colour-heading button {
   padding: 3px 0;
-  font-size: 11px;
-  color: #816b38;
+  font-size: var(--type-11);
+  color: var(--ink-muted);
   text-decoration: underline;
 }
 .thumbnail-adjuster .crop-colour-control {
-  font-size: 12px;
-  color: #5c5867;
+  font-size: var(--type-12);
+  color: var(--ink-muted);
 }
 .thumbnail-adjuster .crop-colour-control input {
   min-width: 0;
   width: 100%;
-  accent-color: #a58d53;
+  accent-color: var(--focus-ring);
 }
 .thumbnail-adjuster .crop-colour-control output {
   text-align: right;
@@ -364,38 +364,39 @@ dialog.thumbnail-adjuster[open] {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-3);
   width: 100%;
   height: 44px;
   font-size: 21px;
-  background: #f6f3f5;
-  border: 1px solid #e3dfe6;
+  background: var(--panel);
+  border: 1px solid var(--line);
 }
 .thumbnail-adjuster .crop-reset span {
-  font-size: 13px;
+  font-size: var(--type-13);
 }
 .thumbnail-adjuster .crop-footer {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #e8e4e8;
-  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: var(--spacing-4);
   padding-top: 14px;
   flex-shrink: 0;
 }
 .thumbnail-adjuster .crop-footer button {
   min-width: 130px;
   height: 44px;
-  border-radius: 10px;
+  border-radius: var(--radius-xl);
 }
 .thumbnail-adjuster .crop-footer .primary {
   min-width: 200px;
-  background: #a2884c;
-  border-color: #a2884c;
+  background: var(--accent);
+  border-color: var(--line);
+  color: var(--accent-ink);
 }
 .thumbnail-adjuster button:focus-visible,
 .thumbnail-adjuster input:focus-visible,
 .thumbnail-adjuster .crop-workspace:focus-visible {
-  outline: 2px solid #bfa666;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .thumbnail-adjuster .crop-empty {
@@ -405,7 +406,7 @@ dialog.thumbnail-adjuster[open] {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--spacing-3);
   color: #eee;
   cursor: default;
 }
@@ -417,7 +418,7 @@ dialog.thumbnail-adjuster[open] {
   color: #c6c3c8;
 }
 .thumbnail-adjuster .crop-empty button {
-  margin-top: 8px;
+  margin-top: var(--spacing-2);
 }
 .thumbnail-adjuster .crop-working {
   position: absolute;
@@ -431,10 +432,10 @@ dialog.thumbnail-adjuster[open] {
 .thumbnail-adjuster .crop-paste-menu {
   position: absolute;
   z-index: 2;
-  background: #fffaf4;
-  box-shadow: 0 4px 15px #0004;
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
   width: 180px;
-  padding: 4px;
+  padding: var(--spacing-1);
 }
 .thumbnail-adjuster .crop-paste-menu button {
   display: block;
@@ -444,8 +445,8 @@ dialog.thumbnail-adjuster[open] {
 }
 .thumbnail-adjuster .crop-error {
   margin: 10px 0 0;
-  color: #904c48;
-  font-size: 12px;
+  color: var(--danger);
+  font-size: var(--type-12);
   line-height: 1.4;
 }
 @media (max-height: 800px) {
@@ -453,10 +454,10 @@ dialog.thumbnail-adjuster[open] {
     width: 93px;
   }
   .thumbnail-adjuster .crop-preview {
-    padding: 12px 16px;
+    padding: var(--spacing-3) var(--spacing-4);
   }
   .thumbnail-adjuster .crop-tools {
-    margin: 12px 0 16px;
+    margin: var(--spacing-3) 0 var(--spacing-4);
   }
   .thumbnail-adjuster .crop-zoom {
     margin-bottom: 14px;
@@ -486,7 +487,7 @@ dialog.thumbnail-adjuster[open] {
   height: 4px;
   border: 0;
   border-radius: 4px;
-  background: #e4e0e6;
+  background: var(--panel);
 }
 .thumbnail-adjuster .crop-zoom input[type="range"]::-webkit-slider-thumb,
 .thumbnail-adjuster
@@ -496,10 +497,10 @@ dialog.thumbnail-adjuster[open] {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #a58d53;
+  background: var(--line-strong);
 }
 .thumbnail-adjuster .crop-footer button:not(.primary),
 .thumbnail-adjuster .crop-import button {
-  border: 1px solid #e3dfe6;
-  background: #fbf9fb;
+  border: 1px solid var(--line);
+  background: var(--panel);
 }

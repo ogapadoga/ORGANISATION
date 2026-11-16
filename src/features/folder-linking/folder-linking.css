@@ -8,7 +8,7 @@
 }
 .app .portrait .portrait-photo[data-folder-highlight],
 .app .board-card[data-folder-highlight] {
-  outline: 3px solid #737373;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   cursor: pointer;
 }
@@ -21,13 +21,13 @@
   left: 50%;
   transform: translateX(-50%);
   padding: 3px 7px;
-  border-radius: 3px;
-  background: #f9f9f9;
-  color: #4e4e4e;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--ink);
   font: 600 10px / 1.4 var(--org-font-ui);
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 1px 6px #00000033;
+  box-shadow: var(--shadow-md);
 }
 [data-folder-highlight][data-folder-linked]::after {
   content: "Change folder";

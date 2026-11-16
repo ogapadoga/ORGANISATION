@@ -2,10 +2,8 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  color: #332e39;
-  background:
-    radial-gradient(ellipse at 15% 0, #f8e8ee 0, transparent 55%),
-    linear-gradient(120deg, #faf6f2, #f1edf8);
+  color: var(--ink);
+  background: var(--app);
 }
 .room-page[hidden] {
   display: none;
@@ -14,26 +12,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 20px 36px;
-  border-bottom: 1px solid #ded6df;
+  gap: var(--spacing-6);
+  padding: var(--spacing-5) var(--spacing-9);
+  border-bottom: 1px solid var(--line);
 }
 .room-topbar nav {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-2);
 }
 .room-topbar button {
   padding: 9px 18px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 .room-topbar button[aria-current] {
-  background: #e4dbea;
+  background: var(--selected);
 }
 .room-main {
   overflow: auto;
   flex: 1;
   min-height: 0;
-  padding: 36px clamp(24px, 4vw, 72px) 20px;
+  padding: var(--spacing-9) clamp(var(--spacing-6), 4vw, 72px) var(--spacing-5);
 }
 .room-heading {
   display: flex;
@@ -45,43 +43,43 @@
 }
 .room-heading h1 {
   font: var(--org-heading-weight) 76px/1.05 var(--org-font-display);
-  color: #8d754b;
+  color: var(--ink-muted);
   text-align: left;
-  margin: 12px 0;
+  margin: var(--spacing-3) 0;
 }
 .room-heading p {
-  color: #776d7b;
-  margin: 12px 0 0;
+  color: var(--ink-muted);
+  margin: var(--spacing-3) 0 0;
 }
 .room-search {
   display: grid;
   gap: 9px;
   width: 260px;
-  font-size: 11px;
-  color: #776d7b;
+  font-size: var(--type-11);
+  color: var(--ink-muted);
 }
 .room-search input {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #dcd3df;
-  background: #ffffff80;
-  border-radius: 3px;
+  padding: var(--spacing-3);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: var(--radius-sm);
 }
 .room-directory-heading {
   display: flex;
   justify-content: space-between;
-  border-top: 1px solid #dcd3df;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   margin: 0 auto 22px;
   max-width: 1560px;
-  font-size: 11px;
+  font-size: var(--type-11);
   letter-spacing: 1px;
-  color: #776d7b;
+  color: var(--ink-muted);
 }
 .room-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
+  gap: var(--spacing-6);
   max-width: 1560px;
   margin: auto;
 }
@@ -92,7 +90,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--tag-border);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--tag-background);
   color: var(--tag-text);
   transition:
@@ -102,10 +100,10 @@
 .room-door:hover {
   background: var(--tag-background);
   transform: translateY(-4px);
-  box-shadow: 0 12px 24px #40334818;
+  box-shadow: var(--shadow-md);
 }
 .room-door:focus-visible {
-  outline: 3px solid #8d754b;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 .room-door-art {
@@ -205,7 +203,7 @@
   justify-content: space-between;
   gap: 6px;
   border-top: 1px solid var(--tag-border);
-  padding-top: 12px;
+  padding-top: var(--spacing-3);
   margin-top: auto;
   font:
     10px/1.5 Inter,
@@ -216,25 +214,25 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: var(--spacing-5);
   max-width: 1560px;
-  margin: 28px auto 0;
-  font-size: 11px;
-  color: #776d7b;
+  margin: var(--spacing-7) auto 0;
+  font-size: var(--type-11);
+  color: var(--ink-muted);
 }
 .room-footer button {
-  padding: 8px 0;
+  padding: var(--spacing-2) 0;
 }
 .room-empty {
   text-align: center;
-  padding: 50px 20px;
+  padding: 50px var(--spacing-5);
 }
 .room-empty h2 {
   font-family: var(--org-font-display);
   font-weight: 400;
 }
 .room-empty button {
-  border: 1px solid #dcd3df;
+  border: 1px solid var(--line);
   padding: 10px 18px;
 }
 @media (max-width: 1300px) {
@@ -248,7 +246,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .room-topbar {
-    padding: 18px 24px;
+    padding: 18px var(--spacing-6);
   }
 }
 @media (max-width: 650px) {
@@ -264,7 +262,7 @@
     width: 100%;
   }
   .room-topbar button {
-    padding: 8px;
+    padding: var(--spacing-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {

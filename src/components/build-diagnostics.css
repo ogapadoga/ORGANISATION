@@ -1,6 +1,6 @@
 .build-diagnostics {
-  margin-top: 16px;
-  font-size: 12px;
+  margin-top: var(--spacing-4);
+  font-size: var(--type-12);
 }
 .build-diagnostics summary {
   cursor: pointer;

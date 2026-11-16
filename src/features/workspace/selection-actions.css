@@ -11,46 +11,31 @@
   gap: 10px;
   width: max-content;
   max-width: calc(100vw - 48px);
-  padding: 12px 16px;
-  border: 1px solid #aaaaaa;
-  border-radius: 8px;
-  background: #f9f9f9;
-  color: #353535;
-  box-shadow: 0 5px 24px #29292930;
-  font: 13px var(--org-font-ui);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow-md);
+  font: var(--type-13) var(--org-font-ui);
 }
 .selection-actions select,
 .selection-actions button {
-  border: 1px solid #aaaaaa;
+  border: 1px solid var(--line);
   padding: 7px 10px;
   border-radius: 4px;
 }
 .selection-actions .danger {
-  color: #454545;
-  border-color: #7b7b7b;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 .selection-help {
-  font-size: 11px;
-  opacity: 0.8;
-}
-[data-ui-theme="dark"] .selection-actions {
-  background: #454545;
-  color: #e6e6e6;
-  border-color: #777777;
-}
-[data-ui-theme="dark"] .selection-actions select {
-  background: #343434;
-  color: #e6e6e6;
-}
-[data-ui-theme="dark"] .selection-actions .danger {
-  color: #b7b7b7;
+  font-size: var(--type-11);
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .appearance-root:has(.selection-actions) .toast {
   bottom: 120px;
-}
-[data-ui-theme="dark"] .roster-selection-box {
-  border-color: #c4c4c4;
-  background: #afafaf30;
 }
 .catalogue.is-selecting .portrait[aria-selected="true"],
 .tag-world .portrait[aria-selected="true"][draggable="true"] {

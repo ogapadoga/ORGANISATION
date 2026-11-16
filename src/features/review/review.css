@@ -7,8 +7,8 @@ dialog.portrait-review {
   padding: 14px 22px;
   border: 0;
   border-radius: 0;
-  background: #eef2f7;
-  color: #243a56;
+  background: var(--panel);
+  color: var(--ink);
   overflow: hidden;
 }
 .portrait-review[open] {
@@ -16,7 +16,7 @@ dialog.portrait-review {
   flex-direction: column;
 }
 .portrait-review .dialog-heading {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-2);
   flex: none;
 }
 .portrait-review .dialog-heading h2 {
@@ -32,21 +32,21 @@ dialog.portrait-review {
 .review-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-2);
   flex-wrap: wrap;
   flex-shrink: 0;
 }
 .review-toolbar button {
-  border: 1px solid #aebed0;
+  border: 1px solid var(--line);
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--type-12);
   padding: 6px 11px;
 }
 .review-toolbar button[aria-pressed="true"] {
-  background: #d7e1ee;
+  background: var(--selected);
 }
 .review-toolbar > span {
-  font-size: 12px;
+  font-size: var(--type-12);
   font-variant-numeric: tabular-nums;
 }
 .review-stage {
@@ -56,7 +56,7 @@ dialog.portrait-review {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #e1e5eb;
+  background: var(--canvas);
 }
 .review-stage img {
   display: block;
@@ -70,7 +70,8 @@ dialog.portrait-review {
 }
 .review-stage > div > span {
   font: italic 70px var(--org-font-display);
-  opacity: 0.5;
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .review-details {
   flex: none;
@@ -92,9 +93,9 @@ dialog.portrait-review {
   gap: 6px;
 }
 .review-details span {
-  font-size: 11px;
-  border: 1px solid #aebed0;
-  border-radius: 3px;
+  font-size: var(--type-11);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   padding: 3px 7px;
 }
 .review-footer {
@@ -107,24 +108,9 @@ dialog.portrait-review {
   font-size: 10px;
 }
 .review-error {
-  color: #a12d42;
-  font-size: 12px;
+  color: var(--danger);
+  font-size: var(--type-12);
   margin: 0;
-}
-[data-ui-theme="dark"] dialog.portrait-review {
-  background: #393939;
-  color: #e6e6e6;
-}
-[data-ui-theme="dark"] .review-stage {
-  background: #262626;
-}
-[data-ui-theme="dark"] .review-toolbar button {
-  background: #454545;
-  color: #e6e6e6;
-  border-color: #777;
-}
-[data-ui-theme="dark"] .review-toolbar button[aria-pressed="true"] {
-  background: #606060;
 }
 dialog.portrait-review.review-cinema {
   padding: 0;
@@ -152,7 +138,7 @@ dialog.portrait-review.review-cinema {
   color: #ddd;
   border: 1px solid #555;
   border-radius: 4px;
-  padding: 7px 12px;
+  padding: 7px var(--spacing-3);
   opacity: 0;
 }
 .review-cinema-exit:hover,

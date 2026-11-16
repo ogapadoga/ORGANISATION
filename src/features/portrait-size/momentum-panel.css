@@ -7,12 +7,12 @@
   max-height: calc(100vh - 172px);
   overflow-y: auto;
   padding: 18px;
-  color: #35496a;
-  background: #faf9fffa;
-  border: 1px solid #cdd4e5;
-  border-radius: 12px;
-  box-shadow: 0 8px 30px #35496a26;
-  font: 12px/1.5 var(--org-font-ui);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-md);
+  font: var(--type-12)/1.5 var(--org-font-ui);
 }
 .zen-mode .momentum-panel {
   top: 66px;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--spacing-2);
 }
 .momentum-panel h2 {
   margin: 0;
@@ -39,12 +39,12 @@
 }
 .momentum-panel p,
 .momentum-panel small {
-  color: #74809a;
+  color: var(--ink-muted);
 }
 .momentum-enabled {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-2);
   margin: 14px 0;
 }
 .momentum-enabled > span:first-child {
@@ -54,8 +54,8 @@
   appearance: none;
   width: 32px;
   height: 18px;
-  border-radius: 12px;
-  background: #b9c2d3;
+  border-radius: var(--radius-2xl);
+  background: var(--line-strong);
   position: relative;
   cursor: pointer;
 }
@@ -67,10 +67,10 @@
   left: 2px;
   top: 2px;
   border-radius: 50%;
-  background: white;
+  background: var(--ink-inverse);
 }
 .momentum-enabled input:checked {
-  background: #4d6086;
+  background: var(--accent);
 }
 .momentum-enabled input:checked::after {
   left: 16px;
@@ -81,22 +81,22 @@
 }
 .momentum-presets button {
   flex: 1;
-  font-size: 11px;
-  padding: 6px 4px;
+  font-size: var(--type-11);
+  padding: 6px var(--spacing-1);
   border-radius: 7px;
-  border: 1px solid #d8ddea;
-  background: #f0eef8;
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 .momentum-presets button[aria-pressed="true"] {
-  color: white;
-  background: #4d6086;
-  border-color: #4d6086;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--line);
 }
 .momentum-current {
   display: block;
-  color: #74809a;
+  color: var(--ink-muted);
   font-size: 10px;
-  margin: 4px 0 12px;
+  margin: var(--spacing-1) 0 var(--spacing-3);
 }
 .momentum-control {
   display: block;
@@ -109,24 +109,24 @@
   display: block;
   width: 100%;
   margin: 10px 0 5px;
-  accent-color: #6a7d9e;
+  accent-color: var(--focus-ring);
 }
 .momentum-control small {
   display: block;
-  font-size: 11px;
+  font-size: var(--type-11);
 }
 .momentum-panel footer {
-  border-top: 1px solid #d8ddea;
-  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: var(--spacing-3);
   margin-top: 18px;
 }
 .momentum-panel footer button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #f0eef8;
-  border: 1px solid #d8ddea;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 7px;
-  padding: 6px 8px;
-  font-size: 11px;
+  padding: 6px var(--spacing-2);
+  font-size: var(--type-11);
 }

@@ -5,15 +5,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 11px;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-2);
+  font-size: var(--type-11);
 }
 .sidebar-panel-heading button {
   min-width: 27px;
   min-height: 27px;
   padding: 2px 6px;
-  font-size: 20px;
+  font-size: var(--type-20);
   line-height: 1;
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
@@ -35,7 +35,7 @@
   bottom: 0;
   left: 5px;
   width: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   background: transparent;
 }
 .sidebar-resize-handle:hover::after,
@@ -47,7 +47,7 @@
   display: none;
 }
 .sidebar-collapsed .gallery-sidebar-rail {
-  padding: 8px 4px;
+  padding: var(--spacing-2) var(--spacing-1);
 }
 .sidebar-collapsed .sidebar-panel-heading {
   justify-content: center;

@@ -1,10 +1,10 @@
 .keep-notes-page {
   position: fixed;
   inset: 0;
-  z-index: 210;
+  z-index: var(--z-overlay);
   overflow: auto;
-  color: var(--project-ink, #674b58);
-  background: var(--project-bg, #fcf8f6);
+  color: var(--project-ink);
+  background: var(--project-bg);
   font-family: var(--org-font-ui);
 }
 .keep-notes-page * {
@@ -17,19 +17,19 @@
   color: inherit;
 }
 .keep-notes-page button {
-  border: 1px solid var(--project-border, #ddcbd1);
-  background: var(--project-panel, #fffdfa);
-  border-radius: 8px;
+  border: 1px solid var(--project-border);
+  background: var(--project-panel);
+  border-radius: var(--radius-lg);
   padding: 9px 13px;
   cursor: pointer;
 }
 .keep-notes-page button:hover {
-  border-color: #dc9a68;
+  border-color: var(--line);
 }
 .keep-notes-page button:focus-visible,
 .keep-notes-page input:focus-visible,
 .keep-notes-page textarea:focus-visible {
-  outline: 2px solid #c77491;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 .keep-notes-page button:disabled {
@@ -37,29 +37,30 @@
   cursor: default;
 }
 .keep-notes-page button[aria-pressed="true"] {
-  background: var(--project-selected, #edcfda);
-  border-color: #b56c86;
+  background: var(--project-selected);
+  border-color: var(--line);
 }
 .keep-notes-page input,
 .keep-notes-page textarea {
-  border: 1px solid var(--project-border, #ddcbd1);
-  background: var(--project-panel, #fffdfa);
-  border-radius: 8px;
+  border: 1px solid var(--project-border);
+  background: var(--project-panel);
+  border-radius: var(--radius-lg);
   padding: 11px 13px;
 }
 .keep-notes-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 26px 36px;
-  border-bottom: 1px solid var(--project-border, #e6d8dc);
+  gap: var(--spacing-5);
+  padding: 26px var(--spacing-9);
+  border-bottom: 1px solid var(--project-border);
 }
 .keep-notes-page-header span {
-  font-size: 11px;
+  font-size: var(--type-11);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .keep-notes-page-header h1 {
   font:
@@ -68,9 +69,10 @@
   margin: 5px 0 0;
 }
 .keep-notes-page kbd {
-  font-size: 11px;
-  opacity: 0.6;
-  margin-left: 12px;
+  font-size: var(--type-11);
+  opacity: 1;
+  margin-left: var(--spacing-3);
+  color: var(--ink-muted);
 }
 .project-manager-tools,
 .project-create,
@@ -78,8 +80,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin: 20px 36px;
+  gap: var(--spacing-3);
+  margin: var(--spacing-5) var(--spacing-9);
 }
 .project-manager-tools input {
   min-width: 280px;
@@ -89,38 +91,39 @@
   min-width: 220px;
 }
 .project-summary {
-  font-size: 13px;
+  font-size: var(--type-13);
 }
 .project-summary p {
   margin: 0;
 }
 .project-summary p:last-child {
   flex-basis: 100%;
-  opacity: 0.7;
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .project-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 22px;
-  padding: 16px 36px 32px;
+  padding: var(--spacing-4) var(--spacing-9) var(--spacing-8);
 }
 .project-card {
-  border: 1px solid var(--project-border, #dfcdd4);
-  border-radius: 14px;
-  padding: 12px;
-  background: var(--project-panel, #fffdfa);
+  border: 1px solid var(--project-border);
+  border-radius: var(--radius-14);
+  padding: var(--spacing-3);
+  background: var(--project-panel);
 }
 .project-card.current {
-  outline: 2px solid #823950;
+  outline: 2px solid var(--focus-ring);
 }
 .project-cover {
   aspect-ratio: 16/9;
   background: linear-gradient(
     140deg,
-    var(--project-selected, #edcfda),
-    var(--project-bg, #faf5ef)
+    var(--project-selected),
+    var(--project-bg)
   );
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,11 +143,12 @@
 .project-card h2 {
   overflow-wrap: anywhere;
   font-size: 18px;
-  margin: 14px 0 8px;
+  margin: 14px 0 var(--spacing-2);
 }
 .project-card p {
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: var(--type-12);
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .project-card-actions {
   display: flex;
@@ -152,43 +156,44 @@
   gap: 6px;
 }
 .project-card-actions button {
-  font-size: 12px;
+  font-size: var(--type-12);
   padding: 7px 10px;
 }
 .project-details {
-  margin: 0 36px 30px;
-  padding: 20px;
-  background: var(--project-panel, #fffdfa);
-  border: 1px solid var(--project-border, #dfcdd4);
-  border-radius: 12px;
-  font-size: 13px;
+  margin: 0 var(--spacing-9) 30px;
+  padding: var(--spacing-5);
+  background: var(--project-panel);
+  border: 1px solid var(--project-border);
+  border-radius: var(--radius-2xl);
+  font-size: var(--type-13);
   overflow-wrap: anywhere;
 }
 .project-error {
-  color: var(--project-error, #a4364c);
-  background: var(--project-panel, #fffdfa);
-  padding: 14px 20px;
-  border: 1px solid #bb6b7e;
-  border-radius: 8px;
-  margin: 16px 36px;
+  color: var(--project-error);
+  background: var(--project-panel);
+  padding: 14px var(--spacing-5);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+  margin: var(--spacing-4) var(--spacing-9);
 }
 .project-empty {
-  margin: 30px 36px;
+  margin: 30px var(--spacing-9);
 }
 .notes-toolbar {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 36px;
-  border-bottom: 1px solid var(--project-border, #e6d8dc);
+  padding: 18px var(--spacing-9);
+  border-bottom: 1px solid var(--project-border);
 }
 .notes-toolbar input {
   flex: 1;
   max-width: 780px;
 }
 .notes-toolbar span {
-  font-size: 12px;
-  opacity: 0.65;
+  font-size: var(--type-12);
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .notes-layout {
   display: grid;
@@ -208,31 +213,33 @@
   overflow-wrap: anywhere;
 }
 .notes-layout nav h3 {
-  padding: 12px;
-  font-size: 12px;
+  padding: var(--spacing-3);
+  font-size: var(--type-12);
   text-transform: uppercase;
-  opacity: 0.65;
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .notes-main {
-  padding: 24px 32px;
+  padding: var(--spacing-6) var(--spacing-8);
   min-width: 0;
 }
 .notes-main > h2 {
-  font-size: 12px;
+  font-size: var(--type-12);
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: 1;
   margin: 26px 0 15px;
+  color: var(--ink-muted);
 }
 .note-composer {
   max-width: 680px;
-  margin: 0 auto 32px;
+  margin: 0 auto var(--spacing-8);
   display: flex;
-  padding: 4px;
-  border: 1px solid var(--project-border, #d9c8ce);
-  box-shadow: 0 3px 12px #402c3a12;
-  border-radius: 10px;
-  background: var(--project-panel, #fffdfa);
+  padding: var(--spacing-1);
+  border: 1px solid var(--project-border);
+  box-shadow: var(--shadow-md);
+  border-radius: var(--radius-xl);
+  background: var(--project-panel);
 }
 .note-composer button {
   border: 0;
@@ -245,20 +252,20 @@
 }
 .note-cards {
   columns: 260px;
-  column-gap: 16px;
+  column-gap: var(--spacing-4);
 }
 .note-card {
   break-inside: avoid;
-  margin: 0 0 16px;
-  border: 1px solid var(--project-border, #d6c4cb);
-  border-radius: 12px;
+  margin: 0 0 var(--spacing-4);
+  border: 1px solid var(--project-border);
+  border-radius: var(--radius-2xl);
   overflow: hidden;
 }
 .keep-notes-page .note-card-content {
   display: block;
   position: relative;
   width: 100%;
-  padding: 20px;
+  padding: var(--spacing-5);
   text-align: left;
   border: 0;
   border-radius: 0;
@@ -267,7 +274,7 @@
 .note-card-content h3 {
   font-size: 17px;
   font-weight: 600;
-  margin: 0 18px 12px 0;
+  margin: 0 18px var(--spacing-3) 0;
   overflow-wrap: anywhere;
 }
 .note-card-content p {
@@ -275,7 +282,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.6;
-  font-size: 14px;
+  font-size: var(--type-14);
 }
 .note-pin {
   position: absolute;
@@ -285,11 +292,11 @@
 .note-card-content ul {
   list-style: none;
   padding: 0;
-  margin: 12px 0 0;
-  font-size: 14px;
+  margin: var(--spacing-3) 0 0;
+  font-size: var(--type-14);
 }
 .note-card-content li {
-  margin: 8px 0;
+  margin: var(--spacing-2) 0;
   overflow-wrap: anywhere;
 }
 .checked {
@@ -305,14 +312,14 @@
 }
 .note-card-actions button,
 .note-labels button {
-  font-size: 11px;
+  font-size: var(--type-11);
   padding: 5px 7px;
   background: transparent;
   border-color: transparent;
 }
 .keep-notes-page .note-labels button {
   border-radius: 20px;
-  background: #71606b16;
+  background: var(--panel);
 }
 .note-list {
   columns: 1;
@@ -321,8 +328,9 @@
 }
 .notes-empty {
   text-align: center;
-  padding: 80px 20px;
-  opacity: 0.6;
+  padding: 80px var(--spacing-5);
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .notes-empty > span {
   font-size: 60px;
@@ -333,30 +341,30 @@
     serif;
 }
 .notes-empty p {
-  font-size: 14px;
+  font-size: var(--type-14);
 }
 .note-editor-backdrop {
   position: fixed;
   inset: 0;
-  background: #17101877;
-  z-index: 230;
+  background: var(--backdrop);
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--spacing-6);
 }
 .note-editor,
 .note-delete {
   width: min(650px, 95vw);
   max-height: 90vh;
   overflow: auto;
-  border: 1px solid var(--project-border, #d5bec8);
-  border-radius: 14px;
+  border: 1px solid var(--project-border);
+  border-radius: var(--radius-14);
   padding: 22px;
-  box-shadow: 0 20px 70px #0003;
+  box-shadow: var(--shadow-md);
 }
 .note-delete {
-  background: var(--project-panel, #fffdfa);
+  background: var(--project-panel);
 }
 .note-editor-heading {
   display: flex;
@@ -366,7 +374,7 @@
 .note-editor-heading input {
   flex: 1;
   min-width: 0;
-  font-size: 20px;
+  font-size: var(--type-20);
   font-weight: 600;
 }
 .keep-notes-page .note-editor input,
@@ -379,13 +387,13 @@
   min-height: 190px;
   resize: vertical;
   line-height: 1.6;
-  margin: 12px 0;
+  margin: var(--spacing-3) 0;
   field-sizing: content;
   max-height: 45vh;
 }
 .note-checklist > div {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-2);
   align-items: center;
 }
 .note-checklist input:not([type="checkbox"]) {
@@ -394,10 +402,10 @@
 }
 .note-label-field {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-2);
   align-items: center;
-  font-size: 12px;
-  padding-top: 12px;
+  font-size: var(--type-12);
+  padding-top: var(--spacing-3);
 }
 .note-label-field input {
   flex: 1;
@@ -406,12 +414,13 @@
 .note-colors {
   border: 0;
   display: flex;
-  gap: 8px;
-  padding: 12px 0;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) 0;
 }
 .note-colors legend {
-  font-size: 12px;
-  opacity: 0.7;
+  font-size: var(--type-12);
+  opacity: 1;
+  color: var(--ink-muted);
 }
 .note-colors button {
   width: 30px;
@@ -421,17 +430,18 @@
 }
 .note-editor footer {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-2);
   align-items: center;
-  border-top: 1px solid var(--project-border, #d6c4cb);
+  border-top: 1px solid var(--project-border);
   padding-top: 14px;
 }
 .note-editor footer span {
   flex: 1;
-  font-size: 12px;
+  font-size: var(--type-12);
 }
+/* Saved note palette: keep these content colours independent of UI tokens. */
 .note-color-default {
-  background: var(--project-panel, #fffdfa) !important;
+  background: var(--project-panel) !important;
 }
 .note-color-rose {
   background: var(--note-rose, #f2dce4) !important;
@@ -454,24 +464,9 @@
 .note-color-gray {
   background: var(--note-gray, #e6e3e4) !important;
 }
-[data-ui-theme="dark"] .keep-notes-page {
-  --project-ink: #ede1e7;
-  --project-bg: #211f24;
-  --project-panel: #2c2930;
-  --project-border: #56505a;
-  --project-selected: #62434f;
-  --project-error: #ffafc3;
-  --note-rose: #633d4e;
-  --note-peach: #664735;
-  --note-yellow: #5d5431;
-  --note-mint: #354e43;
-  --note-blue: #344d62;
-  --note-lavender: #4d4165;
-  --note-gray: #444249;
-}
 .collage-brand .project-switch {
   font:
-    500 12px Inter,
+    500 var(--type-12) Inter,
     sans-serif;
   margin-top: 5px;
   padding: 5px 10px;
@@ -479,7 +474,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 @media (max-width: 900px) {
   .notes-layout {
@@ -498,17 +493,36 @@
   .project-create,
   .project-manager-tools,
   .project-summary {
-    margin: 16px 18px;
+    margin: var(--spacing-4) 18px;
   }
   .project-cards {
-    padding: 16px 18px;
+    padding: var(--spacing-4) 18px;
   }
 }
-
-html[data-ui-theme="dark"] .keep-notes-page {
-  --project-bg: #292929;
-  --project-ink: #eee;
-  --project-border: #666;
-  --project-panel: #3a3a3a;
-  --project-selected: #555;
+/* Saved note colours do not change with the interface theme. Their content ink
+   is paired with the fixed pastel palette, while toolbar buttons use UI ink. */
+:is(
+  .note-color-rose,
+  .note-color-peach,
+  .note-color-yellow,
+  .note-color-mint,
+  .note-color-blue,
+  .note-color-lavender,
+  .note-color-gray
+) {
+  --note-ink: #242424;
+  color: var(--note-ink);
+}
+.keep-notes-page button {
+  color: var(--ink);
+}
+.keep-notes-page :is(.note-card-content, .note-card-actions button) {
+  color: inherit;
+}
+.keep-notes-page .note-labels button {
+  color: var(--ink);
+}
+.note-editor :is(input, textarea)::placeholder {
+  color: inherit;
+  opacity: 1;
 }

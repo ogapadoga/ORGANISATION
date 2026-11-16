@@ -13,8 +13,8 @@
   z-index: 4;
   width: 2px;
   transform: translateX(-50%);
-  border-radius: 2px;
-  background: var(--section-ring, var(--tag-accent, #415c7c));
+  border-radius: var(--radius-xs);
+  background: var(--panel);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {

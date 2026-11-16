@@ -36,15 +36,14 @@ it("updates document theme immediately and cleans up on unmount", async () => {
   view.unmount();
   expect(document.documentElement.dataset.uiTheme).toBeUndefined();
 });
-it("dark column presentation retains exact saved swatches and restores exact light colours", () => {
+it("keeps saved section surfaces and ink identical across interface themes", () => {
   for (const colour of ["#FAD7CE", "#CBE8D8", "#112233"]) {
-    const dark = sectionStyle(colour, true, true);
-    expect(dark.background).not.toBe(colour);
-    expect(dark).toMatchObject({
-      "--section-colour": colour,
-      "--section-ink": "#e6e6e6",
-    });
-    expect(sectionStyle(colour, true, false).background).toBe(colour);
+    document.documentElement.dataset.uiTheme = "light";
+    const light = sectionStyle(colour, true);
+    document.documentElement.dataset.uiTheme = "dark";
+    expect(sectionStyle(colour, true)).toEqual(light);
+    expect(light.background).toBe(colour);
+    expect(light).toMatchObject({ "--section-colour": colour });
   }
 });
 it("Customise exposes accessible light/dark choices and only writes the theme preference", () => {

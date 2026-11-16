@@ -1,21 +1,122 @@
+/* Interface colours have one source of truth. Content palettes (saved section
+   colours, collection themes, notes, swatches and image pixels) are independent. */
 :root {
-  /* Reference-sampled colours */
+  color-scheme: light;
+  --canvas: #f5f5f5;
+  --app: #fafafa;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --rail: #f5f5f5;
+  --overlay: #ffffff;
+  --ink: #242424;
+  --ink-muted: #505050;
+  --ink-subtle: #595959;
+  --ink-inverse: #ffffff;
+  --line: #808080;
+  --line-strong: #606060;
+  --accent: #303030;
+  --accent-ink: #ffffff;
+  --hover: #ededed;
+  --selected: #e3e3e3;
+  --focus-ring: #415e80;
+  --danger: #9b2432;
+  --danger-ink: #ffffff;
+  --success: #226138;
+  --warning: #795000;
+  --backdrop: #00000080;
+  --grid: #80808030;
+  --selection-wash: #415e8030;
+
+  --shadow-sm: 0 2px 8px #00000008;
+  --shadow-md: 0 8px 28px #0000000d;
+  --shadow-lg: 0 18px 80px #00000026;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-5: 5px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-14: 14px;
+  --radius-gallery: 17px;
+  --radius-pill: 999px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-7: 28px;
+  --spacing-8: 32px;
+  --spacing-9: 36px;
+  --spacing-10: 40px;
+  --spacing-11: 44px;
+  --spacing-12: 48px;
+  --type-11: 11px;
+  --type-12: 12px;
+  --type-13: 13px;
+  --type-14: 14px;
+  --type-16: 16px;
+  --type-20: 20px;
+  --type-28: 28px;
+  --type-40: 40px;
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-rail: 20;
+  --z-popover: 50;
+  --z-overlay: 210;
+  --z-modal: 230;
+  --z-toast: 300;
+
+  /* Compatibility names resolve through the semantic layer in both themes. */
+  --v2-paper: var(--app);
+  --v2-panel: var(--panel);
+  --v2-rail: var(--rail);
+  --v2-ink: var(--ink);
+  --v2-muted: var(--ink-muted);
+  --v2-line: var(--line);
+  --v2-accent: var(--accent);
+  --v2-wash: var(--selected);
+  --org-background: var(--app);
+  --org-page-bg: var(--app);
+  --org-ink: var(--ink);
+  --org-muted-ink: var(--ink-muted);
+  --org-gold: var(--accent);
+  --org-fine-border: var(--line);
+  --org-hover-wash: var(--hover);
+  --org-selection-ring: var(--focus-ring);
+  --ui-canvas: var(--canvas);
+  --ui-app: var(--app);
+  --ui-panel: var(--panel);
+  --ui-control: var(--raised);
+  --ui-hover: var(--hover);
+  --ui-selected: var(--selected);
+  --ui-border: var(--line);
+  --ui-text: var(--ink);
+  --ui-muted: var(--ink-muted);
+  --bg-app: var(--app);
+  --bg-sidebar: var(--rail);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --accent-slate: var(--accent);
+  --border-subtle: var(--line);
+  --shadow-panel: var(--shadow-sm);
+  --project-ink: var(--ink);
+  --project-bg: var(--app);
+  --project-panel: var(--panel);
+  --project-border: var(--line);
+  --project-selected: var(--selected);
+  --project-error: var(--danger);
+
+  /* Content defaults and existing geometry are deliberately theme-independent. */
+  --content-folder-cue: #df4444;
   --org-blush: #fee7ef;
   --org-powder: #d8eefe;
   --org-cream: #fdeeca;
-  --org-gold: #af955d;
-  --org-background: #f7f2f2;
-  --org-panel-radius: 14px;
-  --org-photo-radius: 2px;
+  --org-panel-radius: var(--radius-14);
+  --org-photo-radius: var(--radius-xs);
   --org-panel-gap: 14px;
-  --org-outer-gutter: 24px;
-
-  --org-ink: #232126;
-  --org-muted-ink: #77717a;
-  --org-fine-border: rgba(30, 28, 29, 0.18);
-  --org-hover-wash: rgba(255, 255, 255, 0.22);
-  --org-selection-ring: rgba(116, 91, 42, 0.55);
-
+  --org-outer-gutter: var(--spacing-6);
   --org-heading-weight: 700;
   --org-font-heading: var(--org-font-display);
   --org-font-display: "League Spartan Variable", sans-serif;
@@ -29,6 +130,37 @@
 
   --org-fast: 140ms;
   --org-normal: 210ms;
+}
+
+:root[data-ui-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #1c1c1c;
+  --app: #242424;
+  --panel: #2c2c2c;
+  --raised: #333333;
+  --rail: #202020;
+  --overlay: #303030;
+  --ink: #f4f4f4;
+  --ink-muted: #d0d0d0;
+  --ink-subtle: #bcbcbc;
+  --ink-inverse: #242424;
+  --line: #959595;
+  --line-strong: #b8b8b8;
+  --accent: #dedede;
+  --accent-ink: #242424;
+  --hover: #3a3a3a;
+  --selected: #414141;
+  --focus-ring: #afc9e8;
+  --danger: #ffb2b8;
+  --danger-ink: #331016;
+  --success: #98d9ac;
+  --warning: #f0cf82;
+  --backdrop: #000000a0;
+  --grid: #95959530;
+  --selection-wash: #afc9e830;
+  --shadow-sm: 0 2px 8px #00000030;
+  --shadow-md: 0 8px 28px #00000050;
+  --shadow-lg: 0 18px 80px #00000070;
 }
 
 html,

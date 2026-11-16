@@ -6,12 +6,12 @@
   border-radius: inherit;
   background: linear-gradient(
     to right,
-    rgb(223 68 68 / 38%) 0%,
-    rgb(223 68 68 / 14%) 8%,
+    color-mix(in srgb, var(--content-folder-cue) 38%, transparent) 0%,
+    color-mix(in srgb, var(--content-folder-cue) 14%, transparent) 8%,
     transparent 23%,
     transparent 77%,
-    rgb(223 68 68 / 14%) 92%,
-    rgb(223 68 68 / 38%) 100%
+    color-mix(in srgb, var(--content-folder-cue) 14%, transparent) 92%,
+    color-mix(in srgb, var(--content-folder-cue) 38%, transparent) 100%
   );
 }
 

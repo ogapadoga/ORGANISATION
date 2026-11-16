@@ -9,7 +9,6 @@ import {
 import { usePortraitInsertion } from "../features/portrait-drag/usePortraitInsertion";
 import { PortraitDragContext } from "../features/portrait-drag/PortraitDragContext";
 import { useSelectionGrid } from "../features/workspace/useSelectionGrid";
-import { UiThemeContext } from "../features/customise/uiTheme";
 import { TagContext } from "../features/tags/TagContext";
 import type { Portrait, Section } from "../types/domain";
 import { PortraitCard, type CardProps } from "./PortraitCard";
@@ -80,7 +79,6 @@ export function SectionColumn({
 }: Props) {
   const tags = useContext(TagContext);
   const drag = useContext(PortraitDragContext);
-  const theme = useContext(UiThemeContext);
   const scroll = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState({
     width: 480,
@@ -287,7 +285,7 @@ export function SectionColumn({
       data-section-id={s.id}
       className="section"
       hidden={hidden}
-      style={sectionStyle(s.color, true, theme === "dark") as CSSProperties}
+      style={sectionStyle(s.color, true) as CSSProperties}
       onContextMenu={(event) => {
         if ((event.target as HTMLElement).closest(".portrait")) return;
         event.preventDefault();

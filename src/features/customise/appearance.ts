@@ -98,33 +98,9 @@ function contrast(first: string, second: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-// Light mode renders the saved colour exactly, choosing contrasting ink.
-// Dark mode uses a presentation tint while keeping the original swatch intact.
-export function sectionStyle(
-  colour: string,
-  editorial = false,
-  dark = false,
-): CSSProperties {
+// Saved content colours are identical in both interface themes.
+export function sectionStyle(colour: string, editorial = false): CSSProperties {
   const hex = validHex(colour) ? colour : "#F5EEDB";
-  if (dark) {
-    const surface =
-      "#" +
-      [1, 3, 5]
-        .map((i) =>
-          Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.09 + 48 * 0.91)
-            .toString(16)
-            .padStart(2, "0"),
-        )
-        .join("");
-    return {
-      background: surface,
-      "--section-colour": hex,
-      "--section-ink": "#e6e6e6",
-      "--section-muted": "#b8b8b8",
-      "--section-ring": "#afc9e8",
-      "--section-chip-background": "#454545",
-    } as CSSProperties;
-  }
   const light = luminance(hex) > 0.179;
   // The old black/white threshold is insufficient for navy text on mid-tones.
   const ink = editorial
@@ -144,6 +120,9 @@ export function sectionStyle(
     "--section-colour": hex,
     "--section-ink": ink,
     "--section-muted": muted,
+    "--section-edit-ink": ["#a32936", "#ffb2b8", ink].find(
+      (candidate) => contrast(candidate, hex) >= 4.5,
+    ),
     "--section-ring": editorial
       ? contrast("#415e80", hex) >= 3
         ? "#415e80"

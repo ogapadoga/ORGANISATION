@@ -1,6 +1,5 @@
-import { useContext, useRef, type PointerEvent } from "react";
+import { useRef, type PointerEvent } from "react";
 import type { PortraitCanvasController } from "../portrait-size/usePortraitCanvas";
-import { UiThemeContext } from "../customise/uiTheme";
 import { sectionStyle } from "../customise/appearance";
 import { clippedView, mapPoint } from "./geometry";
 import "./navigator.css";
@@ -30,7 +29,6 @@ export function CanvasNavigator({
   worldWidth: number;
   options: NavigatorOptions;
 }) {
-  const theme = useContext(UiThemeContext);
   const pointer = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const { galleryRef, viewport, scale, planeHeight: worldHeight } = controller;
   const gallery = galleryRef.current;
@@ -176,9 +174,7 @@ export function CanvasNavigator({
             y={0}
             width={section.width}
             height={worldHeight}
-            fill={String(
-              sectionStyle(section.color, true, theme === "dark").background,
-            )}
+            fill={String(sectionStyle(section.color, true).background)}
             stroke="currentColor"
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
