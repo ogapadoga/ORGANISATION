@@ -40,7 +40,14 @@ export function ColumnColourPicker({
       "[aria-pressed=true], .column-palette-swatch",
     )?.focus({ preventScroll: true });
     window.addEventListener("resize", position);
-    return () => window.removeEventListener("resize", position);
+    document.addEventListener("scroll", position, true);
+    const observer = new ResizeObserver(position);
+    observer.observe(el);
+    return () => {
+      window.removeEventListener("resize", position);
+      document.removeEventListener("scroll", position, true);
+      observer.disconnect();
+    };
   }, [open]);
   const choose = (colour: string) => {
     setDraft(null);

@@ -1,4 +1,10 @@
-import { useId, useRef, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Icon } from "./Icon";
 export function ColumnMenu({
   name,
@@ -10,6 +16,35 @@ export function ColumnMenu({
   const id = useId(),
     panel = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const menu = panel.current;
+    if (!open || !menu) return;
+    const place = () => {
+      const anchor = trigger.current?.getBoundingClientRect();
+      if (!anchor) return;
+      const gap = parseFloat(
+        getComputedStyle(menu).getPropertyValue("--spacing-2"),
+      );
+      const { width, height } = menu.getBoundingClientRect();
+      const top =
+        anchor.bottom + gap + height <= innerHeight - gap
+          ? anchor.bottom + gap
+          : anchor.top - height - gap;
+      menu.style.left = `${Math.max(gap, Math.min(anchor.right - width, innerWidth - width - gap))}px`;
+      menu.style.top = `${Math.max(gap, Math.min(top, innerHeight - height - gap))}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(menu);
+    window.addEventListener("resize", place);
+    document.addEventListener("scroll", place, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+      document.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
   return (
     <>
       <button
@@ -18,13 +53,6 @@ export function ColumnMenu({
         aria-label={`Section actions for ${name}`}
         title={`Section actions for ${name}`}
         popoverTarget={id}
-        onClick={() => {
-          const rect = trigger.current?.getBoundingClientRect();
-          if (rect && panel.current) {
-            panel.current.style.left = `${Math.max(8, Math.min(rect.right - 260, innerWidth - 268))}px`;
-            panel.current.style.top = `${Math.min(rect.bottom + 8, innerHeight - 190)}px`;
-          }
-        }}
       >
         <Icon name="more" />
       </button>
@@ -32,6 +60,7 @@ export function ColumnMenu({
         ref={panel}
         id={id}
         popover="auto"
+        onToggle={(event) => setOpen(event.newState === "open")}
         className="column-menu"
         aria-label={`Column options for ${name}`}
       >
