@@ -449,9 +449,11 @@ export function SectionColumn({
                 ? "Try another name or a word from your notes."
                 : "Keep a portrait. Give its folder a familiar face."}
             </p>
-            {!query && <button onClick={onAdd}>+ Add portrait</button>}
             {!query && (
-              <button onClick={onImportImages}>Import JPGs or PNGs…</button>
+              <div className="button-row">
+                <button onClick={onAdd}>+ Add portrait</button>
+                <button onClick={onImportImages}>Import JPGs or PNGs…</button>
+              </div>
             )}
           </div>
         )}

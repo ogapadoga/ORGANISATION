@@ -47,18 +47,20 @@ export function PortraitFontControl({
           }
         }}
       />
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => input.current?.click()}
-      >
-        {busy ? "Loading font…" : "Upload font…"}
-      </button>
-      {saved && (
-        <button type="button" disabled={busy} onClick={() => onChange(null)}>
-          Use default font
+      <div className="button-row">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+        >
+          {busy ? "Loading font…" : "Upload font…"}
         </button>
-      )}
+        {saved && (
+          <button type="button" disabled={busy} onClick={() => onChange(null)}>
+            Use default font
+          </button>
+        )}
+      </div>
       <p>
         TTF or OTF, up to 5 MB. Uploading replaces the current portrait font.
         Included in catalogue backups.

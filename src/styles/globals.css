@@ -683,3 +683,13 @@ dialog.portrait-editor {
   border: 0;
   margin: var(--spacing-1) 0;
 }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.empty .button-row {
+  justify-content: center;
+}

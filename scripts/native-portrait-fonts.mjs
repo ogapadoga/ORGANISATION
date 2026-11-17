@@ -55,6 +55,27 @@ try {
           (await invoke("load_catalogue")).settings.portrait_name_font?.name,
       )
       .toBe(path.endsWith(".ttf") ? "Acceptance.ttf" : "Acceptance.otf");
+    const spacing = await page
+      .locator(".portrait-font-control .button-row")
+      .evaluate((el) => {
+        const [upload, reset] = [...el.querySelectorAll("button")].map(
+          (button) => button.getBoundingClientRect(),
+        );
+        return {
+          gap: reset.left - upload.right,
+          wrappedGap: reset.top - upload.bottom,
+        };
+      });
+    assert.ok(
+      spacing.gap >= 7.9 || spacing.wrappedGap >= 7.9,
+      "Font actions have a token gap, including when wrapped",
+    );
+    await page.screenshot({
+      path: join(
+        session.output,
+        path.endsWith(".ttf") ? "ttf-appearance.png" : "otf-appearance.png",
+      ),
+    });
     await nav("Catalogue").click();
     await expect
       .poll(() =>
