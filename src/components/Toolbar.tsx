@@ -226,7 +226,7 @@ export function Toolbar(p: ToolbarProps) {
             aria-label="Reset view"
             onClick={p.onResetView}
           >
-            <Icon name="fullscreen" size={18} />
+            <Icon name="home" size={18} />
           </button>
           <button
             title="Enter Zen Mode"

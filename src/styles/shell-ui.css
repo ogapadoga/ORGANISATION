@@ -395,6 +395,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.archive-shell .catalogue [data-name-lines="2"] .portrait-name {
+  line-height: 1.15;
+  white-space: normal;
+}
+.archive-shell .catalogue [data-name-lines="2"] .portrait-name > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .archive-shell .catalogue .portrait-name > span {
   font: inherit;
   display: block;

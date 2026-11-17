@@ -42,10 +42,13 @@ try {
     await page.reload();
     await page.getByRole("heading", { name: "Portrait catalogue." }).waitFor();
     await pause(500);
-    if (width < 1400)
-      await expect(
-        page.getByRole("button", { name: "Open Navigator" }),
-      ).toBeVisible();
+    // The Navigator starts collapsed; an explicit open is saved, so close it
+    // again before checking the launcher at each size.
+    const hide = page.getByRole("button", { name: "Hide Navigator" });
+    if (await hide.isVisible()) await hide.click();
+    await expect(
+      page.getByRole("button", { name: "Open Navigator" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Reset view", exact: true }).click();
     await pause(500);
     const geometry = await page.locator(".catalogue").evaluate((el) => {
@@ -94,8 +97,7 @@ try {
       });
     }
     await page.getByRole("switch", { name: "Dark mode" }).click();
-    if (width < 1400)
-      await page.getByRole("button", { name: "Open Navigator" }).click();
+    await page.getByRole("button", { name: "Open Navigator" }).click();
     const nav = await page
       .getByRole("complementary", { name: "Canvas Navigator" })
       .boundingBox();

@@ -35,7 +35,8 @@ export function Icon({
     | "info"
     | "trash"
     | "pin"
-    | "archive";
+    | "archive"
+    | "home";
   size?: number;
 }) {
   return (
@@ -83,6 +84,7 @@ export function Icon({
       {name === "fullscreen" && (
         <path d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6" />
       )}
+      {name === "home" && <path d="M3 11 12 3l9 8 M5 9.5V21h5v-6h4v6h5V9.5" />}
       {name === "close" && <path d="m6 6 12 12 M6 18 18 6" />}
       {name === "chevron" && <path d="m9 5 7 7-7 7" />}
       {name === "check" && <path d="m4 12 5 5L20 6" />}

@@ -284,6 +284,8 @@ export function SectionColumn({
       aria-label={s.name}
       data-section-id={s.id}
       className="section"
+      // Two 12px name lines fit the fixed 32px label row only near 100% zoom.
+      data-name-lines={canvasScale >= 0.95 ? 2 : 1}
       hidden={hidden}
       style={sectionStyle(s.color, true) as CSSProperties}
       onContextMenu={(event) => {

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Icon } from "../components/Icon";
 import { SectionColumn } from "../components/SectionColumn";
 import { Toolbar } from "../components/Toolbar";
@@ -10,7 +9,6 @@ import { catalogue } from "../services/catalogue";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
 import { PORTRAIT_ZOOM_BASE } from "../state/gridLayout";
 import { COLLAPSED_RAIL_WIDTH } from "./useAppActions";
-import { useWindowWidth } from "./useWindowWidth";
 
 import type { AppModel } from "./useAppModel";
 
@@ -80,15 +78,10 @@ export function CataloguePage({ model }: { model: AppModel }) {
     reviewPeople,
     openReview,
   } = model;
-  const windowWidth = useWindowWidth();
-  const [navigatorExpanded, setNavigatorExpanded] = useState<boolean | null>(
-    null,
-  );
-  const navigatorVisible =
-    (navigatorExpanded ?? windowWidth >= 1400) &&
-    data.settings.navigator_visible !== false;
+  // Start as the compact launcher so the panel never covers portraits on
+  // first open; an explicit Navigator choice is saved and respected.
+  const navigatorVisible = data.settings.navigator_visible === true;
   const toggleNavigator = () => {
-    setNavigatorExpanded(!navigatorVisible);
     persist({ navigator_visible: !navigatorVisible });
   };
   return (
