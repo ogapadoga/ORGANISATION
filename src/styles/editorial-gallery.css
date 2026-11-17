@@ -317,7 +317,7 @@
   gap: 6px;
   margin-top: var(--spacing-2);
   font: 400 var(--type-11)/1.2 var(--org-font-ui);
-  color: var(--section-ink);
+  color: var(--ink);
 }
 .photos-per-row-control label {
   display: inline-flex;
@@ -338,7 +338,7 @@
   font: inherit;
 }
 .photos-per-row-control input[aria-invalid="true"] {
-  border-color: var(--section-edit-ink, var(--danger));
+  border-color: var(--danger);
 }
 .photos-per-row-control button {
   min-height: 26px;

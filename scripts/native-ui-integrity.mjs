@@ -134,6 +134,42 @@ try {
           page.getByRole("textbox", { name: "Name", exact: true }),
         ).toBeFocused();
         await page.keyboard.press("Escape");
+        await page.locator(".section-menu-button").first().click();
+        const contrast = await page
+          .locator(".column-menu:popover-open")
+          .evaluate((el) => {
+            const luminance = (value) => {
+              const rgb = value
+                .match(/[0-9.]+/g)
+                .slice(0, 3)
+                .map(Number)
+                .map((v) => {
+                  v /= 255;
+                  return v <= 0.04045
+                    ? v / 12.92
+                    : ((v + 0.055) / 1.055) ** 2.4;
+                });
+              return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+            };
+            const ink = luminance(
+              getComputedStyle(el.querySelector("label")).color,
+            );
+            const background = luminance(getComputedStyle(el).backgroundColor);
+            return (
+              (Math.max(ink, background) + 0.05) /
+              (Math.min(ink, background) + 0.05)
+            );
+          });
+        assert.ok(
+          contrast >= 4.5,
+          `${prefix} column option label contrast ${contrast}`,
+        );
+        await geometry(`${prefix}-column-menu`);
+        if (scale === 1)
+          await page.screenshot({
+            path: join(session.output, `${prefix}-column-menu.png`),
+          });
+        await page.keyboard.press("Escape");
         await page.keyboard.press("Control+k");
         await geometry(`${prefix}-palette`);
         await page.keyboard.press("Escape");
