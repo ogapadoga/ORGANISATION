@@ -1,3 +1,4 @@
+import { usePortraitFont } from "../features/customise/portraitFont";
 import { ArchiveRail } from "../components/ArchiveRail";
 import { appearanceStyle } from "../features/customise/appearance";
 import { UiThemeContext } from "../features/customise/uiTheme";
@@ -49,6 +50,7 @@ export function AppShell({
     sideWidth,
     sidebarCollapsed,
   } = model;
+  const portraitNameFont = usePortraitFont(data.settings.portrait_name_font);
   return (
     <PowerContext.Provider value={power}>
       <PortraitDragProvider>
@@ -78,6 +80,7 @@ export function AppShell({
                       style={
                         {
                           ...appearanceStyle(data.settings),
+                          "--portrait-name-font": portraitNameFont,
                           "--archive-rail-width": `${sidebarCollapsed ? COLLAPSED_RAIL_WIDTH : sideWidth}px`,
                         } as import("react").CSSProperties
                       }

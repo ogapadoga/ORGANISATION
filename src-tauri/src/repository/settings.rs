@@ -53,6 +53,7 @@ pub(super) fn validate_value(key: &str, value: &Value) -> DbResult<()> {
         "appearance_heading_font" => value
             .as_str()
             .is_some_and(|v| ["spartan", "playfair", "tenez", "bodoni", "georgia"].contains(&v)),
+        "portrait_name_font" => valid_portrait_font(value),
         "appearance_body_font" => value
             .as_str()
             .is_some_and(|v| ["manrope", "inter", "segoe"].contains(&v)),
@@ -84,6 +85,48 @@ pub(super) fn validate_value(key: &str, value: &Value) -> DbResult<()> {
         return Err("Invalid catalogue setting.".into());
     }
     Ok(())
+}
+
+fn valid_portrait_font(value: &Value) -> bool {
+    use base64::Engine;
+    if value.is_null() {
+        return true;
+    }
+    let Some(font) = value.as_object() else {
+        return false;
+    };
+    let (Some(name), Some(data)) = (
+        font.get("name").and_then(Value::as_str),
+        font.get("data").and_then(Value::as_str),
+    ) else {
+        return false;
+    };
+    let lower = name.to_ascii_lowercase();
+    if font.len() != 2
+        || name.len() > 1024
+        || !(lower.ends_with(".ttf") || lower.ends_with(".otf"))
+        || data.len() > (5 * 1024 * 1024_usize).div_ceil(3) * 4
+    {
+        return false;
+    }
+    let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(data) else {
+        return false;
+    };
+    if bytes.len() < 12
+        || bytes.len() > 5 * 1024 * 1024
+        || ![&b"\0\x01\0\0"[..], &b"OTTO"[..], &b"true"[..]].contains(&&bytes[..4])
+    {
+        return false;
+    }
+    let tables = u16::from_be_bytes([bytes[4], bytes[5]]) as usize;
+    if tables == 0 || 12 + tables * 16 > bytes.len() {
+        return false;
+    }
+    bytes[12..12 + tables * 16].chunks_exact(16).all(|table| {
+        let offset = u32::from_be_bytes(table[8..12].try_into().unwrap()) as u64;
+        let length = u32::from_be_bytes(table[12..16].try_into().unwrap()) as u64;
+        offset + length <= bytes.len() as u64
+    })
 }
 
 fn is_hex_colour(value: &str) -> bool {
@@ -119,6 +162,41 @@ mod tests {
     use super::*;
     use crate::repository::Repository;
     use serde_json::json;
+
+    #[test]
+    fn portrait_font_rejects_invalid_data_and_preserves_saved_value() {
+        use base64::Engine;
+        let mut bytes = vec![0; 28];
+        bytes[..4].copy_from_slice(b"OTTO");
+        bytes[5] = 1;
+        let value = json!({"name":"Example.OTF", "data":base64::engine::general_purpose::STANDARD.encode(&bytes)});
+        assert!(validate_value("portrait_name_font", &value).is_ok());
+        assert!(validate_value("portrait_name_font", &json!(null)).is_ok());
+        for invalid in [
+            json!({"name":"bad.ttf","data":"bad"}),
+            json!({"name":"bad.woff","data":value["data"]}),
+            json!({"name":"bad.ttf","data":"AAEAAA=="}),
+        ] {
+            assert!(validate_value("portrait_name_font", &invalid).is_err());
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("db");
+        let mut db = Repository::open(&path).unwrap();
+        db.settings(
+            vec![],
+            [("portrait_name_font".into(), value.clone())].into(),
+        )
+        .unwrap();
+        drop(db);
+        assert_eq!(
+            Repository::open(&path)
+                .unwrap()
+                .snapshot()
+                .unwrap()
+                .settings["portrait_name_font"],
+            value
+        );
+    }
 
     #[test]
     fn scalar_limits_reject_wrong_types_and_preserve_each_inclusive_boundary() {

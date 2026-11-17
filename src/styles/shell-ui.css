@@ -390,7 +390,7 @@
 .archive-shell .catalogue .portrait-name {
   font: 400
     max(var(--type-12), calc(var(--type-12) / var(--canvas-scale, 1)))/1.3
-    var(--org-font-ui);
+    var(--portrait-name-font, var(--org-font-ui));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

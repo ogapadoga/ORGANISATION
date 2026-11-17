@@ -99,7 +99,8 @@ dialog.portrait-profile {
 }
 .profile-name {
   font:
-    700 italic var(--type-28)/1.25 "Woodford Bourne PRO",
+    700 italic var(--type-28)/1.25
+      var(--portrait-name-font, "Woodford Bourne PRO"),
     Inter,
     sans-serif;
   overflow-wrap: anywhere;

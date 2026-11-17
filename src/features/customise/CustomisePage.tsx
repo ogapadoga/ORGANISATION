@@ -1,3 +1,4 @@
+import { PortraitFontControl } from "./PortraitFontControl";
 import { PageHeader } from "../../components/PageHeader";
 import { useId, useState, type CSSProperties } from "react";
 import type { Section } from "../../types/domain";
@@ -269,6 +270,12 @@ export function CustomisePage({
           </section>
           <section aria-labelledby="font-heading">
             <h2 id="font-heading">Fonts</h2>
+            <PortraitFontControl
+              value={settings.portrait_name_font}
+              onChange={(font) =>
+                onChange({ portrait_name_font: font }, undefined, false)
+              }
+            />
             <p>Select the font used across titles, labels and UI text.</p>
             <div className="customise-fonts">
               <label>
