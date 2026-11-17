@@ -339,7 +339,10 @@
 .v2-tool-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
+  gap: var(--spacing-2);
+}
+.v2-tool-grid + .v2-tool-grid {
+  margin-top: var(--spacing-2);
 }
 .v2-tool-grid button {
   text-align: left;
