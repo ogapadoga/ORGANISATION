@@ -276,8 +276,8 @@
   container-type: inline-size;
   container-name: portrait-section;
   border-radius: var(--org-photo-radius);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-panel);
+  border: 1px solid transparent;
+  box-shadow: none;
 }
 .editorial-gallery .catalogue.zoom-canvas .section,
 .editorial-gallery .catalogue.zoom-canvas .portrait-photo {
