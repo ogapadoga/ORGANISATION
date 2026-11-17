@@ -35,3 +35,10 @@ The V2 verification guide and earlier release scripts are retained as historical
 `node scripts/native-notifications.mjs src-tauri/target/release/organisation-v3.exe` simulates a Boards read failure in a disposable native profile, checks persistent plain-language error notification and keyboard dismissal, and captures it in both themes.
 
 `node scripts/css-audit.mjs` audits CSS without npm packages; run its regression fixtures with `node --test scripts/css-audit.test.mjs`. `node scripts/native-css-consolidation.mjs src-tauri/target/release/organisation-v3.exe` checks the cascade replacements in a disposable native profile. See `docs/CSS-CONSOLIDATION-2026-11-16.md`.
+
+`node scripts/native-ui-integrity.mjs src-tauri/target/release/organisation-v3.exe`
+checks page/dialog/menu bounds in both themes at 1180x720 and 1520x940 with
+CDP device scale factors 1, 1.25, 1.5, 1.75 and 2. It also checks column menu
+resize containment, column colour picker scroll anchoring and rendered label
+contrast. It uses the same marked disposable V3 session and changes no Windows
+settings. See `docs/UI-INTEGRITY-AUDIT-2026-11-17.md` for audit coverage and limits.
