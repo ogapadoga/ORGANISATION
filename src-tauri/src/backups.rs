@@ -4,6 +4,7 @@
 mod archive;
 mod merge;
 mod portable_database;
+pub(crate) mod portrait;
 use archive::{
     sha256_reader, validate, ArchiveEntry, BackupManifest, FORMAT_VERSION, MAGIC, MAX_MANIFEST,
 };
@@ -268,7 +269,7 @@ fn extract(path: &Path, stage: &Path) -> DbResult<BackupManifest> {
         let mut limited = std::io::Read::by_ref(&mut input).take(entry.size);
         let copied = std::io::copy(&mut limited, &mut output)
             .map_err(|e| io_error("Unable to extract backup data", e))?;
-        if copied != entry.size {
+        if copied != entry.size || sha256_path(&destination)? != entry.sha256 {
             return Err("A backup file is incomplete.".into());
         }
         output

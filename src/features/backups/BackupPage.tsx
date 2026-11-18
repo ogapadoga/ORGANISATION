@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { backups, type BackupSummary, type RestoreResult } from "./service";
+import { PortraitRestore } from "./PortraitRestore";
 import "./backups.css";
 
 const date = (seconds: number) =>
@@ -37,6 +38,7 @@ export function BackupPage({
   const [mode, setMode] = useState<"replace" | "merge" | "roster">(
     laptop ? "roster" : "replace",
   );
+  const [single, setSingle] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [deleting, setDeleting] = useState<BackupSummary | null>(null);
   const [busy, setBusy] = useState("");
@@ -341,7 +343,28 @@ export function BackupPage({
           </section>
         </main>
       </div>
-      {selected && (
+      {selected && single && (
+        <PortraitRestore
+          path={selected.path}
+          beforeTransfer={beforeTransfer}
+          onClose={() => setSingle(false)}
+          onDone={async () => {
+            setSingle(false);
+            setSelected(null);
+            onNotice(
+              "Selected portrait details restored. A safety backup was saved.",
+              "success",
+            );
+            try {
+              await onRestored();
+              await refresh();
+            } catch (e) {
+              onNotice(userMessage(e), "error");
+            }
+          }}
+        />
+      )}
+      {selected && !single && (
         <Modal
           title="Restore preview"
           onClose={() => !busy && setSelected(null)}
@@ -387,6 +410,17 @@ export function BackupPage({
                 and show a missing image.
               </p>
             )}
+            <button
+              disabled={!!busy || !selected.portraitCount}
+              onClick={() =>
+                void run("Preparing portrait comparison…", async () => {
+                  await beforeTransfer?.();
+                  if (mounted.current) setSingle(true);
+                })
+              }
+            >
+              Restore one portrait…
+            </button>
             <fieldset disabled={!!busy}>
               <legend>Restore method</legend>
               {!laptop && (

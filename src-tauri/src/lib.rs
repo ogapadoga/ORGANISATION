@@ -126,6 +126,7 @@ pub fn run() {
                 "startup.recovery-required"
             });
             app.manage(events);
+            app.manage(backups::portrait::Previews::default());
             app.manage(commands::AppState {
                 db: std::sync::Mutex::new(db),
                 root,
@@ -203,6 +204,10 @@ pub fn run() {
             backups::export_backup,
             backups::inspect_backup,
             backups::verify_managed_backup,
+            backups::portrait::open_portrait_backup,
+            backups::portrait::inspect_backup_portrait,
+            backups::portrait::restore_backup_portrait,
+            backups::portrait::close_portrait_backup,
             backups::restore_backup,
             backups::delete_backup,
             backups::ensure_automatic_backup
