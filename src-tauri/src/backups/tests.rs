@@ -313,6 +313,72 @@ fn archive_round_trip_is_portable_and_detects_corruption() {
     assert!(validate(&archive, true).unwrap_err().contains("integrity"));
 }
 #[test]
+fn merging_foldered_collections_reuses_folder_names_and_keeps_local_placement() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("destination");
+    let stage = temp.path().join("stage");
+    fs::create_dir_all(root.join("thumbnails")).unwrap();
+    fs::create_dir_all(stage.join("media")).unwrap();
+    let mut source = Repository::open(&stage.join("catalogue.sqlite3")).unwrap();
+    let mut destination = Repository::open(&root.join("catalogue.sqlite3")).unwrap();
+    let tag = |name: &str| crate::tags::TagInput {
+        id: None,
+        name: name.into(),
+        description: String::new(),
+        theme_id: "minimal".into(),
+        overrides: Default::default(),
+        pinned: false,
+    };
+    source.conn.execute_batch("INSERT INTO collection_folders VALUES ('source','Editorial','editorial'),('empty','Empty','empty')").unwrap();
+    let imported = source
+        .save_tag_with_folder(tag("Import me"), Some("source"))
+        .unwrap();
+    source
+        .save_tag_with_folder(tag("Shared name"), Some("source"))
+        .unwrap();
+    destination
+        .conn
+        .execute_batch("INSERT INTO collection_folders VALUES ('local','EDITORIAL','editorial')")
+        .unwrap();
+    let existing = destination.save_tag(tag("Shared name")).unwrap();
+    drop(source);
+    let state = AppState {
+        db: std::sync::Mutex::new(Ok(destination)),
+        root,
+        crops: Default::default(),
+    };
+    for _ in 0..2 {
+        merge_restore(&state, &stage).unwrap();
+        state
+            .with_db(|db| {
+                let snapshot = db.tags_snapshot()?;
+                assert_eq!(snapshot.tags.len(), 2);
+                assert_eq!(snapshot.folders.len(), 2);
+                assert!(snapshot.folders.iter().any(|f| f.id == "empty"));
+                assert_eq!(
+                    snapshot
+                        .tags
+                        .iter()
+                        .find(|t| t.id == imported)
+                        .unwrap()
+                        .folder_id
+                        .as_deref(),
+                    Some("local")
+                );
+                assert!(snapshot
+                    .tags
+                    .iter()
+                    .find(|t| t.id == existing)
+                    .unwrap()
+                    .folder_id
+                    .is_none());
+                Ok(())
+            })
+            .unwrap();
+    }
+}
+
+#[test]
 fn version_four_archives_upgrade_without_changing_original_archive() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
@@ -331,7 +397,7 @@ fn version_four_archives_upgrade_without_changing_original_archive() {
     assert_eq!(
         conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        7
+        crate::repository::SCHEMA_VERSION
     );
     assert_eq!(sha256_path(&archive).unwrap(), digest);
 }

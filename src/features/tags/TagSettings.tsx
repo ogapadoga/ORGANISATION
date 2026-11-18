@@ -1,21 +1,27 @@
 import { userMessage } from "../../services/errors";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import {
   basicPresets,
   type Tag,
   type TagInput,
+  type CollectionFolder,
   type ThemePreset,
 } from "./types";
+import { runWorkspaceTask } from "../workspace/pending";
 import { tagsApi } from "./service";
 export function TagSettings({
   tag,
   presets,
+  folders = [],
+  initialFolder = "",
   onClose,
   onSaved,
 }: {
   tag: Tag | null;
   presets: ThemePreset[];
+  folders?: CollectionFolder[];
+  initialFolder?: string;
   onClose: () => void;
   onSaved: () => Promise<unknown>;
 }) {
@@ -29,6 +35,9 @@ export function TagSettings({
       pinned: false,
     },
   );
+  const original = useRef(tag).current;
+  const [folder, setFolder] = useState(tag?.folderId ?? initialFolder);
+  const [committed, setCommitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
@@ -44,8 +53,21 @@ export function TagSettings({
           setBusy(true);
           setError("");
           try {
-            await tagsApi.save(draft);
-            await onSaved();
+            await runWorkspaceTask(async () => {
+              if (!committed) {
+                const changed = folder !== (original?.folderId ?? "");
+                if (changed && original && draft === original)
+                  await tagsApi.moveToFolder(
+                    original.id,
+                    folder,
+                    original.folderId ?? null,
+                  );
+                else if (changed) await tagsApi.save(draft, folder);
+                else await tagsApi.save(draft);
+                setCommitted(true);
+              }
+              await onSaved();
+            });
             onClose();
           } catch (error) {
             setError(userMessage(error));
@@ -62,7 +84,7 @@ export function TagSettings({
             required
             maxLength={80}
             value={draft.name}
-            disabled={busy}
+            disabled={busy || committed}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           />
         </label>
@@ -71,17 +93,34 @@ export function TagSettings({
           <textarea
             maxLength={2000}
             value={draft.description}
-            disabled={busy}
+            disabled={busy || committed}
             onChange={(e) =>
               setDraft({ ...draft, description: e.target.value })
             }
           />
         </label>
+        {folders.length > 0 && (
+          <label>
+            Collection folder
+            <select
+              disabled={busy || committed}
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+            >
+              <option value="">Unfiled</option>
+              {folders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           Theme preset
           <select
             value={draft.themeId}
-            disabled={busy}
+            disabled={busy || committed}
             onChange={(e) =>
               setDraft({ ...draft, themeId: e.target.value, overrides: {} })
             }
@@ -102,7 +141,7 @@ export function TagSettings({
           <input
             type="checkbox"
             checked={draft.pinned}
-            disabled={busy}
+            disabled={busy || committed}
             onChange={(e) => setDraft({ ...draft, pinned: e.target.checked })}
           />
           Pin to the top of Collections
@@ -117,7 +156,13 @@ export function TagSettings({
             Cancel
           </button>
           <button className="primary" disabled={busy || !draft.name.trim()}>
-            {busy ? "Saving…" : tag ? "Save collection" : "Create collection"}
+            {busy
+              ? "Saving…"
+              : committed
+                ? "Retry refresh"
+                : tag
+                  ? "Save collection"
+                  : "Create collection"}
           </button>
         </div>
       </form>

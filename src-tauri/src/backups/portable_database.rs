@@ -88,7 +88,7 @@ pub(super) fn absolute_database(path: &Path, root: &Path) -> DbResult<()> {
     let version: i64 = conn
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(|e| io_error("Unable to inspect the restored catalogue", e))?;
-    if version > 7 {
+    if version > crate::repository::SCHEMA_VERSION {
         return Err("This backup was created by a newer ORGANISATION version.".into());
     }
     let tx = conn

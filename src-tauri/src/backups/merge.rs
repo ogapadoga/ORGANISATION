@@ -125,10 +125,11 @@ fn merge_tags(
     tx: &Transaction<'_>,
     path_map: &HashMap<String, String>,
 ) -> DbResult<HashMap<String, String>> {
+    let folder_ids = crate::collection_folders::merge(source, tx)?;
     let mut tag_map = HashMap::new();
     {
         let mut statement = source
-            .prepare("SELECT id,name,name_key,slug,description,theme_id,overrides_json,pinned,sort_order,created_at,updated_at FROM tags ORDER BY sort_order")
+            .prepare("SELECT id,name,name_key,slug,description,theme_id,overrides_json,pinned,sort_order,created_at,updated_at,folder_id FROM tags LEFT JOIN collection_folder_members ON tag_id=id ORDER BY sort_order")
             .map_err(|error| io_error("Unable to read backup tags", error))?;
         let rows = statement
             .query_map([], |r| {
@@ -144,6 +145,7 @@ fn merge_tags(
                     r.get::<_, i64>(8)?,
                     r.get::<_, String>(9)?,
                     r.get::<_, String>(10)?,
+                    r.get::<_, Option<String>>(11)?,
                 ))
             })
             .map_err(|e| io_error("Unable to read backup tags", e))?;
@@ -160,10 +162,11 @@ fn merge_tags(
                 order,
                 created,
                 updated,
+                folder,
             ) = row.map_err(|e| io_error("Unable to read a backup tag", e))?;
             let existing: Option<String> = tx
                 .query_row(
-                    "SELECT id FROM tags WHERE id=?1 OR name_key=?2",
+                    "SELECT id FROM tags WHERE id=?1 OR name_key=?2 ORDER BY (id=?1) DESC LIMIT 1",
                     params![id, key],
                     |r| r.get(0),
                 )
@@ -171,23 +174,32 @@ fn merge_tags(
                 .map_err(|e| io_error("Unable to compare tags", e))?;
             let target = existing.unwrap_or_else(|| id.clone());
             if target == id {
-                tx.execute(
-                    "INSERT OR IGNORE INTO tags VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
-                    params![
-                        id,
-                        name,
-                        key,
-                        slug,
-                        description,
-                        theme,
-                        crate::tools::remap_background(&overrides, path_map)?,
-                        pinned,
-                        order,
-                        created,
-                        updated
-                    ],
-                )
-                .map_err(|e| io_error("Unable to merge a tag", e))?;
+                let inserted = tx
+                    .execute(
+                        "INSERT OR IGNORE INTO tags VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+                        params![
+                            id,
+                            name,
+                            key,
+                            slug,
+                            description,
+                            theme,
+                            crate::tools::remap_background(&overrides, path_map)?,
+                            pinned,
+                            order,
+                            created,
+                            updated
+                        ],
+                    )
+                    .map_err(|e| io_error("Unable to merge a tag", e))?;
+                if inserted == 1 {
+                    if let Some(folder) = folder {
+                        let destination = folder_ids
+                            .get(&folder)
+                            .ok_or("A backup collection references a missing folder.")?;
+                        crate::collection_folders::assign(tx, &id, destination)?;
+                    }
+                }
             }
             tag_map.insert(id, target);
         }

@@ -320,7 +320,7 @@ mod tests {
         let bytes = content(&state, &DiagnosticEvents::default()).unwrap();
         let json: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(json["health"]["ready"], true);
-        assert_eq!(json["health"]["schema"], 7);
+        assert_eq!(json["health"]["schema"], crate::repository::SCHEMA_VERSION);
         assert_eq!(json["build"]["buildId"], env!("ORGANISATION_BUILD_ID"));
         assert_eq!(
             json["build"]["sourceFingerprint"].as_str().unwrap().len(),

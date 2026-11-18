@@ -10,6 +10,60 @@ fn tag(name: &str) -> TagInput {
         pinned: false,
     }
 }
+#[test]
+fn old_collections_start_unfiled_and_folder_history_preserves_memberships() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("db");
+    let mut db = Repository::open(&path).unwrap();
+    let id = db.save_tag(tag("Spring")).unwrap();
+    let p = person(&mut db, 1);
+    db.assign_tags(vec![p], vec![id.clone()], MembershipMode::Add)
+        .unwrap();
+    db.conn.execute_batch("DROP TABLE collection_folder_members; DROP TABLE collection_folders; PRAGMA user_version=7;").unwrap();
+    drop(db);
+    let mut db = Repository::open(&path).unwrap();
+    let old = db.tags_snapshot().unwrap();
+    assert!(old.folders.is_empty());
+    assert!(old.tags[0].folder_id.is_none());
+    assert!(db
+        .save_tag_with_folder(tag("Cancelled"), Some("missing"))
+        .is_err());
+    db.conn
+        .execute(
+            "INSERT INTO collection_folders VALUES('editorial','Editorial','editorial')",
+            [],
+        )
+        .unwrap();
+    crate::history::scope(&mut db, "Move collection", |db| {
+        crate::collection_folders::assign(&db.conn, &id, "editorial")
+    })
+    .unwrap();
+    assert_eq!(
+        db.tags_snapshot().unwrap().tags[0].folder_id.as_deref(),
+        Some("editorial")
+    );
+    crate::history::scope(&mut db, "Remove folder", |db| {
+        db.conn
+            .execute("DELETE FROM collection_folders WHERE id='editorial'", [])
+            .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    assert!(db.tags_snapshot().unwrap().tags[0].folder_id.is_none());
+    crate::history::travel(&mut db, false).unwrap();
+    assert_eq!(
+        db.tags_snapshot().unwrap().tags[0].folder_id.as_deref(),
+        Some("editorial")
+    );
+    crate::history::travel(&mut db, true).unwrap();
+    let now = db.tags_snapshot().unwrap();
+    assert!(now.folders.is_empty());
+    assert_eq!(
+        serde_json::to_value(now).unwrap(),
+        serde_json::to_value(old).unwrap()
+    );
+}
+
 fn person(db: &mut Repository, index: usize) -> String {
     db.save(PortraitInput {
         id: None,

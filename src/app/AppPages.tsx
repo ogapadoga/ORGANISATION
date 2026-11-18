@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Notifications } from "../components/Notifications";
 import { BackupPage } from "../features/backups/BackupPage";
 import { BoardsPage } from "../features/boards/BoardsPage";
@@ -19,6 +20,7 @@ import { CataloguePage } from "./CataloguePage";
 import { DialogHost } from "./DialogHost";
 import type { AppModel } from "./useAppModel";
 export function AppPages({ model }: { model: AppModel }) {
+  const [collectionFolder, setCollectionFolder] = useState("all");
   const {
     setProfileId,
     keepNotes,
@@ -194,6 +196,8 @@ export function AppPages({ model }: { model: AppModel }) {
           />
         ) : (
           <TagsHub
+            folderScope={collectionFolder}
+            onFolderScope={setCollectionFolder}
             sections={sections}
             sort={String(data.settings.tags_hub_sort || "manual")}
             onSort={(sort) => persist({ tags_hub_sort: sort })}

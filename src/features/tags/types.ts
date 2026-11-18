@@ -1,4 +1,9 @@
+export interface CollectionFolder {
+  id: string;
+  name: string;
+}
 export interface Tag {
+  folderId?: string | null;
   id: string;
   name: string;
   slug: string;
@@ -17,6 +22,7 @@ export interface ThemePreset {
   overrides: Tag["overrides"];
 }
 export interface TagSnapshot {
+  folders?: CollectionFolder[];
   tags: Tag[];
   memberships: { portraitId: string; tagId: string; sortOrder: number }[];
   presets: ThemePreset[];

@@ -9,6 +9,8 @@ const TABLES: &[&str] = &[
     "portrait_crops",
     "tags",
     "portrait_tags",
+    "collection_folders",
+    "collection_folder_members",
     "portrait_trash",
     "custom_fields",
     "portrait_fields",

@@ -1,6 +1,7 @@
 mod backups;
 mod boards;
 mod bulk_delete;
+mod collection_folders;
 mod commands;
 mod compute;
 mod contact_sheet;
@@ -172,6 +173,9 @@ pub fn run() {
             sections::delete_section,
             tags::load_tags,
             tags::save_tag,
+            collection_folders::save_collection_folder,
+            collection_folders::remove_collection_folder,
+            collection_folders::move_collection_to_folder,
             tags::assign_tags,
             tags::delete_tag,
             tags::merge_tags,

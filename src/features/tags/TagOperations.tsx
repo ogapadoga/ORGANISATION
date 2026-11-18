@@ -93,12 +93,15 @@ export function TagOperations({
             try {
               if (operation === "merge") await tagsApi.merge(tag.id, target);
               else
-                await tagsApi.save({
-                  ...tag,
-                  id: null,
-                  name: name.trim(),
-                  pinned: false,
-                });
+                await tagsApi.save(
+                  {
+                    ...tag,
+                    id: null,
+                    name: name.trim(),
+                    pinned: false,
+                  },
+                  tag.folderId ?? undefined,
+                );
               await onSaved();
               onClose();
             } catch (e) {

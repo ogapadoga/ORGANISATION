@@ -2,7 +2,25 @@ import { invoke } from "@tauri-apps/api/core";
 import type { TagInput, TagSnapshot, Tag } from "./types";
 export const tagsApi = {
   load: () => invoke<TagSnapshot>("load_tags"),
-  save: (input: TagInput) => invoke<string>("save_tag", { input }),
+  save: (input: TagInput, folderId?: string) =>
+    invoke<string>("save_tag", {
+      input,
+      ...(folderId !== undefined && { folderId }),
+    }),
+  saveFolder: (id: string | null, name: string) =>
+    invoke<string>("save_collection_folder", { id, name }),
+  moveToFolder: (
+    tagId: string,
+    folderId: string,
+    previousFolderId: string | null,
+  ) =>
+    invoke<void>("move_collection_to_folder", {
+      tagId,
+      folderId,
+      previousFolderId,
+    }),
+  removeFolder: (id: string) =>
+    invoke<void>("remove_collection_folder", { id }),
   assign: (
     portraitIds: string[],
     tagIds: string[],

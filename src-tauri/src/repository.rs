@@ -3,6 +3,7 @@ mod settings;
 use crate::models::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
+pub const SCHEMA_VERSION: i64 = 8;
 pub type DbResult<T> = Result<T, String>;
 pub struct Repository {
     pub conn: Connection,
@@ -23,7 +24,7 @@ impl Repository {
         let version: i64 = conn
             .query_row("PRAGMA user_version", [], |r| r.get(0))
             .map_err(db_error)?;
-        if version > 7 {
+        if version > SCHEMA_VERSION {
             return Err("This catalogue was created by a newer ORGANISATION. Install that version to open it; no data was changed.".into());
         }
         if version < 1 {
@@ -148,6 +149,23 @@ impl Repository {
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/007_power_workflows.sql"))
+                .map_err(db_error)?;
+            tx.commit().map_err(db_error)?;
+        }
+        if version < 8 {
+            if version == 7 {
+                conn.backup(
+                    "main",
+                    path.with_extension(format!(
+                        "backup-v7-collections-{}.sqlite3",
+                        uuid::Uuid::new_v4()
+                    )),
+                    NO_PROGRESS,
+                )
+                .map_err(db_error)?;
+            }
+            let tx = conn.transaction().map_err(db_error)?;
+            tx.execute_batch(include_str!("../migrations/008_collection_folders.sql"))
                 .map_err(db_error)?;
             tx.commit().map_err(db_error)?;
         }

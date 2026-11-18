@@ -383,6 +383,7 @@ export function TagPage({
         <TagSettings
           tag={tag}
           presets={data.presets}
+          folders={data.folders}
           onClose={() => setEditing(false)}
           onSaved={onSaved}
         />

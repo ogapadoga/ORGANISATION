@@ -35,7 +35,7 @@ fn version_five_upgrade_preserves_catalogue_and_creates_readable_safety_backup()
         db.conn
             .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        7
+        crate::repository::SCHEMA_VERSION
     );
     let backups: Vec<_> = std::fs::read_dir(dir.path())
         .unwrap()

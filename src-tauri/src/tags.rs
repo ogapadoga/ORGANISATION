@@ -24,6 +24,7 @@ pub type Overrides = BTreeMap<String, Value>;
 #[derive(Clone, Serialize, Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Tag {
+    pub folder_id: Option<String>,
     pub id: String,
     pub name: String,
     pub slug: String,
@@ -63,6 +64,7 @@ pub struct TagMembership {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TagSnapshot {
+    pub folders: Vec<crate::collection_folders::Folder>,
     pub tags: Vec<Tag>,
     pub memberships: Vec<TagMembership>,
     pub presets: Vec<ThemePreset>,
@@ -251,7 +253,7 @@ pub fn change_memberships(
 }
 impl Repository {
     pub fn tags_snapshot(&self) -> DbResult<TagSnapshot> {
-        let mut stmt=self.conn.prepare("SELECT id,name,slug,description,theme_id,overrides_json,pinned,sort_order,created_at,updated_at FROM tags ORDER BY sort_order,id").map_err(db_error)?;
+        let mut stmt=self.conn.prepare("SELECT id,name,slug,description,theme_id,overrides_json,pinned,sort_order,created_at,updated_at,folder_id FROM tags LEFT JOIN collection_folder_members ON tag_id=id ORDER BY sort_order,id").map_err(db_error)?;
         let raw = stmt
             .query_map([], |r| {
                 Ok((
@@ -259,6 +261,7 @@ impl Repository {
                         id: r.get(0)?,
                         name: r.get(1)?,
                         slug: r.get(2)?,
+                        folder_id: r.get(10)?,
                         description: r.get(3)?,
                         theme_id: r.get(4)?,
                         overrides: BTreeMap::new(),
@@ -320,6 +323,7 @@ impl Repository {
             })
             .collect::<DbResult<Vec<_>>>()?;
         Ok(TagSnapshot {
+            folders: crate::collection_folders::list(&self.conn)?,
             tags,
             memberships,
             presets,
@@ -327,6 +331,13 @@ impl Repository {
         })
     }
     pub fn save_tag(&mut self, input: TagInput) -> DbResult<String> {
+        self.save_tag_with_folder(input, None)
+    }
+    pub fn save_tag_with_folder(
+        &mut self,
+        input: TagInput,
+        folder: Option<&str>,
+    ) -> DbResult<String> {
         let name = input.name.trim();
         if name.is_empty()
             || name.chars().count() > 80
@@ -368,10 +379,11 @@ impl Repository {
         }
         let json = serde_json::to_string(&input.overrides)
             .map_err(|_| "Unable to save theme.".to_string())?;
-        if let Some(id) = input.id {
-            existing(&self.conn, "tags", &id)?;
-            self.conn.execute("UPDATE tags SET name=?2,name_key=?3,description=?4,theme_id=?5,overrides_json=?6,pinned=?7,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",params![id,name,key,input.description,input.theme_id,json,input.pinned]).map_err(db_error)?;
-            Ok(id)
+        let tx = self.conn.transaction().map_err(db_error)?;
+        let saved = if let Some(id) = input.id {
+            existing(&tx, "tags", &id)?;
+            tx.execute("UPDATE tags SET name=?2,name_key=?3,description=?4,theme_id=?5,overrides_json=?6,pinned=?7,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",params![id,name,key,input.description,input.theme_id,json,input.pinned]).map_err(db_error)?;
+            id
         } else {
             let id = uuid::Uuid::new_v4().to_string();
             let slug = format!(
@@ -382,9 +394,14 @@ impl Repository {
                     .join("-"),
                 &id[..8]
             );
-            self.conn.execute("INSERT INTO tags SELECT ?1,?2,?3,?4,?5,?6,?7,?8,COALESCE(MAX(sort_order)+1,0),strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM tags",params![id,name,key,slug,input.description,input.theme_id,json,input.pinned]).map_err(db_error)?;
-            Ok(id)
+            tx.execute("INSERT INTO tags SELECT ?1,?2,?3,?4,?5,?6,?7,?8,COALESCE(MAX(sort_order)+1,0),strftime('%Y-%m-%dT%H:%M:%fZ','now'),strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM tags",params![id,name,key,slug,input.description,input.theme_id,json,input.pinned]).map_err(db_error)?;
+            id
+        };
+        if let Some(folder) = folder {
+            crate::collection_folders::assign(&tx, &saved, folder)?;
         }
+        tx.commit().map_err(db_error)?;
+        Ok(saved)
     }
     pub fn assign_tags(
         &mut self,
@@ -495,9 +512,16 @@ pub fn load_tags(state: tauri::State<AppState>) -> DbResult<TagSnapshot> {
     Ok(snapshot)
 }
 #[tauri::command]
-pub fn save_tag(state: tauri::State<AppState>, input: TagInput) -> DbResult<String> {
+pub fn save_tag(
+    state: tauri::State<AppState>,
+    input: TagInput,
+    folder_id: Option<String>,
+) -> DbResult<String> {
     validate_background_reference(&state.root, &input.overrides)?;
-    state.with_db(|db| db.save_tag(input))
+    state.with_db(|db| match folder_id {
+        Some(id) => db.save_tag_with_folder(input, Some(&id)),
+        None => db.save_tag(input),
+    })
 }
 #[tauri::command]
 pub fn assign_tags(

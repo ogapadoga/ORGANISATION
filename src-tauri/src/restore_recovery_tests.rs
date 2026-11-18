@@ -237,7 +237,7 @@ fn fresh_storage_and_repeated_real_startup_keep_the_expected_catalogue() {
             db.conn
                 .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
-            7
+            crate::repository::SCHEMA_VERSION
         );
     }
 }

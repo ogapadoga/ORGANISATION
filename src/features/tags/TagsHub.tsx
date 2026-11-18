@@ -10,12 +10,16 @@ import { TagAssignment } from "./TagAssignment";
 import { TagOperations } from "./TagOperations";
 import type { Portrait, Section } from "../../types/domain";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
+import { CollectionFolderDialog } from "./CollectionFolderDialog";
+import type { CollectionFolder } from "./types";
 import { TagSettings } from "./TagSettings";
 import { tagsApi } from "./service";
 import { type ChipVisibility, type Tag, type TagSnapshot } from "./types";
 export function TagsHub({
   data,
   sections,
+  folderScope,
+  onFolderScope,
   sort,
   onSort,
   people,
@@ -26,6 +30,8 @@ export function TagsHub({
   onVisibility,
 }: {
   sections: Section[];
+  folderScope: string;
+  onFolderScope: (id: string) => void;
   sort: string;
   onSort: (sort: string) => void;
   data: TagSnapshot;
@@ -78,7 +84,18 @@ export function TagsHub({
     }
   }
   const [pinned, setPinned] = useState(false);
-  const canOrder = !query.trim() && !pinned;
+  const [folderDialog, setFolderDialog] = useState<
+    CollectionFolder | null | undefined
+  >();
+  const folders = data.folders ?? [];
+  const folderNames = new Map(folders.map((f) => [f.id, f.name]));
+  const scope =
+    (folders.length > 0 && folderScope === "unfiled") ||
+    folderNames.has(folderScope)
+      ? folderScope
+      : "all";
+  const activeFolder = folders.find((f) => f.id === scope);
+  const canOrder = !query.trim() && !pinned && scope === "all";
   const [editing, setEditing] = useState<Tag | null | undefined>();
   const [deleting, setDeleting] = useState<Tag | null>(null);
   const [error, setError] = useState("");
@@ -92,6 +109,8 @@ export function TagsHub({
   const tags = data.tags
     .filter(
       (t) =>
+        (scope === "all" ||
+          (scope === "unfiled" ? !t.folderId : t.folderId === scope)) &&
         (!pinned || t.pinned) &&
         `${t.name} ${t.description}`
           .toLowerCase()
@@ -123,6 +142,7 @@ export function TagsHub({
           description="People can belong in more than one story."
           actions={
             <>
+              <button onClick={() => setFolderDialog(null)}>New folder</button>
               <button onClick={() => setPicking(true)}>Add people</button>
               <button className="primary" onClick={() => setEditing(null)}>
                 + Add collection
@@ -137,6 +157,28 @@ export function TagsHub({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          {folders.length > 0 && (
+            <label>
+              Browse folder
+              <select
+                value={scope}
+                onChange={(e) => onFolderScope(e.target.value)}
+              >
+                <option value="all">All collections</option>
+                <option value="unfiled">Unfiled</option>
+                {folders.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {activeFolder && (
+            <button onClick={() => setFolderDialog(activeFolder)}>
+              Manage folder
+            </button>
+          )}
           <label>
             Sort
             <select value={sort} onChange={(e) => onSort(e.target.value)}>
@@ -172,7 +214,9 @@ export function TagsHub({
             ? "Saving…"
             : canOrder
               ? "Drag a box to arrange your collections. Your order is saved automatically."
-              : "Clear search and turn off Pinned only to arrange all collections."}
+              : scope !== "all"
+                ? "Use All collections to change the manual order."
+                : "Clear search and turn off Pinned only to arrange all collections."}
         </p>
         {error && (
           <p className="error" role="alert">
@@ -257,6 +301,9 @@ export function TagsHub({
                   </h2>
                   <span>{counts.get(t.id) ?? 0} people</span>
                 </div>
+                {t.folderId && scope === "all" && (
+                  <small>{folderNames.get(t.folderId)}</small>
+                )}
                 <p>{t.description || "A collection waiting to take shape."}</p>
                 <div className="tag-card-actions">
                   {canOrder && (
@@ -362,13 +409,16 @@ export function TagsHub({
         {!tags.length && (
           <div className="tag-empty">
             <h2>
-              {data.tags.length
-                ? "No matching collections"
-                : "A new way to gather people"}
+              {activeFolder && !query && !pinned
+                ? "This folder is empty"
+                : data.tags.length
+                  ? "No matching collections"
+                  : "A new way to gather people"}
             </h2>
             <p>
-              Create a collection, assign people from any colour column, and
-              give the collection its own atmosphere.
+              {activeFolder
+                ? "Create a collection here, or edit an existing collection to move it into this folder."
+                : "Create a collection, assign people from any colour column, and give the collection its own atmosphere."}
             </p>
             <button onClick={() => setEditing(null)}>
               Create a collection
@@ -376,6 +426,16 @@ export function TagsHub({
           </div>
         )}
       </main>
+      {folderDialog !== undefined && (
+        <CollectionFolderDialog
+          folder={folderDialog}
+          onClose={() => setFolderDialog(undefined)}
+          onSaved={async (id) => {
+            await onSaved();
+            onFolderScope(id || "unfiled");
+          }}
+        />
+      )}
       {picking && (
         <PeoplePicker
           people={people}
@@ -420,6 +480,8 @@ export function TagsHub({
         <TagSettings
           tag={editing}
           presets={data.presets}
+          folders={folders}
+          initialFolder={activeFolder?.id}
           onClose={() => setEditing(undefined)}
           onSaved={onSaved}
         />
