@@ -137,6 +137,7 @@ pub fn run() {
             diagnostics::build_identity,
             diagnostics::save_diagnostics,
             power::power_load,
+            power::project_round_members,
             director::director_load,
             director::director_save,
             director::director_history,

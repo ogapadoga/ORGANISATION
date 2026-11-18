@@ -6,6 +6,8 @@ import { ConfirmButton } from "./ProfileExtras";
 import { MembershipPicker, PowerRoster } from "./PowerRoster";
 import { Modal } from "../../components/Modal";
 import type { Member } from "./types";
+import { ProjectRounds } from "./ProjectRounds";
+import { projectRoster } from "./rounds";
 import { RatingFields } from "./ReviewControls";
 export function ProjectsPanel({
   onProfile,
@@ -163,6 +165,11 @@ export function ProjectsPanel({
               </ConfirmButton>
             </div>
           </form>
+          <ProjectRounds
+            key={project.id}
+            project={project}
+            roster={projectRoster(members, byId)}
+          />
           {editing && (
             <MembershipPicker
               people={power.people}

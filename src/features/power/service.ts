@@ -1,7 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { PowerAction, PowerData, StorageReport } from "./types";
+import type {
+  PowerAction,
+  PowerData,
+  RoundMember,
+  StorageReport,
+} from "./types";
 export const powerApi = {
   load: () => invoke<PowerData>("power_load"),
+  roundMembers: (projectId: string, id: string) =>
+    invoke<RoundMember[]>("project_round_members", { projectId, id }),
   edit: (action: PowerAction) => invoke<string>("power_edit", { action }),
   scan: (root: string, sectionId: string, batchId: string | null) =>
     invoke<string>("power_scan", { root, sectionId, batchId }),

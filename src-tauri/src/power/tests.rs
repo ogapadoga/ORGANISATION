@@ -1,6 +1,66 @@
 use super::*;
 
 #[test]
+fn version_eight_round_upgrade_preserves_roster_and_snapshots_survive_edits() {
+    let temporary = tempfile::tempdir().unwrap();
+    let path = temporary.path().join("catalogue.sqlite3");
+    let mut db = Repository::open(&path).unwrap();
+    let first = person(&mut db);
+    let second = person(&mut db);
+    execute(
+        &mut db,
+        Action::AppendProjectSelection {
+            project_id: "project".into(),
+            new_name: Some("Casting".into()),
+            ids: vec![second.clone(), first.clone()],
+        },
+    )
+    .unwrap();
+    db.conn
+        .execute_batch("DROP TABLE project_rounds; PRAGMA user_version=8;")
+        .unwrap();
+    drop(db);
+    let mut db = Repository::open(&path).unwrap();
+    assert!(std::fs::read_dir(temporary.path()).unwrap().any(|p| p
+        .unwrap()
+        .file_name()
+        .to_string_lossy()
+        .contains("backup-v8-project-rounds")));
+    let save = || Action::SaveRound {
+        id: "round".into(),
+        project_id: "project".into(),
+        name: "Round one".into(),
+    };
+    crate::history::scope(&mut db, "Save round", |db| execute(db, save())).unwrap();
+    crate::history::travel(&mut db, false).unwrap();
+    assert!(rows(&db.conn, "project_rounds").unwrap().is_empty());
+    crate::history::travel(&mut db, true).unwrap();
+    db.conn
+        .execute("DELETE FROM portraits WHERE id=?1", [&second])
+        .unwrap();
+    db.conn
+        .execute(
+            "UPDATE project_people SET decision='reject',notes='new'",
+            [],
+        )
+        .unwrap();
+    execute(&mut db, save()).unwrap();
+    drop(db);
+    let db = Repository::open(&path).unwrap();
+    let rows = rows(&db.conn, "project_rounds").unwrap();
+    let frozen: Vec<RoundMember> =
+        serde_json::from_str(rows[0]["members_json"].as_str().unwrap()).unwrap();
+    assert_eq!(frozen.len(), 2);
+    assert_eq!(frozen[0].id, second);
+    assert_eq!(frozen[1].id, first);
+    assert_eq!(frozen[1].decision, "undecided");
+    assert_eq!(frozen[1].notes, "");
+    assert!(read_rows(&db.conn, "project_rounds", false).unwrap()[0]
+        .get("members_json")
+        .is_none());
+}
+
+#[test]
 fn selection_appends_once_and_preserves_project_member_details_and_order() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = Repository::open(&dir.path().join("db")).unwrap();

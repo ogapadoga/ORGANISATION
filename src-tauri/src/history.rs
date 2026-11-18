@@ -23,6 +23,7 @@ const TABLES: &[&str] = &[
     "portrait_links",
     "portrait_reviews",
     "project_people",
+    "project_rounds",
     "smart_rooms",
 ];
 #[cfg(test)]

@@ -10,6 +10,18 @@ export interface Project {
   name: string;
   notes: string;
 }
+export interface ProjectRound {
+  id: string;
+  project_id: string;
+  name: string;
+}
+export interface RoundMember {
+  id: string;
+  name: string;
+  rating: number;
+  decision: Decision;
+  notes: string;
+}
 export interface Member extends Review {
   project_id: string;
   position: number;
@@ -74,6 +86,7 @@ export interface Colour {
 }
 export interface PowerData {
   projects: Project[];
+  project_rounds: ProjectRound[];
   portrait_photos: AlbumPhoto[];
   portrait_links: FolderLink[];
   portrait_reviews: Review[];
@@ -85,6 +98,7 @@ export interface PowerData {
 }
 export const emptyPower: PowerData = {
   projects: [],
+  project_rounds: [],
   portrait_photos: [],
   portrait_links: [],
   portrait_reviews: [],
@@ -131,6 +145,7 @@ export type PowerAction =
       decision: Decision;
       notes: string;
     }
+  | { kind: "saveRound"; id: string; projectId: string; name: string }
   | { kind: "project"; id: string | null; name: string; notes: string }
   | {
       kind:

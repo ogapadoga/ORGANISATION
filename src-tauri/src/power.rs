@@ -19,6 +19,7 @@ pub const TABLES: &[&str] = &[
     "portrait_links",
     "portrait_reviews",
     "project_people",
+    "project_rounds",
     "smart_rooms",
 ];
 pub const EXTRA_TABLES: &[&str] = &["intake_batches", "intake_entries", "image_colours"];
@@ -59,6 +60,9 @@ pub async fn power_open_link(app: tauri::AppHandle, id: String) -> DbResult<()> 
     .map_err(|_| "Folder opening interrupted.")?
 }
 pub fn rows(conn: &Connection, table: &str) -> DbResult<Vec<Value>> {
+    read_rows(conn, table, true)
+}
+fn read_rows(conn: &Connection, table: &str, include_snapshots: bool) -> DbResult<Vec<Value>> {
     if !TABLES.contains(&table) && !EXTRA_TABLES.contains(&table) {
         return Err("Unknown workflow table.".into());
     }
@@ -77,6 +81,7 @@ pub fn rows(conn: &Connection, table: &str) -> DbResult<Vec<Value>> {
     }
     let fields = names
         .iter()
+        .filter(|n| include_snapshots || n.as_str() != "members_json")
         .map(|n| format!("'{n}',{n}"))
         .collect::<Vec<_>>()
         .join(",");
@@ -91,12 +96,44 @@ pub fn rows(conn: &Connection, table: &str) -> DbResult<Vec<Value>> {
     })
     .collect()
 }
+#[derive(Deserialize, Serialize)]
+pub struct RoundMember {
+    id: String,
+    name: String,
+    rating: i64,
+    decision: String,
+    notes: String,
+}
+
+#[tauri::command]
+pub fn project_round_members(
+    state: tauri::State<AppState>,
+    project_id: String,
+    id: String,
+) -> DbResult<Vec<RoundMember>> {
+    state.with_db(|db| {
+        let json: String = db
+            .conn
+            .query_row(
+                "SELECT members_json FROM project_rounds WHERE project_id=?1 AND id=?2",
+                params![project_id, id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(db_error)?
+            .ok_or("This project round is no longer available.")?;
+        serde_json::from_str(&json).map_err(|_| "This saved round could not be read.".into())
+    })
+}
 #[tauri::command]
 pub fn power_load(state: tauri::State<AppState>) -> DbResult<Value> {
     state.with_db(|db| {
         let mut result = serde_json::Map::new();
         for table in TABLES.iter().chain(EXTRA_TABLES) {
-            result.insert((*table).into(), Value::Array(rows(&db.conn, table)?));
+            result.insert(
+                (*table).into(),
+                Value::Array(read_rows(&db.conn, table, false)?),
+            );
         }
         Ok(Value::Object(result))
     })
@@ -234,6 +271,11 @@ pub enum Action {
         id: Option<String>,
         name: String,
         notes: String,
+    },
+    SaveRound {
+        id: String,
+        project_id: String,
+        name: String,
     },
     AppendProjectSelection {
         project_id: String,
@@ -379,6 +421,30 @@ pub fn execute(db: &mut Repository, action: Action) -> DbResult<String> {
                 return Err("Project notes are too long.".into());
             }
             tx.execute("INSERT INTO projects VALUES(?1,?2,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,notes=excluded.notes",params![id.unwrap_or_else(||uuid::Uuid::new_v4().to_string()),label,notes]).map_err(db_error)?;
+        }
+        Action::SaveRound {
+            id,
+            project_id,
+            name: label,
+        } => {
+            let label = name(&label)?;
+            let existing: Option<(String, String)> = tx
+                .query_row(
+                    "SELECT project_id,name FROM project_rounds WHERE id=?1",
+                    [&id],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .optional()
+                .map_err(db_error)?;
+            if let Some((project, saved_name)) = existing {
+                if project != project_id || saved_name != label {
+                    return Err("This round already exists.".into());
+                }
+            } else {
+                tx.execute("INSERT INTO project_rounds(id,project_id,name,members_json)
+                    SELECT ?1,?2,?3,json_group_array(json_object('id',p.id,'name',p.display_name,'rating',m.rating,'decision',m.decision,'notes',m.notes) ORDER BY m.position,p.id)
+                    FROM project_people m JOIN portraits p ON p.id=m.portrait_id WHERE m.project_id=?2", params![id,project_id,label]).map_err(db_error)?;
+            }
         }
         Action::AppendProjectSelection {
             project_id,
