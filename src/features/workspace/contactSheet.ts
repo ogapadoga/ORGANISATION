@@ -1,5 +1,9 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
 import type { Portrait } from "../../types/domain";
+export interface SheetCard {
+  photo: boolean;
+  lines: string[];
+}
 export interface SheetOptions {
   paper: "a4" | "letter";
   columns: number;
@@ -76,6 +80,7 @@ export async function renderSheetPage(
   o: SheetOptions,
   page: number,
   total: number,
+  cards?: SheetCard[],
 ) {
   await document.fonts.ready;
   const g = sheetGeometry(o),
@@ -111,9 +116,15 @@ export async function renderSheetPage(
         g.margin +
         g.heading +
         Math.floor(i / o.columns) * (g.cellHeight + g.gap),
-      photoHeight = g.cellHeight - g.caption;
+      card = cards?.[i],
+      photoHeight = card
+        ? card.photo
+          ? g.cellHeight -
+            (card.lines.length ? 30 + (card.lines.length - 1) * 23 : 0)
+          : 0
+        : g.cellHeight - g.caption;
     const path = sources.get(p.id) ?? null,
-      img = path ? await image(path) : null;
+      img = path && photoHeight ? await image(path) : null;
     ctx.fillStyle = "#f2f3f6";
     ctx.fillRect(x, y, g.cellWidth, photoHeight);
     if (img) {
@@ -130,7 +141,7 @@ export async function renderSheetPage(
         w,
         h,
       );
-    } else {
+    } else if (photoHeight) {
       missing++;
       ctx.fillStyle = "#7c8898";
       ctx.textAlign = "center";
@@ -144,7 +155,21 @@ export async function renderSheetPage(
     }
     ctx.strokeStyle = "#171717";
     ctx.lineWidth = 1;
-    ctx.strokeRect(x, y, g.cellWidth, photoHeight);
+    ctx.strokeRect(x, y, g.cellWidth, photoHeight || g.cellHeight);
+    if (card) {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#233852";
+      ctx.font = "18px Arial";
+      card.lines.forEach((text, index) =>
+        ctx.fillText(
+          text,
+          x + 5,
+          y + photoHeight + 24 + index * 23,
+          g.cellWidth - 10,
+        ),
+      );
+      continue;
+    }
     ctx.textAlign = "center";
     ctx.fillStyle = "#233852";
     if (o.names) {

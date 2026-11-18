@@ -702,7 +702,6 @@ pub async fn power_colours(app: tauri::AppHandle, ids: Vec<String>) -> DbResult<
 }
 #[tauri::command]
 pub fn power_sheet_io(path: String, text: Option<String>) -> DbResult<String> {
-    use std::io::Write;
     let path = Path::new(&path);
     if !path.is_absolute()
         || !path
@@ -716,14 +715,7 @@ pub fn power_sheet_io(path: String, text: Option<String>) -> DbResult<String> {
         if text.len() > 8 * 1024 * 1024 {
             return Err("CSV files are limited to 8 MB.".into());
         }
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)
-            .map_err(|e| format!("Choose a new filename; existing files are preserved. {e}"))?;
-        file.write_all(text.as_bytes())
-            .and_then(|()| file.sync_all())
-            .map_err(|e| format!("Unable to finish CSV export: {e}"))?;
+        crate::contact_sheet::write_new_export(path, text.as_bytes())?;
         Ok("Exported.".into())
     } else {
         if std::fs::metadata(path).map_err(|e| e.to_string())?.len() > 8 * 1024 * 1024 {

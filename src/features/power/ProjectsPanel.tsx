@@ -6,6 +6,7 @@ import { ConfirmButton } from "./ProfileExtras";
 import { MembershipPicker, PowerRoster } from "./PowerRoster";
 import { Modal } from "../../components/Modal";
 import type { Member } from "./types";
+import { ProjectHandout } from "./ProjectHandoutDialog";
 import { ProjectRounds } from "./ProjectRounds";
 import { projectRoster } from "./rounds";
 import { RatingFields } from "./ReviewControls";
@@ -165,11 +166,19 @@ export function ProjectsPanel({
               </ConfirmButton>
             </div>
           </form>
-          <ProjectRounds
-            key={project.id}
-            project={project}
-            roster={projectRoster(members, byId)}
-          />
+          <div className="power-row">
+            <ProjectHandout
+              key={project.id + "-export"}
+              project={project}
+              members={members}
+              people={byId}
+            />
+            <ProjectRounds
+              key={project.id}
+              project={project}
+              roster={projectRoster(members, byId)}
+            />
+          </div>
           {editing && (
             <MembershipPicker
               people={power.people}

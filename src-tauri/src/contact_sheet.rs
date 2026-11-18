@@ -140,6 +140,9 @@ pub fn export(input: ExportSheet) -> DbResult<()> {
             )
         }
     };
+    write_new_export(destination, &data)
+}
+pub(crate) fn write_new_export(destination: &Path, data: &[u8]) -> DbResult<()> {
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -147,7 +150,7 @@ pub fn export(input: ExportSheet) -> DbResult<()> {
         .map_err(|_| {
             "Choose a new export filename. Existing files are never overwritten.".to_string()
         })?;
-    if let Err(error) = file.write_all(&data).and_then(|()| file.sync_all()) {
+    if let Err(error) = file.write_all(data).and_then(|()| file.sync_all()) {
         drop(file);
         if let Err(cleanup) = std::fs::remove_file(destination) {
             return Err(format!(
