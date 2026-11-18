@@ -14,7 +14,6 @@ function options(overrides: Partial<Options> = {}): Options {
     exitZoomTool: vi.fn(),
     momentumOpen: false,
     closeMomentum: vi.fn(),
-    reviewOpen: false,
     notify: vi.fn(),
     ...overrides,
   };
@@ -132,8 +131,6 @@ describe("Zen native acknowledgement and keyboard ownership", () => {
     rerender({ ...config, page: "portraits" });
     await key("F11");
     expect(result.current.enabled).toBe(true);
-    rerender({ ...config, reviewOpen: true });
-    expect(result.current.enabled).toBe(true);
     await act(async () => {
       rerender(config);
     });
@@ -142,28 +139,5 @@ describe("Zen native acknowledgement and keyboard ownership", () => {
     vi.mocked(setZenFullscreen).mockClear();
     await key("F11");
     expect(setZenFullscreen).not.toHaveBeenCalled();
-  });
-
-  it("preserves review callers' explicit failure handling and state restoration", async () => {
-    const config = options(),
-      { result } = renderHook(() => useZenMode(config));
-    vi.mocked(setZenFullscreen).mockRejectedValueOnce(
-      new Error("review failure"),
-    );
-    await act(async () => {
-      await expect(result.current.reviewFullscreen(true)).rejects.toThrow(
-        "review failure",
-      );
-    });
-    expect(result.current.enabled).toBe(false);
-    expect(config.notify).not.toHaveBeenCalled();
-    await act(async () => {
-      await result.current.reviewFullscreen(true);
-    });
-    expect(result.current.enabledRef.current).toBe(true);
-    await act(async () => {
-      await result.current.reviewFullscreen(false);
-    });
-    expect(result.current.enabled).toBe(false);
   });
 });

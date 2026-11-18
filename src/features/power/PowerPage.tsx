@@ -1,6 +1,6 @@
 import { PageHeader } from "../../components/PageHeader";
 import { useState } from "react";
-import type { Portrait, Section } from "../../types/domain";
+import type { Section } from "../../types/domain";
 import type { Tag } from "../tags/types";
 import type { WorkspaceSnapshot } from "../workspace/types";
 import { usePowerContext } from "./PowerContext";
@@ -28,7 +28,6 @@ export function PowerPage({
   tags,
   workspace,
   onProfile,
-  onReview,
 }: {
   initialTab?: PowerTab;
   roomId?: string;
@@ -37,7 +36,6 @@ export function PowerPage({
   workspace: WorkspaceSnapshot;
   onBack: () => void;
   onProfile: (id: string) => void;
-  onReview: (people: Portrait[], projectId?: string) => void;
 }) {
   const power = usePowerContext()!,
     [tab, setTab] = useState<PowerTab>(initialTab);
@@ -67,19 +65,10 @@ export function PowerPage({
       />
       {power.error && <p role="alert">{power.error}</p>}
       {tab === "projects" && (
-        <ProjectsPanel
-          initialId={roomId}
-          onProfile={onProfile}
-          onReview={onReview}
-        />
+        <ProjectsPanel initialId={roomId} onProfile={onProfile} />
       )}
       {tab === "smart" && (
-        <RoomsPanel
-          initialId={roomId}
-          tags={tags}
-          onProfile={onProfile}
-          onReview={onReview}
-        />
+        <RoomsPanel initialId={roomId} tags={tags} onProfile={onProfile} />
       )}
       {tab === "inbox" && <ImportPanel sections={sections} />}
       {tab === "spreadsheet" && (
@@ -89,9 +78,7 @@ export function PowerPage({
           workspace={workspace}
         />
       )}
-      {tab === "colour" && (
-        <ColourPanel tags={tags} onProfile={onProfile} onReview={onReview} />
-      )}
+      {tab === "colour" && <ColourPanel tags={tags} onProfile={onProfile} />}
       {tab === "storage" && <StoragePanel />}
     </div>
   );

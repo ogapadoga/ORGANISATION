@@ -46,7 +46,7 @@ Native checks create separate disposable profiles under `test-data` and write re
 - **Boards and Studio:** Boards retain folder/cover workflows. Studio contains projects and candidate decisions, smart rooms, explicit image inbox scans, CSV exchange, colour indexing and storage inspection.
 - **Director's Desk, Notes and Feedback:** existing local writing and planning tools, including their persistence/recovery protocols.
 - **Backups & recovery:** create, verify, export, inspect, merge and replace portable backups; automatic schedules and durable replacement recovery remain available.
-- **Appearance and Settings:** three section colours, bundled fonts, display overlays, local preferences and light/dark interface. The rail can be resized or collapsed; catalogue zoom, Navigator and Zen retain their existing behavior.
+- **Appearance and Settings:** three section colours, bundled fonts, display overlays, local preferences and light/dark interface. The rail can be resized or collapsed; catalogue zoom, pan, Fit on Screen and Zen are available.
 
 Deleting a card does not delete its linked folder. Image imports make app-owned copies. Keep original files in your own folders.
 

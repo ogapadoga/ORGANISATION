@@ -23,18 +23,13 @@ vi.mock("./services/catalogue", () => ({
 }));
 import App from "./App";
 import { catalogue } from "./services/catalogue";
-it("starts with a collapsed Navigator on a small window and opens and closes it on request", async () => {
+it("keeps the catalogue navigation tools available without Navigator or Review", async () => {
   render(<App />);
-  const open = await screen.findByRole("button", { name: "Open Navigator" });
+  await screen.findByRole("main", { name: "Portrait canvas" });
   expect(
-    screen.queryByRole("complementary", { name: "Canvas Navigator" }),
+    screen.queryByRole("button", { name: /navigator|review portraits/i }),
   ).not.toBeInTheDocument();
-  fireEvent.click(open);
-  expect(
-    screen.getByRole("complementary", { name: "Canvas Navigator" }),
-  ).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Hide Navigator" }));
-  expect(screen.getByRole("button", { name: "Open Navigator" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Reset view" })).toBeEnabled();
 });
 it("keeps the laptop edition in three columns and hides desktop destinations", async () => {
   vi.mocked(catalogue.load).mockResolvedValueOnce({

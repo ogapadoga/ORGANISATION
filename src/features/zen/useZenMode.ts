@@ -9,7 +9,6 @@ interface Options {
   exitZoomTool: () => void;
   momentumOpen: boolean;
   closeMomentum: () => void;
-  reviewOpen: boolean;
   notify: (message: string) => void;
 }
 
@@ -22,7 +21,6 @@ export function useZenMode({
   exitZoomTool,
   momentumOpen,
   closeMomentum,
-  reviewOpen,
   notify,
 }: Options) {
   const [enabled, setEnabled] = useState(false);
@@ -44,13 +42,6 @@ export function useZenMode({
     },
     [notify],
   );
-
-  // Review callers retain their explicit error handling and restoration sequencing.
-  const reviewFullscreen = useCallback(async (next: boolean) => {
-    await setZenFullscreen(next);
-    enabledRef.current = next;
-    setEnabled(next);
-  }, []);
 
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
@@ -102,7 +93,7 @@ export function useZenMode({
     closeMomentum,
   ]);
   useEffect(() => {
-    if (page !== "portraits" && enabled && !reviewOpen) void change(false);
-  }, [change, page, enabled, reviewOpen]);
-  return { enabled, enabledRef, change, reviewFullscreen };
+    if (page !== "portraits" && enabled) void change(false);
+  }, [change, page, enabled]);
+  return { enabled, enabledRef, change };
 }

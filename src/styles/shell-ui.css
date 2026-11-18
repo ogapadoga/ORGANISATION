@@ -413,22 +413,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.navigator-launch {
-  position: fixed;
-  right: 36px;
-  bottom: 36px;
-  z-index: var(--z-popover);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-  color: var(--ink);
-  font: var(--type-12) var(--org-font-ui);
-  box-shadow: var(--shadow-sm);
-}
 @media (max-width: 1100px) {
   .catalogue-header {
     gap: 8px;

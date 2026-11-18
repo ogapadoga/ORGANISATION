@@ -1,6 +1,5 @@
 import { EmptyState } from "../../components/EmptyState";
 import { useState } from "react";
-import type { Portrait } from "../../types/domain";
 import type { Tag } from "../tags/types";
 import { usePowerContext } from "./PowerContext";
 import { emptyRule, type RoomRule } from "./types";
@@ -38,12 +37,10 @@ export function RoomsPanel({
   tags,
   initialId,
   onProfile,
-  onReview,
 }: {
   tags: Tag[];
   initialId?: string;
   onProfile: (id: string) => void;
-  onReview: (people: Portrait[], projectId?: string) => void;
 }) {
   const power = usePowerContext()!,
     [id, setId] = useState<string | null>(initialId ?? null),
@@ -249,11 +246,7 @@ export function RoomsPanel({
         </form>
       )}
       {selected && !editor && (
-        <PowerRoster
-          people={shown}
-          onProfile={onProfile}
-          onReview={() => onReview(shown, activeRule.projectId ?? undefined)}
-        />
+        <PowerRoster people={shown} onProfile={onProfile} />
       )}
     </section>
   );

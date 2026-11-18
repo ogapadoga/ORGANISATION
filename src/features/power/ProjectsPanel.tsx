@@ -7,12 +7,10 @@ import { MembershipPicker, PowerRoster } from "./PowerRoster";
 import { ReviewControls } from "./ReviewControls";
 export function ProjectsPanel({
   onProfile,
-  onReview,
   initialId,
 }: {
   initialId?: string;
   onProfile: (id: string) => void;
-  onReview: (people: Portrait[], projectId?: string) => void;
 }) {
   const power = usePowerContext()!;
   const [active, setActive] = useState<string | null>(initialId ?? null),
@@ -197,12 +195,7 @@ export function ProjectsPanel({
               </select>
             </label>
           </div>
-          <PowerRoster
-            people={shown}
-            onProfile={onProfile}
-            onReview={() => onReview(shown, project.id)}
-            onMove={move}
-          />
+          <PowerRoster people={shown} onProfile={onProfile} onMove={move} />
           <details>
             <summary>Edit project decisions and notes</summary>
             <div className="power-list">
@@ -233,10 +226,6 @@ export function ProjectsPanel({
                 </article>
               ))}
             </div>
-            <p className="power-hint">
-              For larger projects, review portraits to rate or decide on the
-              complete selection.
-            </p>
           </details>
         </>
       )}

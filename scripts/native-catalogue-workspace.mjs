@@ -42,13 +42,12 @@ try {
     await page.reload();
     await page.getByRole("heading", { name: "Portrait catalogue." }).waitFor();
     await pause(500);
-    // The Navigator starts collapsed; an explicit open is saved, so close it
-    // again before checking the launcher at each size.
-    const hide = page.getByRole("button", { name: "Hide Navigator" });
-    if (await hide.isVisible()) await hide.click();
     await expect(
-      page.getByRole("button", { name: "Open Navigator" }),
-    ).toBeVisible();
+      page.getByRole("button", { name: /navigator|review portraits/i }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(".canvas-navigator, .navigator-launch"),
+    ).toHaveCount(0);
     await page.getByRole("button", { name: "Reset view", exact: true }).click();
     await pause(500);
     const geometry = await page.locator(".catalogue").evaluate((el) => {
@@ -114,16 +113,9 @@ try {
       });
     }
     await page.getByRole("switch", { name: "Dark mode" }).click();
-    await page.getByRole("button", { name: "Open Navigator" }).click();
-    const nav = await page
-      .getByRole("complementary", { name: "Canvas Navigator" })
-      .boundingBox();
-    assert.ok(
-      nav && nav.width * nav.height <= geometry.width * geometry.height * 0.2,
-    );
   }
   report.checks.push(
-    "Compact header and single toolbar row, 16px reset inset, full section width, 12px names and Navigator <=20% at all three sizes in both themes",
+    "Compact header and single toolbar row, 16px reset inset, full section width, 12px names; Navigator and Review controls absent at all three sizes in both themes",
   );
   const tools = page.locator(".v2-tool-menu summary");
   await tools.focus();

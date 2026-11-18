@@ -25,9 +25,6 @@ export function Icon({
     | "filter"
     | "select"
     | "zoom"
-    | "navigator"
-    | "review"
-    | "fullscreen"
     | "close"
     | "chevron"
     | "check"
@@ -76,13 +73,6 @@ export function Icon({
       )}
       {name === "zoom" && (
         <path d="M16 16l5 5 M7 10h6 M10 7v6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0" />
-      )}
-      {name === "navigator" && <path d="m3 3 18 7-8 3-3 8z" />}
-      {name === "review" && (
-        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-      )}
-      {name === "fullscreen" && (
-        <path d="M9 3H3v6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6" />
       )}
       {name === "home" && <path d="M3 11 12 3l9 8 M5 9.5V21h5v-6h4v6h5V9.5" />}
       {name === "close" && <path d="m6 6 12 12 M6 18 18 6" />}

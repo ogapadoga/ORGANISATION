@@ -59,18 +59,6 @@ export function useAppModel() {
   } = useAppDialogs();
   const windowWidth = useWindowWidth();
 
-  const [review, setReview] = useState<{
-    ids: string[];
-    initialId: string;
-    projectId?: string;
-    wasZen: boolean;
-    scroll: { left: number; top: number };
-  } | null>(null);
-  const reviewScope = useRef<Portrait[]>([]);
-  const rememberReviewScope = useCallback((people: Portrait[]) => {
-    reviewScope.current = people;
-  }, []);
-
   const [editingMode, setEditingMode] = useState<
     "photo" | "names" | "folders" | null
   >(null);
@@ -340,12 +328,7 @@ export function useAppModel() {
       profileActivation?.cancel();
     }
   }, [workspace.selection.controller.enabled, profileActivation]);
-  const {
-    enabled: zenMode,
-    enabledRef: zenModeRef,
-    change: changeZenMode,
-    reviewFullscreen,
-  } = useZenMode({
+  const { enabled: zenMode, change: changeZenMode } = useZenMode({
     page,
     editingMode,
     colourSection,
@@ -353,7 +336,6 @@ export function useAppModel() {
     exitZoomTool,
     momentumOpen,
     closeMomentum,
-    reviewOpen: review !== null,
     notify: setNotice,
   });
   function dismissPageTools() {
@@ -435,39 +417,6 @@ export function useAppModel() {
     setEditing(null);
   }
   const filtered = workspace.filtered;
-  const reviewPeople =
-    page === "tags" && activeTag
-      ? reviewScope.current
-      : filtered.filter((p) => !focus || p.sectionId === focus);
-  function openReview(id?: string, override?: Portrait[], projectId?: string) {
-    const scope =
-      override ??
-      (page === "tags" && activeTag ? reviewScope.current : reviewPeople);
-    const people = scope.length ? scope : portraits.filter((p) => p.id === id);
-    const first =
-      id ?? people.find((p) => p.id === selected)?.id ?? people[0]?.id;
-    if (!first) return;
-    profileActivation?.cancel();
-    canvas.stopMotion();
-    setProfileId(null);
-    setMenu(null);
-    setEditingMode(null);
-    setZoomTool(false);
-    setMomentumOpen(false);
-    setReview({
-      ids: people.some((p) => p.id === first)
-        ? people.map((p) => p.id)
-        : [first, ...people.map((p) => p.id)],
-      initialId: first,
-      projectId,
-      wasZen: zenModeRef.current,
-      scroll: {
-        left: canvas.galleryRef.current?.scrollLeft ?? 0,
-        top: canvas.galleryRef.current?.scrollTop ?? 0,
-      },
-    });
-  }
-
   return {
     loading: false as const,
     setProfileId,
@@ -475,7 +424,6 @@ export function useAppModel() {
     setKeepNotes,
     directorOpen,
     setDirectorOpen,
-    rememberReviewScope,
     boardPhotoRevision,
     data,
     notice,
@@ -516,7 +464,6 @@ export function useAppModel() {
     sections,
     portraits,
     filtered,
-    openReview,
     setTagging,
     setCommandsOpen,
     power,
@@ -556,7 +503,6 @@ export function useAppModel() {
     galleryLayout,
     setFocus,
     add,
-    reviewPeople,
     tagging,
     editing,
     setEditing,
@@ -573,8 +519,6 @@ export function useAppModel() {
     deleteReview,
     setDeleteReview,
     commandsOpen,
-    review,
-    setReview,
     addSection,
     menu,
     setMenu,
@@ -582,8 +526,6 @@ export function useAppModel() {
     sectionMenu,
     imageImport,
     setImageImport,
-    zenModeRef,
-    reviewFullscreen,
     profilePortrait,
   };
 }

@@ -122,7 +122,7 @@ it("counts named profile folder links in gallery and Studio thumbnails", () => {
         onOpen={vi.fn()}
         onMenu={vi.fn()}
       />
-      <PowerRoster people={[portrait]} onProfile={vi.fn()} onReview={vi.fn()} />
+      <PowerRoster people={[portrait]} onProfile={vi.fn()} />
     </>
   );
   const { container, rerender } = render(

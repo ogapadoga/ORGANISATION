@@ -27,7 +27,6 @@
     .feedback-editor,
     .feedback-card,
     .power-panel,
-    .canvas-navigator,
     .momentum-panel,
     .v2-tool-popover
   ) {
@@ -46,7 +45,6 @@
     .feedback-editor,
     .feedback-card,
     .power-panel,
-    .canvas-navigator,
     .momentum-panel,
     .v2-tool-popover
   ) {
@@ -71,24 +69,12 @@
   color: var(--ink);
 }
 :root
-  :is(
-    .appearance-root,
-    dialog,
-    .context-menu,
-    .canvas-navigator,
-    .momentum-panel
-  )
+  :is(.appearance-root, dialog, .context-menu, .momentum-panel)
   :is(button, summary):not(:where(.tag-world *, .theme-preview *)) {
   border-color: var(--line);
 }
 :root
-  :is(
-    .appearance-root,
-    dialog,
-    .context-menu,
-    .canvas-navigator,
-    .momentum-panel
-  )
+  :is(.appearance-root, dialog, .context-menu, .momentum-panel)
   :is(button, summary):hover:not(:disabled):not(
     :where(
       .tag-world *,
@@ -113,7 +99,7 @@
   outline-offset: 2px;
 }
 :root
-  :is(.appearance-root, dialog, .canvas-navigator)
+  :is(.appearance-root, dialog)
   :is(
     input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not(
         [type="radio"]
@@ -127,7 +113,7 @@
   box-shadow: none;
 }
 :root:not([data-ui-theme="dark"])
-  :is(.appearance-root, dialog, .canvas-navigator)
+  :is(.appearance-root, dialog)
   :is(
     input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not(
         [type="radio"]
@@ -194,13 +180,6 @@
     linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
   border-color: var(--line);
   scrollbar-color: var(--line-strong) var(--canvas);
-}
-:root .navigator-map {
-  background: var(--canvas);
-  color: var(--ink-muted);
-}
-:root .navigator-viewport {
-  stroke: var(--focus-ring);
 }
 :root :is(.error, [role="alert"], .danger, .project-error) {
   color: var(--danger);
@@ -274,14 +253,7 @@
 }
 
 /* Floating chrome uses the same theme layer as page chrome. */
-:root
-  :is(
-    dialog,
-    .context-menu,
-    .v2-tool-popover,
-    .canvas-navigator,
-    .momentum-panel
-  ) {
+:root :is(dialog, .context-menu, .v2-tool-popover, .momentum-panel) {
   background: var(--overlay);
 }
 :root :is(.primary.danger, button.delete-all-button) {

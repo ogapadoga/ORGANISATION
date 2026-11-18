@@ -32,12 +32,10 @@ function RosterPhoto({ portrait: p }: { portrait: Portrait }) {
 export function PowerRoster({
   people,
   onProfile,
-  onReview,
   onMove,
 }: {
   people: Portrait[];
   onProfile: (id: string) => void;
-  onReview: () => void;
   onMove?: (id: string, direction: number) => void;
 }) {
   const [page, setPage] = useState(0);
@@ -47,9 +45,6 @@ export function PowerRoster({
     <>
       <div className="power-row">
         <strong>{people.length} portraits</strong>
-        <button disabled={!people.length} onClick={onReview}>
-          Review these portraits
-        </button>
         <button disabled={!current} onClick={() => setPage(current - 1)}>
           Previous page
         </button>

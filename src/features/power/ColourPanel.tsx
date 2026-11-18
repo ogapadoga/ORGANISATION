@@ -1,7 +1,6 @@
 import { userMessage } from "../../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import type { Portrait } from "../../types/domain";
 import { importPhoto, releasePhoto } from "../thumbnail/service";
 import { usePowerContext } from "./PowerContext";
 import { powerApi } from "./service";
@@ -10,12 +9,10 @@ import { PowerRoster } from "./PowerRoster";
 import { invoke } from "@tauri-apps/api/core";
 export function ColourPanel({
   onProfile,
-  onReview,
   tags,
 }: {
   tags: import("../tags/types").Tag[];
   onProfile: (id: string) => void;
-  onReview: (people: Portrait[]) => void;
 }) {
   const power = usePowerContext()!,
     [colour, setColour] = useState("#C89A87"),
@@ -185,11 +182,7 @@ export function ColourPanel({
       <p role="status">
         {message || `${power.data.image_colours.length} portraits indexed`}
       </p>
-      <PowerRoster
-        people={shown}
-        onProfile={onProfile}
-        onReview={() => onReview(shown)}
-      />
+      <PowerRoster people={shown} onProfile={onProfile} />
     </section>
   );
 }

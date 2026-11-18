@@ -8,8 +8,6 @@ import { DeleteAllDialog } from "../features/delete-all/DeleteAllDialog";
 import { ImageImportDialog } from "../features/jpg-import/ImageImportDialog";
 import { CommandPalette } from "../features/power/CommandPalette";
 import { PortraitProfile } from "../features/profile/PortraitProfile";
-import { PortraitReview } from "../features/review/PortraitReview";
-import { reviewSelection } from "../features/review/selection";
 import { TagAssignment } from "../features/tags/TagAssignment";
 import { ThumbnailAdjuster } from "../features/thumbnail/ThumbnailAdjuster";
 import { commitCrop } from "../features/thumbnail/service";
@@ -46,15 +44,12 @@ export function DialogHost({
     setDeleteReview,
     commandsOpen,
     setCommandsOpen,
-    review,
-    setReview,
     data,
     setNotice,
     reload,
     act,
     flushSettings,
     laptop,
-    page,
     navigate,
     openTag,
     focus,
@@ -71,13 +66,9 @@ export function DialogHost({
     setImageImport,
     pickImages,
     folder,
-    canvas,
     resetView,
     workspace,
     showTools,
-    zenMode,
-    zenModeRef,
-    reviewFullscreen,
     tagData,
     openSettings,
     openStudio,
@@ -87,7 +78,6 @@ export function DialogHost({
     showFolder,
     setFocus,
     add,
-    openReview,
   } = model;
   return (
     <>
@@ -153,7 +143,6 @@ export function DialogHost({
               presets={tagData.presets}
               availableTags={tagData.tags}
               onSaved={reload}
-              onReview={() => openReview(profilePortrait.id)}
               onClose={() => setProfileId(null)}
               onTag={(id) => {
                 setProfileId(null);
@@ -330,32 +319,6 @@ export function DialogHost({
               onCustomise={() => {
                 setSettings(false);
                 navigate("customise");
-              }}
-            />
-          )}
-          {review && (
-            <PortraitReview
-              people={reviewSelection(portraits, review.ids)}
-              initialId={review.initialId}
-              projectId={review.projectId}
-              tags={tagData.tags}
-              fullscreen={zenMode}
-              onFullscreen={reviewFullscreen}
-              onClose={async () => {
-                if (review.wasZen !== zenModeRef.current)
-                  await reviewFullscreen(review.wasZen);
-                setReview(null);
-                await new Promise<void>((resolve) =>
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(() => resolve()),
-                  ),
-                );
-                const gallery = canvas.galleryRef.current;
-                if (page === "portraits" && gallery) {
-                  gallery.scrollLeft = review.scroll.left;
-                  gallery.scrollTop = review.scroll.top;
-                  canvas.onScroll();
-                }
               }}
             />
           )}

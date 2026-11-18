@@ -25,7 +25,6 @@ export function AppPages({ model }: { model: AppModel }) {
     setKeepNotes,
     directorOpen,
     setDirectorOpen,
-    rememberReviewScope,
     boardPhotoRevision,
     data,
     notice,
@@ -66,7 +65,6 @@ export function AppPages({ model }: { model: AppModel }) {
     sections,
     portraits,
     filtered,
-    openReview,
   } = model;
   return (
     <>
@@ -81,9 +79,6 @@ export function AppPages({ model }: { model: AppModel }) {
           workspace={workspace.data}
           onBack={() => navigate("portraits")}
           onProfile={setProfileId}
-          onReview={(people, projectId) =>
-            openReview(people[0]?.id, people, projectId)
-          }
         />
       )}
       <DialogHost model={model} slot="commands" />
@@ -124,8 +119,6 @@ export function AppPages({ model }: { model: AppModel }) {
       {page === "tags" &&
         (activeTag ? (
           <TagPage
-            onPeopleView={rememberReviewScope}
-            onReview={() => openReview()}
             restored={workspace.restoredTag}
             key={activeTag.id}
             view={

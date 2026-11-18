@@ -104,19 +104,7 @@ try {
         .evaluate((el) => getComputedStyle(el).fontFamily),
     )
     .toContain("PortraitCustom");
-  await profile
-    .getByRole("button", { name: "Review photo", exact: true })
-    .click();
-  const review = page.getByRole("dialog", { name: "Portrait review" });
-  await expect
-    .poll(() =>
-      review
-        .locator(".review-details h3")
-        .evaluate((el) => getComputedStyle(el).fontFamily),
-    )
-    .toContain("PortraitCustom");
   await page.keyboard.press("Escape");
-  if (await profile.isVisible()) await page.keyboard.press("Escape");
   const backup = await invoke("create_backup");
   await nav("Appearance").click();
   await fontInput.setInputFiles({

@@ -24,8 +24,6 @@ import { ThemeMotif } from "./ThemeMotif";
 import { RoomBackdrop } from "./RoomBackdrop";
 import { tagsApi } from "./service";
 export function TagPage({
-  onPeopleView,
-  onReview,
   tag,
   data,
   people,
@@ -43,8 +41,6 @@ export function TagPage({
   status,
   restored,
 }: {
-  onPeopleView?: (people: Portrait[]) => void;
-  onReview?: () => void;
   view: TagView;
   onView: (v: TagView) => void;
   editingModes: ReactNode;
@@ -132,9 +128,6 @@ export function TagPage({
                 : a.sectionId.localeCompare(b.sectionId) ||
                   a.sortOrder - b.sortOrder,
     );
-  useEffect(() => {
-    onPeopleView?.(shown);
-  });
   return (
     <>
       <main
@@ -153,11 +146,6 @@ export function TagPage({
           <span>ORGANISATION / COLLECTIONS</span>
           <div>
             {onRoom && <button onClick={onRoom}>Room</button>}
-            {onReview && (
-              <button type="button" disabled={!shown.length} onClick={onReview}>
-                Review portraits
-              </button>
-            )}
             <details className="tag-editing-modes">
               <summary>Editing modes</summary>
               {editingModes}

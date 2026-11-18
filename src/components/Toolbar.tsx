@@ -23,10 +23,6 @@ export interface ToolbarProps {
   };
   onStudio?: () => void;
   onCommands?: () => void;
-  onReview: () => void;
-  reviewDisabled: boolean;
-  navigatorVisible: boolean;
-  onNavigator: () => void;
   theme: import("../features/customise/uiTheme").UiTheme;
   onThemeChange: () => void;
   workspace?: {
@@ -197,22 +193,6 @@ export function Toolbar(p: ToolbarProps) {
           role="group"
           aria-label="View controls"
         >
-          <button
-            title="Review portraits"
-            aria-label="Review portraits"
-            disabled={p.reviewDisabled}
-            onClick={p.onReview}
-          >
-            <Icon name="review" size={18} />
-          </button>
-          <button
-            title="Navigator"
-            aria-label="Navigator"
-            aria-pressed={p.navigatorVisible}
-            onClick={p.onNavigator}
-          >
-            <Icon name="navigator" size={18} />
-          </button>
           <button
             title="Zoom tool · drag right to zoom in; left to zoom out"
             aria-label="Zoom tool"

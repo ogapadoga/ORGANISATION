@@ -1,7 +1,6 @@
 import { Icon } from "../components/Icon";
 import { SectionColumn } from "../components/SectionColumn";
 import { Toolbar } from "../components/Toolbar";
-import { navigatorWidth } from "../features/navigator/geometry";
 import { MomentumPanel } from "../features/portrait-size/MomentumPanel";
 import { PortraitCanvas } from "../features/portrait-size/PortraitCanvas";
 import { filtersActive } from "../features/workspace/filters";
@@ -28,7 +27,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
     act,
     persist,
     updateStatus,
-    flushSettingsInBackground,
     laptop,
     page,
     navigate,
@@ -75,15 +73,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
     setFocus,
     add,
     filtered,
-    reviewPeople,
-    openReview,
   } = model;
-  // Start as the compact launcher so the panel never covers portraits on
-  // first open; an explicit Navigator choice is saved and respected.
-  const navigatorVisible = data.settings.navigator_visible === true;
-  const toggleNavigator = () => {
-    persist({ navigator_visible: !navigatorVisible });
-  };
   return (
     <div
       className={`app editorial-gallery${zenMode ? " zen-mode" : ""}${sidebarCollapsed ? " sidebar-collapsed" : ""}`}
@@ -103,10 +93,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
         sidebar={sidebar}
         onStudio={() => openStudio()}
         onCommands={() => setCommandsOpen(true)}
-        onReview={() => openReview()}
-        reviewDisabled={!reviewPeople.length}
-        navigatorVisible={navigatorVisible}
-        onNavigator={toggleNavigator}
         theme={theme}
         onThemeChange={toggleTheme}
         workspace={{
@@ -219,18 +205,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
         />
       )}
       <PortraitCanvas
-        navigator={{
-          visible: navigatorVisible,
-          width: navigatorWidth(data.settings.navigator_width),
-          sections: galleryLayout.tracks.map((track) => ({
-            ...sections.find((s) => s.id === track.id)!,
-            left: track.left,
-            width: track.width,
-          })),
-          onClose: () => persist({ navigator_visible: false }),
-          onWidth: (width) => persist({ navigator_width: width }, [], true),
-          onFlush: flushSettingsInBackground,
-        }}
         controller={canvas}
         focused={!!focus}
         zoomTool={zoomTool}
@@ -316,17 +290,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
           />
         ))}
       </PortraitCanvas>
-      {!navigatorVisible && (
-        <button
-          className="navigator-launch"
-          aria-label="Open Navigator"
-          title="Open Navigator"
-          onClick={toggleNavigator}
-        >
-          <Icon name="navigator" size={18} />
-          Navigator
-        </button>
-      )}
       <footer className="footer">
         {installation.enabled || naming.enabled || linking.enabled ? (
           <span

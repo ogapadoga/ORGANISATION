@@ -30,7 +30,7 @@ it("does not let legacy stylesheet layers redeclare interface colour aliases", (
   }
 });
 
-it("keeps named note colours and fullscreen viewing independent of interface tokens", () => {
+it("keeps named note colours and media black independent of interface tokens", () => {
   const notes = readFileSync("src/features/keep-notes/notes.css", "utf8");
   expect(notes).not.toContain('[data-ui-theme="dark"]');
   for (const colour of [
@@ -53,13 +53,6 @@ it("keeps named note colours and fullscreen viewing independent of interface tok
   expect(light["--media-black"]).toBe("#000");
   expect(dark["--media-black"]).toBe(light["--media-black"]);
   expect(notes).toContain("var(--content-note-rose)");
-  const review = readFileSync("src/features/review/review.css", "utf8");
-  expect(review).toMatch(
-    /dialog\.portrait-review\.review-cinema\s*\{[^}]*background:\s*var\(--media-black\);/,
-  );
-  expect(review).toMatch(
-    /\.review-cinema \.review-stage\s*\{[^}]*background:\s*var\(--media-black\);/,
-  );
   expect(resolveToken(light, "--content-folder-cue")).toBe(
     resolveToken(dark, "--content-folder-cue"),
   );

@@ -6,7 +6,6 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { Portrait } from "../../types/domain";
 import { PowerContext } from "./PowerContext";
@@ -121,79 +120,27 @@ describe("Studio interactions", () => {
       "Saved 1 spreadsheet rows.",
     );
   });
-  it("saves a project rating with its project notes and advances only after success", async () => {
-    const value = context(),
-      advance = vi.fn();
-    render(
-      <PowerContext.Provider value={value}>
-        <ReviewControls
-          portraitId="a"
-          projectId="job"
-          keyboard
-          onAdvance={advance}
-        />
-      </PowerContext.Provider>,
-    );
-    fireEvent.click(screen.getByLabelText("Auto-advance"));
-    fireEvent.keyDown(screen.getByLabelText("Auto-advance"), { key: "5" });
-    await waitFor(() =>
-      expect(value.run).toHaveBeenCalledWith({
-        kind: "review",
-        portraitId: "a",
-        projectId: "job",
-        rating: 5,
-        decision: "undecided",
-        notes: "Project note",
-      }),
-    );
-    await waitFor(() => expect(advance).toHaveBeenCalledOnce());
-  });
-  it("review shortcuts leave note typing alone and use the current person", () => {
-    const value = context();
-    const { rerender } = render(
-      <PowerContext.Provider value={value}>
-        <ReviewControls portraitId="a" projectId="job" keyboard />
-      </PowerContext.Provider>,
-    );
-    fireEvent.keyDown(screen.getByLabelText("Project review note"), {
-      key: "5",
-    });
-    expect(value.run).not.toHaveBeenCalled();
-    rerender(
-      <PowerContext.Provider value={value}>
-        <ReviewControls portraitId="b" keyboard />
-      </PowerContext.Provider>,
-    );
-    fireEvent.keyDown(document, { key: "p" });
-    expect(value.run).toHaveBeenCalledWith(
-      expect.objectContaining({
-        portraitId: "b",
-        projectId: null,
-        decision: "pick",
-      }),
-    );
-  });
-  it("quick tagging invokes the existing validated tag API", async () => {
+  it("saves a project rating with its existing project notes", () => {
     const value = context();
     render(
       <PowerContext.Provider value={value}>
-        <ReviewControls
-          portraitId="a"
-          tags={[{ id: "tag", name: "Editorial" }]}
-        />
+        <ReviewControls portraitId="a" projectId="job" />
       </PowerContext.Provider>,
     );
-    fireEvent.change(screen.getByLabelText("Quick review collection"), {
-      target: { value: "tag" },
-    });
-    fireEvent.click(screen.getByText("Add collection"));
-    await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith("assign_tags", {
-        portraitIds: ["a"],
-        tagIds: ["tag"],
-        mode: "add",
-      }),
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Portrait rating" }),
+      {
+        target: { value: "5" },
+      },
     );
+    expect(value.run).toHaveBeenCalledExactlyOnceWith({
+      kind: "review",
+      portraitId: "a",
+      projectId: "job",
+      rating: 5,
+      decision: "undecided",
+      notes: "Project note",
+    });
   });
   it("Smart Room doorway counts change as matching ratings change", () => {
     const value = context();

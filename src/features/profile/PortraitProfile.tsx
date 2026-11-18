@@ -18,7 +18,6 @@ export function PortraitProfile({
   presets,
   availableTags,
   onSaved,
-  onReview,
   onClose,
   onTag,
 }: {
@@ -28,7 +27,6 @@ export function PortraitProfile({
   presets: ThemePreset[];
   availableTags: Tag[];
   onSaved: () => Promise<unknown>;
-  onReview?: () => void;
   onClose: () => void;
   onTag: (id: string) => void;
 }) {
@@ -172,11 +170,6 @@ export function PortraitProfile({
             )}
           </div>
           <div className="profile-photo-tools">
-            {onReview && (
-              <button type="button" disabled={savingPhoto} onClick={onReview}>
-                Review photo
-              </button>
-            )}
             <button
               type="button"
               disabled={savingPhoto}
