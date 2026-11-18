@@ -220,6 +220,14 @@
   background-position: 0 0;
   background-attachment: scroll;
 }
+.editorial-gallery .catalogue.zoom-canvas:focus {
+  outline: none;
+}
+.editorial-gallery
+  .catalogue.zoom-canvas:focus-visible:not([data-pointer-focus]) {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -2px;
+}
 .editorial-gallery .catalogue::-webkit-scrollbar {
   width: 14px;
   height: 14px;

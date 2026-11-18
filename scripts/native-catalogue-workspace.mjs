@@ -92,6 +92,23 @@ try {
       if (theme === "dark")
         await page.getByRole("switch", { name: "Dark mode" }).click();
       await pause(300);
+      const canvas = page.getByRole("main", { name: "Portrait canvas" });
+      await canvas.click({ position: { x: 8, y: 8 } });
+      await expect(canvas).toBeFocused();
+      await expect(canvas).toHaveCSS("outline-style", "none");
+      await page.locator(".v2-tool-menu summary").focus();
+      await page.keyboard.press("Tab");
+      await expect(canvas).toBeFocused();
+      await expect(canvas).toHaveCSS("outline-style", "solid");
+      const ringWidth = await canvas.evaluate((el) =>
+        parseFloat(getComputedStyle(el).outlineWidth),
+      );
+      assert.ok(
+        ringWidth > 0 && ringWidth <= 1,
+        `Keyboard ring: ${ringWidth}px`,
+      );
+      await canvas.click({ position: { x: 8, y: 8 } });
+      await expect(canvas).toHaveCSS("outline-style", "none");
       await page.screenshot({
         path: join(session.output, `${theme}-${width}.png`),
       });

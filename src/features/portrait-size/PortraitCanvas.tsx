@@ -68,7 +68,19 @@ export function PortraitCanvas({
         aria-label="Portrait canvas"
         tabIndex={0}
         className={`catalogue zoom-canvas ${focused ? "focus" : ""} ${zoomTool ? "is-zoom-tool" : ""} ${selection?.enabled ? "is-selecting" : ""}`}
-        onPointerDownCapture={selection?.start}
+        onPointerDownCapture={(event) => {
+          // WebView retains :focus-visible when clicking an already focused canvas.
+          if (document.activeElement === event.currentTarget)
+            event.currentTarget.dataset.pointerFocus = "";
+          selection?.start(event);
+        }}
+        onKeyDownCapture={(event) => {
+          delete event.currentTarget.dataset.pointerFocus;
+        }}
+        onBlur={(event) => {
+          if (event.target === event.currentTarget)
+            delete event.currentTarget.dataset.pointerFocus;
+        }}
         data-zoom-scale={scale}
         data-pan-origin-x={runway.x}
         data-pan-origin-y={runway.y}
