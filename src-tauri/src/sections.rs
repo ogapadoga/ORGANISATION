@@ -164,6 +164,44 @@ mod tests {
         );
     }
     #[test]
+    fn restore_empty_slot_is_atomic_and_preserves_moved_portraits() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("db");
+        let mut db = Repository::open(&path).unwrap();
+        db.save(portrait("powder", "Keep here")).unwrap();
+        let mut slot = db.snapshot().unwrap().sections.remove(1);
+        db.delete_section("powder", Some("cream"), 1).unwrap();
+        let before = db.snapshot().unwrap();
+        slot.name = "Campaign".into();
+        slot.color = "#123456".into();
+        let mut draft = before.sections.clone();
+        draft.push(slot);
+        let ids = vec!["powder".into()];
+        assert!(db.settings(draft.clone(), Default::default()).is_err());
+        assert!(db
+            .settings_with_restores(
+                draft.clone(),
+                [("invalid".into(), true.into())].into(),
+                &ids
+            )
+            .is_err());
+        assert_eq!(db.snapshot().unwrap().sections.len(), 2);
+        db.settings_with_restores(draft.clone(), Default::default(), &ids)
+            .unwrap();
+        assert!(db
+            .settings_with_restores(draft, Default::default(), &ids)
+            .is_err());
+        drop(db);
+        let after = Repository::open(&path).unwrap().snapshot().unwrap();
+        assert_eq!(after.sections[1].id, "powder");
+        assert_eq!(after.sections[1].name, "Campaign");
+        assert_eq!(after.sections[1].color, "#123456");
+        assert_eq!(
+            serde_json::to_value(before.portraits).unwrap(),
+            serde_json::to_value(after.portraits).unwrap()
+        );
+    }
+    #[test]
     fn invalid_or_stale_delete_rolls_back_and_last_category_is_protected() {
         let dir = tempfile::tempdir().unwrap();
         let mut db = Repository::open(&dir.path().join("db")).unwrap();

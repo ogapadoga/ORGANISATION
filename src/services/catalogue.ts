@@ -42,6 +42,14 @@ export const catalogue = {
     destination: string | null,
     expectedCount: number,
   ) => invoke<void>("delete_section", { id, destination, expectedCount }),
-  settings: (values: Record<string, unknown>, sections: Section[] = []) =>
-    invoke<void>("save_settings", { sections, values }),
+  settings: (
+    values: Record<string, unknown>,
+    sections: Section[] = [],
+    restoreIds?: string[],
+  ) =>
+    invoke<void>("save_settings", {
+      sections,
+      values,
+      ...(restoreIds && { restoreIds }),
+    }),
 };

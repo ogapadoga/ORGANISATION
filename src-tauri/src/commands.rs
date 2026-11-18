@@ -169,6 +169,10 @@ pub fn save_settings(
     state: tauri::State<AppState>,
     sections: Vec<Section>,
     values: HashMap<String, serde_json::Value>,
+    restore_ids: Option<Vec<String>>,
 ) -> DbResult<()> {
-    state.with_db(|db| db.settings(sections, values))
+    state.with_db(|db| match restore_ids {
+        Some(ids) => db.settings_with_restores(sections, values, &ids),
+        None => db.settings(sections, values),
+    })
 }

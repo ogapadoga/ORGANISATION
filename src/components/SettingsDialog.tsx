@@ -1,6 +1,7 @@
 import { userMessage } from "../services/errors";
 import { useState } from "react";
 import type { Section } from "../types/domain";
+import { defaultSections } from "../services/fixtures";
 import { catalogue } from "../services/catalogue";
 import { BuildDiagnostics } from "./BuildDiagnostics";
 import { Modal } from "./Modal";
@@ -24,12 +25,28 @@ export function SettingsDialog({
   const [show, setShow] = useState(showFolder);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [committed, setCommitted] = useState(false);
+  const missing = defaultSections.filter(
+    (slot) => !draft.some((s) => s.id === slot.id),
+  );
+  const restored = draft.filter(
+    (s) => !sections.some((existing) => existing.id === s.id),
+  );
   async function save() {
     setBusy(true);
     try {
-      if (boardsName !== undefined)
-        await catalogue.settings({ boards_name: pageName.trim() });
-      else await catalogue.settings({ show_folder_action: show }, draft);
+      if (!committed) {
+        if (boardsName !== undefined)
+          await catalogue.settings({ boards_name: pageName.trim() });
+        else if (restored.length)
+          await catalogue.settings(
+            { show_folder_action: show },
+            draft,
+            restored.map((s) => s.id),
+          );
+        else await catalogue.settings({ show_folder_action: show }, draft);
+        setCommitted(true);
+      }
       await onSaved();
       onClose();
     } catch (e) {
@@ -57,6 +74,7 @@ export function SettingsDialog({
             <input
               required
               maxLength={40}
+              disabled={busy || committed}
               value={pageName}
               onChange={(e) => setPageName(e.target.value)}
             />
@@ -64,13 +82,14 @@ export function SettingsDialog({
         ) : (
           <>
             <p className="muted">Your categories, made your own.</p>
-            {draft.map((s, i) => (
+            {draft.map((s) => (
               <div className="section-edit" key={s.id}>
                 <label>
-                  Section {i + 1}
+                  Section {s.position + 1}
                   <input
                     required
                     maxLength={40}
+                    disabled={busy || committed}
                     value={s.name}
                     onChange={(e) =>
                       setDraft(
@@ -81,16 +100,55 @@ export function SettingsDialog({
                     }
                   />
                 </label>
+                {restored.some((slot) => slot.id === s.id) && (
+                  <label>
+                    Column colour
+                    <input
+                      disabled={busy || committed}
+                      type="color"
+                      aria-label={`Colour for section ${s.position + 1}`}
+                      value={s.color}
+                      onChange={(e) =>
+                        setDraft(
+                          draft.map((x) =>
+                            x.id === s.id ? { ...x, color: e.target.value } : x,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                )}
               </div>
             ))}
+            {missing.map((slot) => (
+              <button
+                type="button"
+                disabled={busy || committed}
+                key={slot.id}
+                onClick={() =>
+                  setDraft(
+                    [...draft, { ...slot }].sort(
+                      (a, b) => a.position - b.position,
+                    ),
+                  )
+                }
+              >
+                Restore empty column {slot.position + 1}
+              </button>
+            ))}
             {onCustomise && (
-              <button type="button" onClick={onCustomise}>
+              <button
+                type="button"
+                disabled={busy || committed}
+                onClick={onCustomise}
+              >
                 Open Appearance
               </button>
             )}
             <label className="checkbox">
               <input
                 type="checkbox"
+                disabled={busy || committed}
                 checked={show}
                 onChange={(e) => setShow(e.target.checked)}
               />
@@ -108,7 +166,7 @@ export function SettingsDialog({
             Cancel
           </button>
           <button className="primary" disabled={busy}>
-            Save settings
+            {committed ? "Retry refresh" : "Save settings"}
           </button>
         </div>
       </form>

@@ -349,8 +349,32 @@ impl Repository {
         sections: Vec<Section>,
         values: std::collections::HashMap<String, serde_json::Value>,
     ) -> DbResult<()> {
+        self.settings_with_restores(sections, values, &[])
+    }
+    pub fn settings_with_restores(
+        &mut self,
+        sections: Vec<Section>,
+        values: std::collections::HashMap<String, serde_json::Value>,
+        restore_ids: &[String],
+    ) -> DbResult<()> {
         settings::validate_sections(&sections)?;
         let tx = self.conn.transaction().map_err(db_error)?;
+        for id in restore_ids {
+            let slot = ["blush", "powder", "cream"]
+                .iter()
+                .position(|known| *known == id)
+                .ok_or("Unknown column slot.")?;
+            let draft = sections
+                .iter()
+                .find(|s| s.id == *id)
+                .ok_or("Missing column details.")?;
+            let inserted = tx.execute("INSERT INTO sections(id,name,color,position,is_visible,created_at,updated_at) SELECT ?1,?2,?3,?4,1,datetime('now'),datetime('now') WHERE NOT EXISTS(SELECT 1 FROM sections WHERE id=?1 OR position=?4)",params![id,draft.name.trim(),draft.color,slot as i64]).map_err(db_error)?;
+            if inserted != 1 {
+                return Err(
+                    "This column slot is already in use. Reopen Catalogue settings.".into(),
+                );
+            }
+        }
         if !sections.is_empty() {
             let count: i64 = tx
                 .query_row("SELECT count(*) FROM sections", [], |r| r.get(0))
@@ -364,7 +388,7 @@ impl Repository {
         for s in sections {
             let changed = tx
                 .execute(
-                    "UPDATE sections SET name=?2,color=?3,updated_at=datetime('now') WHERE id=?1",
+                    "UPDATE sections SET name=?2,color=?3,updated_at=CASE WHEN name!=?2 OR color!=?3 THEN datetime('now') ELSE updated_at END WHERE id=?1",
                     params![s.id, s.name.trim(), s.color],
                 )
                 .map_err(db_error)?;
