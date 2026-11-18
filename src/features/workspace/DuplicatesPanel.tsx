@@ -4,7 +4,8 @@ import type { Portrait } from "../../types/domain";
 import { WorkspaceContext } from "./WorkspaceContext";
 import { SelectionContext } from "./useSelection";
 import { workspaceApi } from "./service";
-import { ConfirmAction, Picture, Pages } from "./common";
+import { MergeReview } from "./MergeReview";
+import { Picture, Pages } from "./common";
 import type { DuplicateGroup, DuplicateReport } from "./types";
 export function DuplicatesPanel({
   people,
@@ -164,32 +165,11 @@ export function DuplicatesPanel({
         />
       )}
       {review && (
-        <ConfirmAction
-          title="Merge these portraits?"
-          deleteProtection
-          busy={ws.busy}
+        <MergeReview
+          ids={[review.keep, ...review.others]}
+          people={map}
           onClose={() => setReview(null)}
-          onConfirm={() =>
-            ws.run({
-              kind: "merge",
-              keepId: review.keep,
-              otherIds: review.others,
-            })
-          }
-        >
-          <p>
-            Keep <strong>{map.get(review.keep)?.displayName}</strong> and its
-            photo, name and folder link. Add the other portraits' collections,
-            missing custom fields and notes. Conflicting custom values remain on
-            the recoverable originals.
-          </p>
-          <p>
-            {review.others.length} other portraits will move to Recently Deleted
-            for 30 days. Their folder paths are also recorded in the kept
-            portrait's notes. Undo restores the whole group. Linked folders and
-            source files remain untouched.
-          </p>
-        </ConfirmAction>
+        />
       )}
     </section>
   );

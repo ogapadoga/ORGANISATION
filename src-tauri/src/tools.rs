@@ -1,5 +1,6 @@
 mod editing;
 mod media;
+mod merge_choices;
 mod recovery;
 mod state;
 use crate::{
@@ -82,6 +83,7 @@ pub enum ToolsAction {
     Merge {
         keep_id: String,
         other_ids: Vec<String>,
+        choices: Option<merge_choices::MergeChoices>,
     },
 }
 impl ToolsAction {
@@ -265,7 +267,11 @@ pub fn execute(db: &mut Repository, action: ToolsAction) -> DbResult<String> {
                 .map_err(db_error)?;
             Ok("Saved view removed.".into())
         }
-        ToolsAction::Merge { keep_id, other_ids } => {
+        ToolsAction::Merge {
+            keep_id,
+            other_ids,
+            choices,
+        } => {
             let mut ids = vec![keep_id.clone()];
             ids.extend(other_ids.clone());
             validate_ids(&db.conn, &ids)?;
@@ -273,6 +279,9 @@ pub fn execute(db: &mut Repository, action: ToolsAction) -> DbResult<String> {
                 return Err("Choose at least one duplicate to merge.".into());
             }
             let tx = db.conn.transaction().map_err(db_error)?;
+            if let Some(choices) = choices {
+                choices.apply(&tx, &keep_id, &ids)?;
+            }
             let mut notes: String = tx
                 .query_row("SELECT notes FROM portraits WHERE id=?1", [&keep_id], |r| {
                     r.get(0)

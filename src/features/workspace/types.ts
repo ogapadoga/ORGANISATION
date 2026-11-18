@@ -105,6 +105,21 @@ export interface LinkChange {
   previous: string;
   path: string;
 }
+export interface MergeCandidate {
+  name: string;
+  cover: string | null;
+  folder: string | null;
+  notes: string;
+  fields: Record<string, string>;
+  links: Record<string, [string, string]>;
+}
+export interface MergeChoices {
+  expected: Record<string, MergeCandidate>;
+  nameId: string;
+  coverId: string;
+  defaultFolder: string | null;
+  fields: Record<string, string>;
+}
 export type ToolsAction =
   | { kind: "move"; ids: string[]; sectionId: string; beforeId: string | null }
   | {
@@ -136,7 +151,12 @@ export type ToolsAction =
     }
   | { kind: "deleteView"; id: string }
   | { kind: "repairLinks"; changes: LinkChange[] }
-  | { kind: "merge"; keepId: string; otherIds: string[] };
+  | {
+      kind: "merge";
+      keepId: string;
+      otherIds: string[];
+      choices?: MergeChoices;
+    };
 export interface DuplicateGroup {
   kind: "exact" | "folder" | "similar";
   ids: string[];

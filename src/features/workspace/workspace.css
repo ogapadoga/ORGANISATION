@@ -242,6 +242,14 @@
   grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   gap: var(--spacing-3);
 }
+.tools-merge-candidates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+}
+.tools-merge-candidates strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
 .tools-mini-grid img,
 .tools-mini-grid .tools-photo-placeholder {
   width: 100%;
