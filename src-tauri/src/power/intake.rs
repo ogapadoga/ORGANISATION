@@ -57,10 +57,9 @@ pub fn scan(
         let item = item.map_err(|e| e.to_string())?;
         let path = item.path();
         if item.file_type().map_err(|e| e.to_string())?.is_file()
-            && path
-                .extension()
-                .and_then(|s| s.to_str())
-                .is_some_and(|s| ["jpg", "jpeg", "png"].contains(&s.to_ascii_lowercase().as_str()))
+            && path.extension().and_then(|s| s.to_str()).is_some_and(|s| {
+                ["jpg", "jpeg", "png", "webp"].contains(&s.to_ascii_lowercase().as_str())
+            })
         {
             if candidates.len() >= 10000 {
                 return Err("Use intake folders with at most 10,000 images.".into());

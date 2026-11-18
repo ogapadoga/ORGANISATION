@@ -452,7 +452,7 @@ export function SectionColumn({
             {!query && (
               <div className="button-row">
                 <button onClick={onAdd}>+ Add portrait</button>
-                <button onClick={onImportImages}>Import JPGs or PNGs…</button>
+                <button onClick={onImportImages}>Import images…</button>
               </div>
             )}
           </div>

@@ -66,7 +66,7 @@ pub fn fingerprint(root: &Path, path: &Path) -> DbResult<String> {
         std::fs::symlink_metadata(path).map_err(|e| format!("Image unavailable: {e}"))?;
     if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.len() > 32 * 1024 * 1024
     {
-        return Err("Use a regular JPG/PNG image up to 32 MB.".into());
+        return Err("Use a regular JPG, PNG or WebP image up to 32 MB.".into());
     }
     let _memory = crate::compute::file_memory(path)?;
     let mut bytes = Vec::new();

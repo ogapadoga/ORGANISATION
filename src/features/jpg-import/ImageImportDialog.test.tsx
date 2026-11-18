@@ -49,7 +49,7 @@ it("retries only unsaved images with stable IDs after partial native failure", a
     <ImageImportDialog
       sources={[
         "C:\\fixtures\\One.jpg",
-        "C:\\fixtures\\Two.jpg",
+        "C:\\fixtures\\Two.WEBP",
         "C:\\fixtures\\Three.png",
       ]}
       sectionId="powder"
@@ -84,7 +84,7 @@ it("pause/resume and Stop retain the close barrier until native completion", asy
   const closed = vi.fn();
   render(
     <ImageImportDialog
-      sources={["C:\\fixtures\\One.jpg", "C:\\fixtures\\Two.jpg"]}
+      sources={["C:\\fixtures\\One.jpg", "C:\\fixtures\\Two.WEBP"]}
       sectionId="blush"
       sections={defaultSections}
       onClose={closed}

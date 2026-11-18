@@ -54,7 +54,10 @@ export function useImageImport({
         directory: false,
         multiple: !portrait,
         filters: [
-          { name: "JPG and PNG photos", extensions: ["jpg", "jpeg", "png"] },
+          {
+            name: "JPG, PNG and WebP photos",
+            extensions: ["jpg", "jpeg", "png", "webp"],
+          },
         ],
       });
       if (!chosen || !mounted.current) return;

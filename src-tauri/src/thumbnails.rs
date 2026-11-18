@@ -33,7 +33,7 @@ fn import_sized(root: &Path, source: &Path, width: u32, height: u32) -> Result<P
         .map_err(|_| invalid())?
         .with_guessed_format()
         .map_err(|_| invalid())?;
-    let preserve_alpha = reader.format() == Some(image::ImageFormat::Png);
+    let format = reader.format();
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(8192);
     limits.max_image_height = Some(8192);
@@ -43,11 +43,13 @@ fn import_sized(root: &Path, source: &Path, width: u32, height: u32) -> Result<P
     let orientation = decoder.orientation().map_err(|_| invalid())?;
     let mut image = image::DynamicImage::from_decoder(decoder).map_err(|_| invalid())?;
     image.apply_orientation(orientation);
+    let preserve_alpha = keep_alpha(format, &image);
     store_resized(root, image, width, height, preserve_alpha)
 }
 pub fn import_image_bytes(root: &Path, bytes: &[u8]) -> Result<PathBuf, String> {
-    let invalid =
-        || "Choose a valid JPG or PNG image (up to 32 MB and 8192 × 8192 pixels).".to_string();
+    let invalid = || {
+        "Choose a valid JPG, PNG or WebP image (up to 32 MB and 8192 × 8192 pixels).".to_string()
+    };
     if bytes.is_empty() || bytes.len() > 32 * 1024 * 1024 {
         return Err(invalid());
     }
@@ -57,7 +59,7 @@ pub fn import_image_bytes(root: &Path, bytes: &[u8]) -> Result<PathBuf, String> 
     let format = reader.format();
     if !matches!(
         format,
-        Some(image::ImageFormat::Jpeg | image::ImageFormat::Png)
+        Some(image::ImageFormat::Jpeg | image::ImageFormat::Png | image::ImageFormat::WebP)
     ) {
         return Err(invalid());
     }
@@ -70,13 +72,12 @@ pub fn import_image_bytes(root: &Path, bytes: &[u8]) -> Result<PathBuf, String> 
     let orientation = decoder.orientation().map_err(|_| invalid())?;
     let mut image = image::DynamicImage::from_decoder(decoder).map_err(|_| invalid())?;
     image.apply_orientation(orientation);
-    store_resized(
-        root,
-        image,
-        320,
-        400,
-        format == Some(image::ImageFormat::Png),
-    )
+    let preserve_alpha = keep_alpha(format, &image);
+    store_resized(root, image, 320, 400, preserve_alpha)
+}
+fn keep_alpha(format: Option<image::ImageFormat>, image: &image::DynamicImage) -> bool {
+    format == Some(image::ImageFormat::Png)
+        || (format == Some(image::ImageFormat::WebP) && image.color().has_alpha())
 }
 fn store_resized(
     root: &Path,
@@ -226,6 +227,24 @@ mod tests {
         assert!(import_image_bytes(&root, b"not an image").is_err());
         cleanup(&root, preview.to_str().unwrap());
         assert!(!preview.exists());
+    }
+    #[test]
+    fn webp_paths_and_bytes_keep_transparency_in_owned_previews() {
+        let dir = tempfile::tempdir().unwrap();
+        let source = dir.path().join("Photo.WEBP");
+        image::RgbaImage::from_pixel(12, 16, image::Rgba([30, 90, 180, 77]))
+            .save_with_format(&source, image::ImageFormat::WebP)
+            .unwrap();
+        let bytes = std::fs::read(&source).unwrap();
+        for path in [
+            import(dir.path(), &source).unwrap(),
+            import_image_bytes(dir.path(), &bytes).unwrap(),
+        ] {
+            assert!(safe_owned_path(dir.path(), path.to_str().unwrap()).is_some());
+            assert_eq!(image::open(path).unwrap().to_rgba8().get_pixel(0, 0)[3], 77);
+        }
+        assert_eq!(std::fs::read(source).unwrap(), bytes);
+        assert!(import_image_bytes(dir.path(), &bytes[..12]).is_err());
     }
     #[test]
     fn png_bytes_keep_transparency_in_owned_thumbnail() {

@@ -36,7 +36,7 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
     const path = await open({
       directory: true,
       multiple: false,
-      title: "Choose JPG/PNG intake folder",
+      title: "Choose an image intake folder",
     });
     if (typeof path !== "string") return;
     await task(async () =>
@@ -70,10 +70,10 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
     <section className="power-panel">
       <h2>Photo import inbox</h2>
       <p>
-        Scan a chosen folder for JPG/PNG files, then approve individual photos
-        or the pending batch. Only this folder is scanned; subfolders and linked
-        folders are not scanned automatically. Completed entries survive
-        restart.
+        Scan a chosen folder for JPG, PNG and WebP files, then approve
+        individual photos or the pending batch. Only this folder is scanned;
+        subfolders and linked folders are not scanned automatically. Completed
+        entries survive restart.
       </p>
       <div className="power-row">
         <label>

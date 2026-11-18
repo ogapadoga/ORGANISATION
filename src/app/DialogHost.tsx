@@ -195,7 +195,7 @@ export function DialogHost({
                   run: () => add(sectionMenu.id),
                 },
                 {
-                  label: "Import JPGs or PNGs…",
+                  label: "Import images…",
                   run: () => void pickImages(sectionMenu.id),
                 },
                 {

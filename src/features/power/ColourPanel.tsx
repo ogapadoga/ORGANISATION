@@ -82,7 +82,10 @@ export function ColourPanel({
       const path = await open({
         multiple: false,
         filters: [
-          { name: "Reference image", extensions: ["jpg", "jpeg", "png"] },
+          {
+            name: "Reference image",
+            extensions: ["jpg", "jpeg", "png", "webp"],
+          },
         ],
       });
       if (typeof path !== "string") return;
