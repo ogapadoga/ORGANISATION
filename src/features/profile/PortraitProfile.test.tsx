@@ -40,6 +40,7 @@ function profile(person = portrait) {
   return (
     <PortraitProfile
       portrait={person}
+      sections={[]}
       tags={[]}
       presets={[]}
       availableTags={[]}
@@ -244,4 +245,16 @@ it("finishes refreshing a save after closing and removes the old dialog's paste 
   fireEvent.keyDown(oldDialog, { key: "v", ctrlKey: true });
   fireEvent.paste(oldDialog);
   expect(installClipboardPhoto).toHaveBeenCalledTimes(1);
+});
+
+it("reads portrait notes and returns to the profile when an edit is cancelled", () => {
+  render(profile());
+  expect(screen.getByText(portrait.notes)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+  const field = screen.getByRole("textbox", { name: "Notes" });
+  expect(field).toHaveValue(portrait.notes);
+  fireEvent.change(field, { target: { value: "Discard this change" } });
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.getByText(portrait.notes)).toBeVisible();
+  expect(saved).not.toHaveBeenCalled();
 });

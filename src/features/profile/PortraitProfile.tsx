@@ -9,11 +9,12 @@ import { resolveTheme, themeStyle } from "../tags/themes";
 import { TagAssignment } from "../tags/TagAssignment";
 import { installClipboardPhoto } from "../photo-installation/service";
 import "./profile.css";
+import { PortraitDialog } from "../../components/PortraitDialog";
 import { ProfileFields } from "../workspace/ProfileFields";
 
 export function PortraitProfile({
   portrait,
-  section,
+  sections,
   tags,
   presets,
   availableTags,
@@ -22,7 +23,7 @@ export function PortraitProfile({
   onTag,
 }: {
   portrait: Portrait;
-  section?: Section;
+  sections: Section[];
   tags: Tag[];
   presets: ThemePreset[];
   availableTags: Tag[];
@@ -31,6 +32,8 @@ export function PortraitProfile({
   onTag: (id: string) => void;
 }) {
   const [broken, setBroken] = useState<string | null>(null);
+  const section = sections.find((item) => item.id === portrait.sectionId);
+  const [editingDetails, setEditingDetails] = useState(false);
   const [editingTags, setEditingTags] = useState(false);
   const photoRef = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
@@ -81,7 +84,7 @@ export function PortraitProfile({
     }
   }, [portrait.id, portrait.displayName, onSaved]);
   useEffect(() => {
-    if (editingTags) return;
+    if (editingTags || editingDetails) return;
     const dialog = photoRef.current?.closest("dialog");
     if (!dialog) return;
     const paste = (event: Event) => {
@@ -116,7 +119,7 @@ export function PortraitProfile({
       dialog.removeEventListener("keydown", keydown);
       dialog.removeEventListener("paste", paste);
     };
-  }, [editingTags, pastePhoto]);
+  }, [editingTags, editingDetails, pastePhoto]);
   const initial = portrait.displayName
     .trim()
     .split(/\s+/)
@@ -124,6 +127,17 @@ export function PortraitProfile({
     .map((word) => word[0])
     .join("");
   const photo = portrait.thumbnailPath;
+  if (editingDetails)
+    return (
+      <PortraitDialog
+        portrait={portrait}
+        sections={sections}
+        sectionId={portrait.sectionId}
+        tags={availableTags}
+        onSaved={onSaved}
+        onClose={() => setEditingDetails(false)}
+      />
+    );
   if (editingTags)
     return (
       <TagAssignment
@@ -193,6 +207,18 @@ export function PortraitProfile({
             {section?.name ?? "Your catalogue"}
           </span>
           <h3 className="profile-name">{portrait.displayName}</h3>
+          <section className="profile-group" aria-label="Portrait notes">
+            <h4>Notes</h4>
+            <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              {portrait.notes || "No notes yet."}
+            </p>
+            <button
+              disabled={savingPhoto}
+              onClick={() => setEditingDetails(true)}
+            >
+              Edit details
+            </button>
+          </section>
           <ProfileFields id={portrait.id} />
           <ProfileExtras portrait={portrait} />
           <section className="profile-tags" aria-label="Profile collections">

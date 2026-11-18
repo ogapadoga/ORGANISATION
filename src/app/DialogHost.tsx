@@ -134,9 +134,7 @@ export function DialogHost({
             <PortraitProfile
               key={profilePortrait.id}
               portrait={profilePortrait}
-              section={sections.find(
-                (section) => section.id === profilePortrait.sectionId,
-              )}
+              sections={sections}
               tags={tagData.tags.filter((tag) =>
                 profilePortrait.tagIds?.includes(tag.id),
               )}
