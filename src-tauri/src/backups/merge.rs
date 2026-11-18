@@ -58,7 +58,7 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
         merge_memberships(&source, &tx, &tag_map, &portraits.added_ids)?;
         let boards = merge_boards(&source, &tx, &path_map)?;
         let feedback = crate::feedback::merge_notes(&source, &tx)?;
-        crate::tools::merge_workspace(
+        let field_map = crate::tools::merge_workspace(
             &source,
             &tx,
             &portraits.added_ids,
@@ -73,6 +73,7 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
             &path_map,
             &tag_map,
             &section_map,
+            &field_map,
         )?;
         crate::keep_notes::merge(&source, &tx)?;
         crate::director::merge(&source, &tx, &path_map)?;

@@ -66,7 +66,7 @@ pub fn merge_workspace(
     paths: &HashMap<String, String>,
     tags: &HashMap<String, String>,
     sections: &HashMap<String, String>,
-) -> DbResult<()> {
+) -> DbResult<HashMap<String, String>> {
     let mut field_map = HashMap::new();
     let mut st = source
         .prepare("SELECT id,name,kind,position FROM custom_fields ORDER BY position")
@@ -246,7 +246,7 @@ pub fn merge_workspace(
             )
             .map_err(db_error)?;
     }
-    Ok(())
+    Ok(field_map)
 }
 pub fn map_recovery_paths(
     conn: &Connection,

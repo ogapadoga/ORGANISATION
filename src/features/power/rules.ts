@@ -1,5 +1,39 @@
 import type { Portrait } from "../../types/domain";
-import { emptyRule, type PowerData, type RoomRule } from "./types";
+import {
+  emptyRule,
+  type FieldRange,
+  type PowerData,
+  type RoomRule,
+} from "./types";
+import { emptyWorkspace, type WorkspaceSnapshot } from "../workspace/types";
+
+function isRange(value: unknown): value is FieldRange {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "fieldId" in value &&
+    typeof value.fieldId === "string" &&
+    "min" in value &&
+    typeof value.min === "string" &&
+    "max" in value &&
+    typeof value.max === "string" &&
+    !!(value.min || value.max)
+  );
+}
+
+function comparable(value: string | undefined, kind: string | undefined) {
+  if (!value?.trim()) return NaN;
+  if (kind === "number") {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : NaN;
+  }
+  if (kind !== "date" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+  const time = Date.parse(value);
+  return Number.isFinite(time) &&
+    new Date(time).toISOString().slice(0, 10) === value
+    ? time
+    : NaN;
+}
 export function readRule(raw: string): RoomRule {
   const invalid = { ...emptyRule, query: "\u0000" };
   let parsed: unknown;
@@ -40,13 +74,43 @@ export function readRule(raw: string): RoomRule {
   )
     return invalid;
   if (projectId !== null && typeof projectId !== "string") return invalid;
-  return { query, minRating, decision, tagIds, tagMode, folder, projectId };
+  const { excludedTagIds = [], fieldRanges = [] } = v;
+  if (
+    !Array.isArray(excludedTagIds) ||
+    excludedTagIds.length > 100 ||
+    !excludedTagIds.every((id) => typeof id === "string") ||
+    !Array.isArray(fieldRanges) ||
+    fieldRanges.length > 50 ||
+    !fieldRanges.every(isRange)
+  )
+    return invalid;
+  return {
+    query,
+    minRating,
+    decision,
+    tagIds,
+    tagMode,
+    folder,
+    projectId,
+    excludedTagIds,
+    fieldRanges,
+  };
 }
 export function roomPeople(
   people: Portrait[],
   data: PowerData,
   rule: RoomRule,
+  workspace: Pick<WorkspaceSnapshot, "fields" | "values"> = emptyWorkspace,
 ) {
+  const ranges = rule.fieldRanges.map(({ fieldId, min, max }) => {
+    const kind = workspace.fields.find((field) => field.id === fieldId)?.kind;
+    return {
+      fieldId,
+      kind,
+      min: min ? comparable(min, kind) : -Infinity,
+      max: max ? comparable(max, kind) : Infinity,
+    };
+  });
   const reviews = new Map(data.portrait_reviews.map((r) => [r.portrait_id, r])),
     members = new Map(
       data.project_people
@@ -55,6 +119,14 @@ export function roomPeople(
     );
   return people.filter((p) => {
     if (rule.projectId && !members.has(p.id)) return false;
+    if (rule.excludedTagIds.some((id) => p.tagIds?.includes(id))) return false;
+    if (
+      !ranges.every(({ fieldId, kind, min, max }) => {
+        const value = comparable(workspace.values[p.id]?.[fieldId], kind);
+        return value >= min && value <= max;
+      })
+    )
+      return false;
     const review = rule.projectId ? members.get(p.id) : reviews.get(p.id);
     if (
       (review?.rating ?? 0) < rule.minRating ||

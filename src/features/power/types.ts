@@ -30,7 +30,14 @@ export interface FolderLink {
   label: string;
   path: string;
 }
+export interface FieldRange {
+  fieldId: string;
+  min: string;
+  max: string;
+}
 export interface RoomRule {
+  fieldRanges: FieldRange[];
+  excludedTagIds: string[];
   query: string;
   minRating: number;
   decision: "any" | Decision;
@@ -88,6 +95,8 @@ export const emptyPower: PowerData = {
   image_colours: [],
 };
 export const emptyRule: RoomRule = {
+  fieldRanges: [],
+  excludedTagIds: [],
   query: "",
   minRating: 0,
   decision: "any",

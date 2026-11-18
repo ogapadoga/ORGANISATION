@@ -1,5 +1,6 @@
 import { EmptyState } from "../../components/EmptyState";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { WorkspaceContext } from "../workspace/WorkspaceContext";
 import type { Tag } from "../tags/types";
 import { usePowerContext } from "./PowerContext";
 import { emptyRule, type RoomRule } from "./types";
@@ -8,6 +9,7 @@ import { ConfirmButton } from "./ProfileExtras";
 import { PowerRoster } from "./PowerRoster";
 export function SmartRoomDoors({ onOpen }: { onOpen: (id: string) => void }) {
   const power = usePowerContext();
+  const workspace = useContext(WorkspaceContext)?.data;
   if (!power?.data.smart_rooms.length) return null;
   return (
     <section aria-label="Smart Rooms">
@@ -22,8 +24,12 @@ export function SmartRoomDoors({ onOpen }: { onOpen: (id: string) => void }) {
             <strong>{room.name}</strong>
             <span>
               {
-                roomPeople(power.people, power.data, readRule(room.rule_json))
-                  .length
+                roomPeople(
+                  power.people,
+                  power.data,
+                  readRule(room.rule_json),
+                  workspace,
+                ).length
               }{" "}
               portraits · updates automatically →
             </span>
@@ -48,9 +54,10 @@ export function RoomsPanel({
     [colour, setColour] = useState("#E3EBF1"),
     [rule, setRule] = useState<RoomRule>({ ...emptyRule }),
     [editor, setEditor] = useState(false);
+  const workspace = useContext(WorkspaceContext)?.data;
   const selected = power.data.smart_rooms.find((r) => r.id === id),
     activeRule = selected ? readRule(selected.rule_json) : rule,
-    shown = roomPeople(power.people, power.data, activeRule);
+    shown = roomPeople(power.people, power.data, activeRule, workspace);
   const edit = (roomId: string | null) => {
     const room = power.data.smart_rooms.find((r) => r.id === roomId);
     setId(roomId);
@@ -59,6 +66,24 @@ export function RoomsPanel({
     setRule(room ? readRule(room.rule_json) : { ...emptyRule });
     setEditor(true);
   };
+  function setBound(fieldId: string, side: "min" | "max", value: string) {
+    setRule((previous) => {
+      const range = {
+        min: "",
+        max: "",
+        ...previous.fieldRanges.find((r) => r.fieldId === fieldId),
+        fieldId,
+        [side]: value,
+      };
+      const remaining = previous.fieldRanges.filter(
+        (r) => r.fieldId !== fieldId,
+      );
+      return {
+        ...previous,
+        fieldRanges: range.min || range.max ? [...remaining, range] : remaining,
+      };
+    });
+  }
   return (
     <section className="power-panel">
       <h2>Smart Rooms</h2>
@@ -233,9 +258,106 @@ export function RoomsPanel({
               </label>
             ))}
           </div>
+          {!!tags.length && (
+            <fieldset>
+              <legend>Exclude collections</legend>
+              <div className="power-checks">
+                {tags.map((tag) => (
+                  <label key={tag.id}>
+                    <input
+                      type="checkbox"
+                      checked={rule.excludedTagIds.includes(tag.id)}
+                      onChange={(e) =>
+                        setRule({
+                          ...rule,
+                          excludedTagIds: e.target.checked
+                            ? [...rule.excludedTagIds, tag.id]
+                            : rule.excludedTagIds.filter((id) => id !== tag.id),
+                        })
+                      }
+                    />
+                    {tag.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {workspace?.fields
+            .filter((f) => f.kind !== "text")
+            .map((field) => {
+              const range = rule.fieldRanges.find(
+                (r) => r.fieldId === field.id,
+              );
+              return (
+                <fieldset key={field.id}>
+                  <legend>{field.name}</legend>
+                  <div className="power-row">
+                    {(["min", "max"] as const).map((side) => (
+                      <label key={side}>
+                        {side === "min" ? "From" : "To"}
+                        <input
+                          type={field.kind}
+                          step={field.kind === "number" ? "any" : undefined}
+                          value={range?.[side] ?? ""}
+                          min={
+                            side === "max" ? range?.min || undefined : undefined
+                          }
+                          max={
+                            side === "min" ? range?.max || undefined : undefined
+                          }
+                          onChange={(e) =>
+                            setBound(field.id, side, e.target.value)
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              );
+            })}
+          {rule.fieldRanges
+            .filter(
+              (range) =>
+                !workspace?.fields.some((field) => field.id === range.fieldId),
+            )
+            .map((range) => (
+              <p key={range.fieldId}>
+                A field used in this range was removed.{" "}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRule({
+                      ...rule,
+                      fieldRanges: rule.fieldRanges.filter(
+                        (r) => r.fieldId !== range.fieldId,
+                      ),
+                    })
+                  }
+                >
+                  Remove unavailable range
+                </button>
+              </p>
+            ))}
+          {rule.excludedTagIds.some(
+            (id) => !tags.some((tag) => tag.id === id),
+          ) && (
+            <button
+              type="button"
+              onClick={() =>
+                setRule({
+                  ...rule,
+                  excludedTagIds: rule.excludedTagIds.filter((id) =>
+                    tags.some((tag) => tag.id === id),
+                  ),
+                })
+              }
+            >
+              Clear unavailable exclusions
+            </button>
+          )}
           <p>
-            {roomPeople(power.people, power.data, rule).length} matches now.
-            Folder rules use the last link check.
+            {roomPeople(power.people, power.data, rule, workspace).length}{" "}
+            matches now. Folder rules use the last link check.
           </p>
           <div className="power-row">
             <button disabled={power.busy}>Save Smart Room</button>

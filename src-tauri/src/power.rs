@@ -118,7 +118,50 @@ pub fn decision(value: &str, rating: i64) -> DbResult<()> {
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct FieldRange {
+    field_id: String,
+    min: String,
+    max: String,
+}
+
+impl FieldRange {
+    fn validate(&self, conn: &Connection) -> DbResult<()> {
+        let kind: String = conn
+            .query_row(
+                "SELECT kind FROM custom_fields WHERE id=?1",
+                [&self.field_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(db_error)?
+            .ok_or("A range field no longer exists.")?;
+        let valid = match kind.as_str() {
+            "number" => {
+                let parse = |value: &str, unbounded: f64| {
+                    if value.is_empty() { Some(unbounded) } else { value.parse::<f64>().ok().filter(|n| n.is_finite()) }
+                };
+                parse(&self.min, f64::NEG_INFINITY).zip(parse(&self.max, f64::INFINITY)).is_some_and(|(min,max)| min <= max)
+            }
+            "date" => conn.query_row(
+                "SELECT (?1='' OR (length(?1)=10 AND date(?1) IS ?1)) AND (?2='' OR (length(?2)=10 AND date(?2) IS ?2)) AND (?1='' OR ?2='' OR ?1<=?2)",
+                params![self.min,self.max], |row| row.get(0)
+            ).map_err(db_error)?,
+            _ => false,
+        };
+        if !valid || (self.min.is_empty() && self.max.is_empty()) {
+            return Err("Enter a valid number or date range with the lower bound first.".into());
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoomRule {
+    #[serde(default)]
+    field_ranges: Vec<FieldRange>,
+    #[serde(default)]
+    excluded_tag_ids: Vec<String>,
     pub query: String,
     pub min_rating: i64,
     pub decision: String,
@@ -134,11 +177,20 @@ impl RoomRule {
             || !["any", "pick", "reject", "undecided"].contains(&self.decision.as_str())
             || !["any", "all"].contains(&self.tag_mode.as_str())
             || !["any", "available", "unlinked", "unavailable"].contains(&self.folder.as_str())
+            || self.field_ranges.len() > 50
+            || self.excluded_tag_ids.len() > 100
             || self.tag_ids.len() > 100
         {
             return Err("Invalid Smart Room rules.".into());
         }
-        for id in &self.tag_ids {
+        let mut fields = HashSet::new();
+        for range in &self.field_ranges {
+            if !fields.insert(&range.field_id) {
+                return Err("Use one range per field.".into());
+            }
+            range.validate(conn)?;
+        }
+        for id in self.tag_ids.iter().chain(&self.excluded_tag_ids) {
             if !conn
                 .query_row("SELECT EXISTS(SELECT 1 FROM tags WHERE id=?1)", [id], |r| {
                     r.get::<_, bool>(0)
@@ -560,6 +612,7 @@ pub fn merge(
     paths: &HashMap<String, String>,
     tags: &HashMap<String, String>,
     sections: &HashMap<String, String>,
+    fields: &HashMap<String, String>,
 ) -> DbResult<()> {
     for table in TABLES.iter().chain(EXTRA_TABLES) {
         for mut row in rows(source, table)? {
@@ -584,11 +637,16 @@ pub fn merge(
                 let mut rule: RoomRule =
                     serde_json::from_str(row["rule_json"].as_str().ok_or("Invalid room.")?)
                         .map_err(|_| "Invalid room.")?;
-                rule.tag_ids = rule
-                    .tag_ids
-                    .iter()
-                    .map(|id| tags.get(id).unwrap_or(id).clone())
-                    .collect();
+                for id in rule.tag_ids.iter_mut().chain(&mut rule.excluded_tag_ids) {
+                    if let Some(mapped) = tags.get(id) {
+                        id.clone_from(mapped);
+                    }
+                }
+                for range in &mut rule.field_ranges {
+                    if let Some(mapped) = fields.get(&range.field_id) {
+                        range.field_id.clone_from(mapped);
+                    }
+                }
                 row["rule_json"] = serde_json::to_string(&rule)
                     .map_err(|e| e.to_string())?
                     .into();

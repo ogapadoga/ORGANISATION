@@ -1,5 +1,37 @@
 use super::*;
 #[test]
+fn smart_room_ranges_validate_bounds_and_read_legacy_rules() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = Repository::open(&temp.path().join("db")).unwrap();
+    db.conn.execute_batch("INSERT INTO custom_fields VALUES('count','Count','number',0), ('when','When','date',1)").unwrap();
+    let mut rule: RoomRule = serde_json::from_value(serde_json::json!({"query":"","minRating":0,"decision":"any","tagIds":[],"tagMode":"all","folder":"any","projectId":null})).unwrap();
+    rule.validate(&db.conn).unwrap();
+    for (field, min, max, expected) in [
+        ("count", "-2.5", "0", true),
+        ("count", "", "-100", true),
+        ("count", "3", "2", false),
+        ("count", "NaN", "", false),
+        ("when", "2024-02-29", "", true),
+        ("when", "2025-02-29", "", false),
+        ("when", "", "", false),
+        ("missing", "", "1", false),
+    ] {
+        rule.field_ranges = vec![FieldRange {
+            field_id: field.into(),
+            min: min.into(),
+            max: max.into(),
+        }];
+        assert_eq!(
+            rule.validate(&db.conn).is_ok(),
+            expected,
+            "{field} {min} {max}"
+        );
+    }
+    rule.field_ranges.clear();
+    rule.excluded_tag_ids.push("removed".into());
+    assert!(rule.validate(&db.conn).is_err());
+}
+#[test]
 fn multi_upsert_batch_uses_one_history_header_and_undo_restores_every_row() {
     let dir = tempfile::tempdir().unwrap();
     let mut db = Repository::open(&dir.path().join("db")).unwrap();
