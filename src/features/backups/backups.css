@@ -233,6 +233,37 @@
 .restore-confirm input {
   margin-top: 2px;
 }
+.portrait-restore table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-block: var(--spacing-3);
+}
+.portrait-restore caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: var(--spacing-2);
+}
+.portrait-restore :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  padding: var(--spacing-2);
+  border-bottom: 1px solid var(--line);
+}
+.portrait-restore th:first-child {
+  width: 20%;
+}
+.portrait-restore fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.portrait-restore fieldset input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
 @media (max-width: 1000px) {
   .backup-layout {
     grid-template-columns: 185px minmax(0, 1fr);

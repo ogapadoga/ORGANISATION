@@ -293,11 +293,30 @@ fn apply_reviewed(
         }
         let src = media_path(&stage.dir.path().join("media"), v, true)
             .ok_or("The backup is missing a selected photo.")?;
-        let suffix = src.extension().and_then(|s| s.to_str()).unwrap_or("bin");
+        let name = src
+            .file_name()
+            .and_then(|s| s.to_str())
+            .ok_or("Invalid managed photo name.")?;
+        let original = dir.join(name);
+        let target = if crate::restore_recovery::kind(&original, false)?.is_some() {
+            if super::sha256_path(&original)? == super::sha256_path(&src)? {
+                let path = original.to_string_lossy().into_owned();
+                paths.insert(v.to_owned(), path.clone());
+                return Ok(path);
+            }
+            format!(
+                "{}.{}",
+                uuid::Uuid::new_v4(),
+                src.extension()
+                    .and_then(|s| s.to_str())
+                    .ok_or("Invalid photo extension.")?
+            )
+        } else {
+            name.to_owned()
+        };
         let mut out = tempfile::Builder::new()
-            .prefix(&uuid::Uuid::new_v4().to_string())
+            .prefix(&target)
             .rand_bytes(0)
-            .suffix(&format!(".{suffix}"))
             .tempfile_in(&dir)
             .map_err(|e| e.to_string())?;
         std::io::copy(
@@ -493,6 +512,7 @@ mod tests {
                 );
                 let path =
                     crate::thumbnails::safe_owned_path(root, a.cover.as_ref().unwrap()).unwrap();
+                assert_eq!(path.file_name().unwrap().to_str(), Some(name.as_str()));
                 assert_eq!(fs::read(path).unwrap(), b"cover");
                 assert_eq!(details(&r.conn, "b")?.unwrap().notes, "independent edit");
                 Ok(())

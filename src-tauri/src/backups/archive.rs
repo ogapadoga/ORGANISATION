@@ -97,7 +97,26 @@ fn read_manifest(path: &Path) -> DbResult<(BackupManifest, u64, u64)> {
 pub(super) fn valid_entry(name: &str) -> bool {
     name == "catalogue.sqlite3"
         || name.strip_prefix("media/").is_some_and(|v| {
-            !v.is_empty() && !v.contains('/') && !v.contains('\\') && v != "." && v != ".."
+            // Extracted entries must be ordinary leaf files, including on Windows.
+            let stem = v
+                .split('.')
+                .next()
+                .unwrap_or("")
+                .trim_end()
+                .to_ascii_uppercase();
+            !v.is_empty()
+                && !v.ends_with(['.', ' '])
+                && !v
+                    .chars()
+                    .any(|c| c.is_control() || "<>:\"/\\\\|?*".contains(c))
+                && !matches!(
+                    stem.as_str(),
+                    "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+                )
+                && !["COM", "LPT"].iter().any(|prefix| {
+                    stem.strip_prefix(prefix)
+                        .is_some_and(|n| n.chars().count() == 1 && "0123456789¹²³".contains(n))
+                })
         })
 }
 pub(super) fn validate(path: &Path, full: bool) -> DbResult<(BackupManifest, u64, u64)> {

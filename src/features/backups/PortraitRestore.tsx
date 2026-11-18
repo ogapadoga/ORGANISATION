@@ -115,13 +115,14 @@ export function PortraitRestore({
         if (!running.current) onClose();
       }}
     >
-      <div className="restore-preview">
+      <div className="restore-preview portrait-restore">
         <label>
           Portrait in backup{" "}
           <select
             disabled={busy || !picker}
             value={id}
             onChange={(e) => {
+              if (e.target.value === id) return;
               reset();
               setId(e.target.value);
             }}
