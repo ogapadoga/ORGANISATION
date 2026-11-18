@@ -152,10 +152,8 @@ export function DialogHost({
               availableTags={tagData.tags}
               onSaved={reload}
               onClose={() => setProfileId(null)}
-              onTag={(id) => {
-                setProfileId(null);
-                openTag(id);
-              }}
+              onTag={openTag}
+              onOpenRecord={laptop ? undefined : model.openSearchRecord}
             />
           )}
           {menu && (

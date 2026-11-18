@@ -193,6 +193,16 @@ dialog.portrait-profile {
   margin: 0 0 var(--spacing-3);
   font-size: var(--type-14);
 }
+.profile-usage-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.profile-usage-links button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .profile-group .review-rating-label {
   display: none;
 }

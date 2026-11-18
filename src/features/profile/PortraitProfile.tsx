@@ -1,4 +1,6 @@
 import { userMessage } from "../../services/errors";
+import { ProfileUsedIn } from "./ProfileUsedIn";
+import type { SearchTarget } from "../power/workspaceSearch";
 import { ProfileExtras } from "../power/ProfileExtras";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
@@ -21,6 +23,7 @@ export function PortraitProfile({
   onSaved,
   onClose,
   onTag,
+  onOpenRecord,
 }: {
   portrait: Portrait;
   sections: Section[];
@@ -30,6 +33,7 @@ export function PortraitProfile({
   onSaved: () => Promise<unknown>;
   onClose: () => void;
   onTag: (id: string) => void;
+  onOpenRecord?: (target: SearchTarget) => void;
 }) {
   const [broken, setBroken] = useState<string | null>(null);
   const section = sections.find((item) => item.id === portrait.sectionId);
@@ -148,6 +152,40 @@ export function PortraitProfile({
         onClose={() => setEditingTags(false)}
       />
     );
+  const collections = (
+    <section className="profile-tags" aria-label="Profile collections">
+      <h4>
+        Collections <span>{tags.length}</span>
+      </h4>
+      <button
+        className="profile-add-tags"
+        disabled={savingPhoto}
+        onClick={() => setEditingTags(true)}
+      >
+        + Add Collections
+      </button>
+      {tags.length ? (
+        <>
+          <p>Explore the collections this person belongs to.</p>
+          <div className="profile-tag-list">
+            {tags.map((tag) => (
+              <button
+                key={tag.id}
+                style={themeStyle(resolveTheme(tag, presets).values)}
+                onClick={() => onTag(tag.id)}
+                aria-label={`Open ${tag.name} collection`}
+              >
+                <span>{tag.name}</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p>No collections assigned yet.</p>
+      )}
+    </section>
+  );
   return (
     <Modal
       title="Portrait profile"
@@ -221,38 +259,13 @@ export function PortraitProfile({
           </section>
           <ProfileFields id={portrait.id} />
           <ProfileExtras portrait={portrait} />
-          <section className="profile-tags" aria-label="Profile collections">
-            <h4>
-              Collections <span>{tags.length}</span>
-            </h4>
-            <button
-              className="profile-add-tags"
-              disabled={savingPhoto}
-              onClick={() => setEditingTags(true)}
-            >
-              + Add Collections
-            </button>
-            {tags.length ? (
-              <>
-                <p>Explore the collections this person belongs to.</p>
-                <div className="profile-tag-list">
-                  {tags.map((tag) => (
-                    <button
-                      key={tag.id}
-                      style={themeStyle(resolveTheme(tag, presets).values)}
-                      onClick={() => onTag(tag.id)}
-                      aria-label={`Open ${tag.name} collection`}
-                    >
-                      <span>{tag.name}</span>
-                      <span aria-hidden="true">↗</span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <p>No collections assigned yet.</p>
-            )}
-          </section>
+          {onOpenRecord ? (
+            <ProfileUsedIn portrait={portrait} onOpen={onOpenRecord}>
+              {collections}
+            </ProfileUsedIn>
+          ) : (
+            collections
+          )}
         </div>
       </div>
     </Modal>
