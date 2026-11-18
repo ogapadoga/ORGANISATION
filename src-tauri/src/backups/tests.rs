@@ -146,6 +146,7 @@ fn director_reference_images_and_independent_history_round_trip_to_another_root(
         body: "".into(),
         color: "#FAE0EE".into(),
         portrait_id: None,
+        note_id: None,
         source_path: Some(path.to_string_lossy().into()),
         group_id: None,
     };

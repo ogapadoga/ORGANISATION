@@ -279,6 +279,7 @@ export function AppPages({ model }: { model: AppModel }) {
             searchTarget?.page === "director" ? searchTarget : undefined
           }
           onRefresh={reload}
+          onNote={(id) => model.openSearchRecord({ page: "notes", id })}
           people={portraits}
           onClose={() => {
             setDirectorOpen(false);

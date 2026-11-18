@@ -22,6 +22,8 @@ import {
 import { DeskCanvas } from "./DeskCanvas";
 import { Inspector } from "./Inspector";
 import { exportBoard } from "./export";
+import { notes, type ProjectNote } from "../keep-notes/service";
+import { cardText } from "./linkedNotes";
 import { SavedNotePicker } from "./SavedNotePicker";
 import "./director.css";
 type Review =
@@ -33,6 +35,7 @@ export function DirectorDesk({
   initialTarget,
   onClose,
   onPortrait,
+  onNote,
   onFolder,
   onRefresh,
 }: {
@@ -40,6 +43,7 @@ export function DirectorDesk({
   people: Portrait[];
   onClose: () => void;
   onPortrait: (id: string) => void;
+  onNote?: (id: string) => void;
   onFolder: (portrait: Portrait) => void;
   onRefresh?: () => Promise<unknown>;
 }) {
@@ -72,7 +76,29 @@ export function DirectorDesk({
   const current = boards.find((v) => v.document.id === id),
     doc = current?.document;
   const initialFocus = useRef<HTMLButtonElement>(null);
-  const [savedNoteOpen, setSavedNoteOpen] = useState(false);
+  const [savedNoteOpen, setSavedNoteOpen] = useState<"copy" | "link" | null>(
+    null,
+  );
+  const [sources, setSources] = useState<Map<string, ProjectNote> | null>(null);
+  const [noteError, setNoteError] = useState(""),
+    [noteAttempt, retryNotes] = useState(0);
+  const hasLinks = doc?.nodes.some((n) => n.noteId) ?? false;
+  useEffect(() => {
+    if (!hasLinks) return;
+    let current = true;
+    setNoteError("");
+    notes
+      .load()
+      .then((rows) => {
+        if (current) setSources(new Map(rows.map((n) => [n.id, n])));
+      })
+      .catch((e) => {
+        if (current) setNoteError(userMessage(e));
+      });
+    return () => {
+      current = false;
+    };
+  }, [hasLinks, id, noteAttempt]);
   const dialog = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -452,8 +478,17 @@ export function DirectorDesk({
               <button disabled={blocked} onClick={() => void add("note")}>
                 Add note
               </button>
-              <button disabled={blocked} onClick={() => setSavedNoteOpen(true)}>
+              <button
+                disabled={blocked}
+                onClick={() => setSavedNoteOpen("copy")}
+              >
                 Copy saved note
+              </button>
+              <button
+                disabled={blocked}
+                onClick={() => setSavedNoteOpen("link")}
+              >
+                Link to note
               </button>
               <button disabled={blocked} onClick={() => void reference()}>
                 Add reference image
@@ -543,7 +578,21 @@ export function DirectorDesk({
                   disabled={blocked}
                   onClick={() =>
                     void run(async () => {
-                      const missing = await exportBoard(doc, people, format);
+                      const resolved = hasLinks
+                        ? new Map((await notes.load()).map((n) => [n.id, n]))
+                        : null;
+                      const printable = {
+                        ...doc,
+                        nodes: doc.nodes.map((n) => ({
+                          ...n,
+                          ...cardText(n, resolved),
+                        })),
+                      };
+                      const missing = await exportBoard(
+                        printable,
+                        people,
+                        format,
+                      );
                       if (missing !== null)
                         setNotice(
                           `Canvas exported${missing ? `; ${missing} unavailable images shown as placeholders` : ""}.`,
@@ -647,6 +696,8 @@ export function DirectorDesk({
             )}
             <DeskCanvas
               board={doc}
+              sources={sources}
+              onNote={onNote}
               people={people}
               busy={blocked}
               present={present}
@@ -713,10 +764,19 @@ export function DirectorDesk({
           )}
         </>
       )}
+      {hasLinks && noteError && (
+        <p role="alert">
+          {noteError}{" "}
+          <button onClick={() => retryNotes((n) => n + 1)}>
+            Retry loading linked notes
+          </button>
+        </p>
+      )}
       {savedNoteOpen && doc && (
         <SavedNotePicker
           busy={busy}
-          onClose={() => setSavedNoteOpen(false)}
+          mode={savedNoteOpen}
+          onClose={() => setSavedNoteOpen(null)}
           onChoose={async (note, text) => {
             const node = {
               ...newNode(
@@ -724,11 +784,14 @@ export function DirectorDesk({
                 60 + (doc.nodes.length % 4) * 270,
                 60 + Math.floor(doc.nodes.length / 4) * 290,
               ),
-              title: note.title,
-              body: text,
+              title: savedNoteOpen === "link" ? "" : note.title,
+              body: savedNoteOpen === "link" ? "" : text,
+              ...(savedNoteOpen === "link" ? { noteId: note.id } : {}),
             };
             if (await save({ ...doc, nodes: [...doc.nodes, node] })) {
-              setSavedNoteOpen(false);
+              if (savedNoteOpen === "link")
+                setSources((prev) => new Map(prev).set(note.id, note));
+              setSavedNoteOpen(null);
               setSelected(new Set([node.id]));
               setFitToken((value) => value + 1);
             }

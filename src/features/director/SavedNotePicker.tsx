@@ -2,11 +2,14 @@ import { userMessage } from "../../services/errors";
 import { useEffect, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { notes, type ProjectNote } from "../keep-notes/service";
+import { noteText } from "./linkedNotes";
 export function SavedNotePicker({
+  mode,
   busy,
   onClose,
   onChoose,
 }: {
+  mode: "copy" | "link";
   busy: boolean;
   onClose: () => void;
   onChoose: (note: ProjectNote, text: string) => Promise<void>;
@@ -29,12 +32,17 @@ export function SavedNotePicker({
   );
   return (
     <Modal
-      title="Copy a saved note to this canvas"
+      title={
+        mode === "link"
+          ? "Link a saved note to this canvas"
+          : "Copy a saved note to this canvas"
+      }
       onClose={() => !busy && onClose()}
     >
       <p>
-        This copies the note text and checklist marks. The original Notes entry
-        stays unchanged. Canvas notes support up to 4,000 text characters.
+        {mode === "link"
+          ? "Choose a note to show its current text and checklist on the canvas."
+          : "Copy the current text and checklist marks into an independent canvas note (up to 4,000 characters)."}
       </p>
       <input
         aria-label="Find saved note"
@@ -48,28 +56,25 @@ export function SavedNotePicker({
         style={{ display: "grid", gap: 8, maxHeight: "50vh", overflow: "auto" }}
       >
         {matches.slice(0, 80).map((note) => {
-          const text = [
-            note.body,
-            ...note.items.map(
-              (item) => `${item.checked ? "☑" : "☐"} ${item.text}`,
-            ),
-          ]
-            .filter(Boolean)
-            .join("\n");
+          const text = noteText(note);
+          const tooLong = mode === "copy" && text.length > 4000;
+          const action = mode === "copy" ? "Copy" : "Link";
           return (
             <button
               key={note.id}
-              disabled={busy || text.length > 4000}
+              disabled={busy || tooLong}
               title={
-                text.length > 4000
+                tooLong
                   ? "This note is too long for a canvas note."
-                  : "Copy to canvas"
+                  : mode === "copy"
+                    ? "Copy to canvas"
+                    : "Link to note"
               }
-              aria-label={`Copy saved note ${note.title || "Untitled note"}`}
+              aria-label={`${action} saved note ${note.title || "Untitled note"}`}
               onClick={() => void onChoose(note, text)}
             >
               {note.title || "Untitled note"}
-              {text.length > 4000 ? " · exceeds 4,000 characters" : ""}
+              {tooLong ? " · exceeds 4,000 characters" : ""}
             </button>
           );
         })}

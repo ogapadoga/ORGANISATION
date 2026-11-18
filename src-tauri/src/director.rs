@@ -21,6 +21,8 @@ pub struct Node {
     pub body: String,
     pub color: String,
     pub portrait_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_id: Option<String>,
     #[serde(rename = "source_path")]
     pub source_path: Option<String>,
     pub group_id: Option<String>,
@@ -103,6 +105,9 @@ pub fn validate(doc: &Document) -> DbResult<()> {
             || !hex(&node.color)
             || node.portrait_id.as_ref().is_some_and(|id| !uuid(id))
             || (node.kind == "portrait") != node.portrait_id.is_some()
+            || node.note_id.as_ref().is_some_and(|id| {
+                !uuid(id) || node.kind != "note" || !node.title.is_empty() || !node.body.is_empty()
+            })
             || (node.kind == "image") != node.source_path.is_some()
         {
             return Err("A board item has invalid geometry, content or reference.".into());
@@ -384,6 +389,7 @@ mod tests {
             body: "Preserve".into(),
             color: "#FAE0EE".into(),
             portrait_id: None,
+            note_id: None,
             source_path: None,
             group_id: None,
         }

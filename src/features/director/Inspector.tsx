@@ -30,24 +30,28 @@ export function Inspector({
       <h2>
         {node.kind === "portrait" ? "Portrait annotation" : "Item properties"}
       </h2>
-      <label>
-        Title
-        <input
-          aria-label="Item title"
-          value={draft.title}
-          maxLength={200}
-          onChange={(e) => update({ title: e.target.value })}
-        />
-      </label>
-      <label>
-        Notes
-        <textarea
-          aria-label="Item notes"
-          value={draft.body}
-          maxLength={4000}
-          onChange={(e) => update({ body: e.target.value })}
-        />
-      </label>
+      {!node.noteId && (
+        <>
+          <label>
+            Title
+            <input
+              aria-label="Item title"
+              value={draft.title}
+              maxLength={200}
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </label>
+          <label>
+            Notes
+            <textarea
+              aria-label="Item notes"
+              value={draft.body}
+              maxLength={4000}
+              onChange={(e) => update({ body: e.target.value })}
+            />
+          </label>
+        </>
+      )}
       <label>
         Colour
         <input

@@ -10,6 +10,7 @@ export interface DeskNode {
   body: string;
   color: string;
   portraitId: string | null;
+  noteId?: string;
   source_path: string | null;
   groupId: string | null;
 }

@@ -15,7 +15,11 @@ import {
   type DeskNode,
   type Camera,
 } from "./model";
+import { cardText } from "./linkedNotes";
+import type { ProjectNote } from "../keep-notes/service";
 interface Props {
+  sources?: ReadonlyMap<string, ProjectNote> | null;
+  onNote?: (id: string) => void;
   board: Board;
   people: Portrait[];
   busy: boolean;
@@ -237,8 +241,24 @@ export function DeskCanvas(p: Props) {
     setBox(null);
     if (g && !cancel && preview && (g.dx !== 0 || g.dy !== 0))
       void p.onCommit({ ...p.board, nodes: preview });
+    if (
+      !cancel &&
+      g?.kind === "move" &&
+      g.dx === 0 &&
+      g.dy === 0 &&
+      g.node?.noteId &&
+      canOpen(g.node.noteId)
+    )
+      p.onNote?.(g.node.noteId);
     setPreview(null);
   };
+  const canOpen = (id: string) =>
+    Boolean(
+      p.sources?.has(id) &&
+      p.sources.get(id)?.state !== "trash" &&
+      !p.busy &&
+      !p.present,
+    );
   const nodes = preview ?? p.board.nodes,
     people = new Map(p.people.map((person) => [person.id, person]));
   return (
@@ -338,6 +358,7 @@ export function DeskCanvas(p: Props) {
           ...nodes.filter((n) => n.kind === "group"),
           ...nodes.filter((n) => n.kind !== "group"),
         ].map((node) => {
+          const content = cardText(node, p.sources ?? null);
           const person = node.portraitId
               ? people.get(node.portraitId)
               : undefined,
@@ -354,7 +375,7 @@ export function DeskCanvas(p: Props) {
               aria-label={
                 node.kind === "portrait"
                   ? `Canvas portrait ${person?.displayName ?? "Unavailable portrait"}`
-                  : `Canvas ${node.kind} ${node.title}`
+                  : `Canvas ${node.kind} ${content.title}`
               }
               aria-pressed={p.selected.has(node.id)}
               className={`desk-object desk-${node.kind} ${p.selected.has(node.id) && !p.present ? "selected" : ""} ${startLink === node.id ? "link-start" : ""}`}
@@ -376,7 +397,9 @@ export function DeskCanvas(p: Props) {
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  p.onSelected(new Set([node.id]));
+                  if (node.noteId && canOpen(node.noteId))
+                    p.onNote?.(node.noteId);
+                  else p.onSelected(new Set([node.id]));
                 }
               }}
             >
@@ -403,12 +426,13 @@ export function DeskCanvas(p: Props) {
                 <strong>
                   {node.kind === "portrait"
                     ? (person?.displayName ?? "Portrait unavailable")
-                    : node.title}
+                    : content.title}
                 </strong>
                 {node.kind === "portrait" && node.title && (
                   <small>{node.title}</small>
                 )}
-                {node.body && <p>{node.body}</p>}
+                {node.noteId && <small>Linked note</small>}
+                {content.body && <p>{content.body}</p>}
               </div>
               {!p.present && person && (
                 <button
