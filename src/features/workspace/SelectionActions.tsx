@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import type { Portrait, Section } from "../../types/domain";
 import { SelectionContext } from "./useSelection";
 import { WorkspaceContext } from "./WorkspaceContext";
+import { ProjectSelectionActions } from "./ProjectSelectionActions";
 import { ConfirmAction } from "./common";
 import "./selection-actions.css";
 
@@ -9,10 +10,12 @@ export function SelectionActions({
   sections,
   people,
   active,
+  onOpenProject,
 }: {
   sections: Section[];
   people: Portrait[];
   active: boolean;
+  onOpenProject?: (id: string) => void;
 }) {
   const selection = useContext(SelectionContext)!;
   const workspace = useContext(WorkspaceContext)!;
@@ -93,6 +96,13 @@ export function SelectionActions({
           >
             Move selected
           </button>
+          {onOpenProject && (
+            <ProjectSelectionActions
+              selection={selection}
+              busy={workspace.busy}
+              onOpen={onOpenProject}
+            />
+          )}
           <button
             className="danger"
             disabled={!selection.ids.size || workspace.busy}

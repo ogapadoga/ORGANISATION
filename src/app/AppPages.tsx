@@ -112,6 +112,12 @@ export function AppPages({ model }: { model: AppModel }) {
       )}
       {workspace.selection.overlay}
       <SelectionActions
+        onOpenProject={
+          laptop
+            ? undefined
+            : (id) =>
+                model.openSearchRecord({ page: "power", tab: "projects", id })
+        }
         sections={sections}
         people={portraits}
         active={page === "portraits" || page === "tags"}

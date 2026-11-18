@@ -235,6 +235,11 @@ pub enum Action {
         name: String,
         notes: String,
     },
+    AppendProjectSelection {
+        project_id: String,
+        new_name: Option<String>,
+        ids: Vec<String>,
+    },
     DeleteProject {
         id: String,
     },
@@ -374,6 +379,62 @@ pub fn execute(db: &mut Repository, action: Action) -> DbResult<String> {
                 return Err("Project notes are too long.".into());
             }
             tx.execute("INSERT INTO projects VALUES(?1,?2,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,notes=excluded.notes",params![id.unwrap_or_else(||uuid::Uuid::new_v4().to_string()),label,notes]).map_err(db_error)?;
+        }
+        Action::AppendProjectSelection {
+            project_id,
+            new_name,
+            ids,
+        } => {
+            crate::tools::validate_ids(&tx, &ids)?;
+            let existing: Option<String> = tx
+                .query_row(
+                    "SELECT name FROM projects WHERE id=?1",
+                    [&project_id],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(db_error)?;
+            if let Some(label) = new_name {
+                let label = name(&label)?;
+                match existing {
+                    Some(current) if current != label => {
+                        return Err(
+                            "The project changed. Reopen the selection and try again.".into()
+                        )
+                    }
+                    None => {
+                        tx.execute(
+                            "INSERT INTO projects(id,name) VALUES(?1,?2)",
+                            params![project_id, label],
+                        )
+                        .map_err(db_error)?;
+                    }
+                    _ => {}
+                }
+            } else if existing.is_none() {
+                return Err("This project no longer exists. Choose another project.".into());
+            }
+            let (mut position,count): (i64,i64) = tx.query_row(
+                "SELECT COALESCE(MAX(position)+1,0), COUNT(*) FROM project_people WHERE project_id=?1",
+                [&project_id], |row| Ok((row.get(0)?, row.get(1)?))
+            ).map_err(db_error)?;
+            let mut insert = tx
+                .prepare(
+                    "INSERT INTO project_people(project_id,portrait_id,position) VALUES(?1,?2,?3)
+                 ON CONFLICT(project_id,portrait_id) DO NOTHING",
+                )
+                .map_err(db_error)?;
+            let mut added = 0;
+            for id in ids {
+                let inserted = insert
+                    .execute(params![project_id, id, position])
+                    .map_err(db_error)?;
+                added += inserted;
+                position += inserted as i64;
+            }
+            if count + added as i64 > 10_000 {
+                return Err("A project can contain up to 10,000 portraits.".into());
+            }
         }
         Action::DeleteProject { id } => {
             tx.execute("DELETE FROM projects WHERE id=?1", [id])

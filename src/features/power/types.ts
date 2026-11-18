@@ -144,6 +144,12 @@ export type PowerAction =
     }
   | { kind: "members"; projectId: string; ids: string[] }
   | {
+      kind: "appendProjectSelection";
+      projectId: string;
+      newName: string | null;
+      ids: string[];
+    }
+  | {
       kind: "link";
       id: string | null;
       portraitId: string;

@@ -1,4 +1,54 @@
 use super::*;
+
+#[test]
+fn selection_appends_once_and_preserves_project_member_details_and_order() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = Repository::open(&dir.path().join("db")).unwrap();
+    let a = person(&mut db);
+    let b = person(&mut db);
+    let c = person(&mut db);
+    let append =
+        |project: &str, name: Option<&str>, ids: &[&String]| Action::AppendProjectSelection {
+            project_id: project.into(),
+            new_name: name.map(str::to_owned),
+            ids: ids.iter().map(|id| (*id).clone()).collect(),
+        };
+    let create = || append("job", Some("Spring"), &[&b, &a]);
+    crate::history::scope(&mut db, "Create with selection", |db| execute(db, create())).unwrap();
+    crate::history::travel(&mut db, false).unwrap();
+    assert!(rows(&db.conn, "projects").unwrap().is_empty());
+    crate::history::travel(&mut db, true).unwrap();
+    execute(
+        &mut db,
+        Action::Review {
+            portrait_id: a.clone(),
+            project_id: Some("job".into()),
+            rating: 5,
+            decision: "pick".into(),
+            notes: "Retain me".into(),
+        },
+    )
+    .unwrap();
+    let before = rows(&db.conn, "project_people").unwrap();
+    crate::history::scope(&mut db, "Append selection", |db| {
+        execute(db, append("job", None, &[&a, &c]))
+    })
+    .unwrap();
+    let after = rows(&db.conn, "project_people").unwrap();
+    assert_eq!(&after[..2], &before);
+    assert_eq!(after[2]["portrait_id"], c);
+    assert_eq!(after[2]["position"], 2);
+    execute(&mut db, append("job", None, &[&c, &a])).unwrap();
+    execute(&mut db, create()).unwrap();
+    assert_eq!(rows(&db.conn, "project_people").unwrap(), after);
+    crate::history::travel(&mut db, false).unwrap();
+    assert_eq!(rows(&db.conn, "project_people").unwrap(), before);
+    let missing = "removed".to_owned();
+    assert!(execute(&mut db, append("new", Some("Fails"), &[&a, &missing])).is_err());
+    assert!(execute(&mut db, append("removed-project", None, &[&a])).is_err());
+    assert_eq!(rows(&db.conn, "projects").unwrap().len(), 1);
+}
+
 #[test]
 fn smart_room_ranges_validate_bounds_and_read_legacy_rules() {
     let temp = tempfile::tempdir().unwrap();
