@@ -4,7 +4,9 @@ import type { Portrait } from "../../types/domain";
 import { usePowerContext } from "./PowerContext";
 import { ConfirmButton } from "./ProfileExtras";
 import { MembershipPicker, PowerRoster } from "./PowerRoster";
-import { ReviewControls } from "./ReviewControls";
+import { Modal } from "../../components/Modal";
+import type { Member } from "./types";
+import { RatingFields } from "./ReviewControls";
 export function ProjectsPanel({
   onProfile,
   initialId,
@@ -19,6 +21,7 @@ export function ProjectsPanel({
     [editing, setEditing] = useState(false),
     [decision, setDecision] = useState("any"),
     [minRating, setMinRating] = useState(0),
+    [draft, setDraft] = useState<Member | null>(null),
     [query, setQuery] = useState("");
   const project = power.data.projects.find((p) => p.id === active),
     members = power.data.project_people
@@ -195,38 +198,74 @@ export function ProjectsPanel({
               </select>
             </label>
           </div>
-          <PowerRoster people={shown} onProfile={onProfile} onMove={move} />
-          <details>
-            <summary>Edit project decisions and notes</summary>
-            <div className="power-list">
-              {members.slice(0, 100).map((member) => (
-                <article key={member.portrait_id}>
-                  <strong>{byId.get(member.portrait_id)?.displayName}</strong>
-                  <ReviewControls
-                    portraitId={member.portrait_id}
-                    projectId={project.id}
-                  />
+          <PowerRoster
+            key={project.id}
+            people={shown}
+            onProfile={onProfile}
+            onMove={move}
+            onEditMember={(id) =>
+              setDraft(members.find((m) => m.portrait_id === id) ?? null)
+            }
+          />
+          {draft && draft.project_id === project.id && (
+            <Modal
+              title={`Edit project details for ${byId.get(draft.portrait_id)?.displayName}`}
+              onClose={() => {
+                if (!power.busy) setDraft(null);
+              }}
+            >
+              <form
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  if (
+                    await power.run({
+                      kind: "review",
+                      portraitId: draft.portrait_id,
+                      projectId: draft.project_id,
+                      rating: draft.rating,
+                      decision: draft.decision,
+                      notes: draft.notes,
+                    })
+                  )
+                    setDraft(null);
+                }}
+              >
+                <p>{project.name}</p>
+                <RatingFields
+                  rating={draft.rating}
+                  decision={draft.decision}
+                  disabled={power.busy}
+                  change={(rating, decision) =>
+                    setDraft({ ...draft, rating, decision })
+                  }
+                />
+                <label>
+                  Project note
                   <textarea
-                    aria-label={`Project note ${byId.get(member.portrait_id)?.displayName}`}
-                    key={member.portrait_id + member.notes}
                     maxLength={20000}
-                    defaultValue={member.notes}
-                    onBlur={(e) => {
-                      if (e.target.value !== member.notes)
-                        void power.run({
-                          kind: "review",
-                          portraitId: member.portrait_id,
-                          projectId: project.id,
-                          rating: member.rating,
-                          decision: member.decision,
-                          notes: e.target.value,
-                        });
-                    }}
+                    value={draft.notes}
+                    disabled={power.busy}
+                    onChange={(event) =>
+                      setDraft({ ...draft, notes: event.target.value })
+                    }
                   />
-                </article>
-              ))}
-            </div>
-          </details>
+                </label>
+                {power.error && <p role="alert">{power.error}</p>}
+                <div className="dialog-footer">
+                  <button
+                    type="button"
+                    disabled={power.busy}
+                    onClick={() => setDraft(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button className="primary" disabled={power.busy}>
+                    Save changes
+                  </button>
+                </div>
+              </form>
+            </Modal>
+          )}
         </>
       )}
     </section>

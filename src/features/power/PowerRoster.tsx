@@ -33,9 +33,11 @@ export function PowerRoster({
   people,
   onProfile,
   onMove,
+  onEditMember,
 }: {
   people: Portrait[];
   onProfile: (id: string) => void;
+  onEditMember?: (id: string) => void;
   onMove?: (id: string, direction: number) => void;
 }) {
   const [page, setPage] = useState(0);
@@ -65,6 +67,14 @@ export function PowerRoster({
               <RosterPhoto portrait={p} />
             </button>
             <h3>{p.displayName}</h3>
+            {onEditMember && (
+              <button
+                aria-label={`Edit project details for ${p.displayName}`}
+                onClick={() => onEditMember(p.id)}
+              >
+                Edit project details
+              </button>
+            )}
             {onMove && (
               <div className="power-row">
                 <button

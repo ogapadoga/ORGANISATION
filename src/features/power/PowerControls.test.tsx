@@ -10,7 +10,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import type { Portrait } from "../../types/domain";
 import { PowerContext } from "./PowerContext";
 import { emptyPower, emptyRule, type PowerContextValue } from "./types";
-import { ReviewControls } from "./ReviewControls";
+import { ProjectsPanel } from "./ProjectsPanel";
 import { SmartRoomDoors } from "./RoomsPanel";
 import { CommandPalette } from "./CommandPalette";
 import { SpreadsheetPanel } from "./SpreadsheetPanel";
@@ -120,26 +120,57 @@ describe("Studio interactions", () => {
       "Saved 1 spreadsheet rows.",
     );
   });
-  it("saves a project rating with its existing project notes", () => {
+  it("edits all three project fields for a filtered member beyond the first hundred", async () => {
     const value = context();
+    value.people = Array.from({ length: 101 }, (_, i) => ({
+      ...alice,
+      id: String(i),
+      displayName: `Member ${i}`,
+    }));
+    value.data.project_people = value.people.map((p, i) => ({
+      ...value.data.project_people[0],
+      portrait_id: p.id,
+      position: i,
+    }));
     render(
       <PowerContext.Provider value={value}>
-        <ReviewControls portraitId="a" projectId="job" />
+        <ProjectsPanel initialId="job" onProfile={vi.fn()} />
       </PowerContext.Provider>,
     );
-    fireEvent.change(
-      screen.getByRole("combobox", { name: "Portrait rating" }),
-      {
-        target: { value: "5" },
-      },
+    fireEvent.click(screen.getByText("Next page"));
+    fireEvent.click(screen.getByText("Next page"));
+    expect(
+      screen.getByRole("button", {
+        name: "Edit project details for Member 100",
+      }),
+    ).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Search project portraits"), {
+      target: { value: "Member 100" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Edit project details for Member 100",
+      }),
+    );
+    expect(screen.getByLabelText("Project note")).toHaveValue("Project note");
+    fireEvent.change(screen.getByLabelText("Portrait rating"), {
+      target: { value: "5" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Pick" }));
+    fireEvent.change(screen.getByLabelText("Project note"), {
+      target: { value: "Final choice" },
+    });
+    fireEvent.click(screen.getByText("Save changes"));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(value.run).toHaveBeenCalledExactlyOnceWith({
       kind: "review",
-      portraitId: "a",
       projectId: "job",
+      portraitId: "100",
       rating: 5,
-      decision: "undecided",
-      notes: "Project note",
+      decision: "pick",
+      notes: "Final choice",
     });
   });
   it("Smart Room doorway counts change as matching ratings change", () => {
