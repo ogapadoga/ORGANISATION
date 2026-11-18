@@ -80,11 +80,12 @@ export function BoardsPage({
     }
   }, []);
   useEffect(() => {
+    if (hidden) return;
     void reload().catch((e) => {
       setLoadError(userMessage(e));
       setError(userMessage(e), "error");
     });
-  }, [reload, photoRevision]);
+  }, [reload, photoRevision, hidden]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;

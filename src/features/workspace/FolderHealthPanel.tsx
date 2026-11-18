@@ -15,6 +15,12 @@ export const folderLabels: Record<string, string> = {
   not_directory: "Path is a file",
   unknown: "Not checked / timed out",
 };
+const linkKinds = {
+  portrait: "Primary portrait folder",
+  secondary: "Additional portrait folder",
+  board: "Board folder",
+};
+const repairKey = (change: LinkChange) => change.kind + ":" + change.id;
 export function FolderHealthPanel({
   people,
   onRefresh,
@@ -200,7 +206,7 @@ export function FolderHealthPanel({
             .then((rows) => {
               setPreview(rows);
               setPreviewPage(0);
-              setChosen(new Set(rows.map((r) => r.id)));
+              setChosen(new Set(rows.map(repairKey)));
             })
             .catch((e) => setError(userMessage(e)))
             .finally(() => setPreviewing(false));
@@ -210,6 +216,7 @@ export function FolderHealthPanel({
           <label>
             Old folder root
             <input
+              disabled={previewing}
               value={oldRoot}
               onChange={(e) => {
                 setOldRoot(e.target.value);
@@ -221,6 +228,7 @@ export function FolderHealthPanel({
           <label>
             New folder root
             <input
+              disabled={previewing}
               value={newRoot}
               onChange={(e) => {
                 setNewRoot(e.target.value);
@@ -233,6 +241,7 @@ export function FolderHealthPanel({
         <div className="tools-actions">
           <button
             type="button"
+            disabled={previewing}
             onClick={() => {
               void open({
                 directory: true,
@@ -266,7 +275,8 @@ export function FolderHealthPanel({
               <thead>
                 <tr>
                   <th>Select</th>
-                  <th>Portrait</th>
+                  <th>Link type</th>
+                  <th>Name</th>
                   <th>Previous link</th>
                   <th>Proposed link</th>
                 </tr>
@@ -275,22 +285,23 @@ export function FolderHealthPanel({
                 {preview
                   .slice(previewPage * 100, previewPage * 100 + 100)
                   .map((c) => (
-                    <tr key={c.id}>
+                    <tr key={repairKey(c)}>
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={`Repair ${c.name}`}
-                          checked={chosen.has(c.id)}
+                          aria-label={`Repair ${c.name} (${linkKinds[c.kind]})`}
+                          checked={chosen.has(repairKey(c))}
                           onChange={(e) =>
                             setChosen((v) => {
                               const next = new Set(v);
-                              if (e.target.checked) next.add(c.id);
-                              else next.delete(c.id);
+                              if (e.target.checked) next.add(repairKey(c));
+                              else next.delete(repairKey(c));
                               return next;
                             })
                           }
                         />
                       </td>
+                      <td>{linkKinds[c.kind]}</td>
                       <td>{c.name}</td>
                       <td className="tools-path">{c.previous}</td>
                       <td className="tools-path">{c.path}</td>
@@ -323,7 +334,7 @@ export function FolderHealthPanel({
             ws
               .run({
                 kind: "repairLinks",
-                changes: preview.filter((c) => chosen.has(c.id)),
+                changes: preview.filter((c) => chosen.has(repairKey(c))),
               })
               .then((ok) => {
                 if (ok) {

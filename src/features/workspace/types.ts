@@ -99,6 +99,7 @@ export interface BulkEdit {
   fields?: Record<string, string>;
 }
 export interface LinkChange {
+  kind: "portrait" | "secondary" | "board";
   id: string;
   name: string;
   previous: string;
