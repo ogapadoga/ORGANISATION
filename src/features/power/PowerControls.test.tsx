@@ -134,7 +134,7 @@ describe("Studio interactions", () => {
     }));
     render(
       <PowerContext.Provider value={value}>
-        <ProjectsPanel initialId="job" onProfile={vi.fn()} />
+        <ProjectsPanel initialId="job" onProfile={vi.fn()} onBoard={vi.fn()} />
       </PowerContext.Provider>,
     );
     fireEvent.click(screen.getByText("Next page"));

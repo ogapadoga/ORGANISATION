@@ -20,6 +20,7 @@ pub const TABLES: &[&str] = &[
     "portrait_reviews",
     "project_people",
     "project_rounds",
+    "project_board_items",
     "smart_rooms",
 ];
 pub const EXTRA_TABLES: &[&str] = &["intake_batches", "intake_entries", "image_colours"];
@@ -272,6 +273,11 @@ pub enum Action {
         name: String,
         notes: String,
     },
+    ProjectBoard {
+        project_id: String,
+        board_id: String,
+        attached: bool,
+    },
     SaveRound {
         id: String,
         project_id: String,
@@ -421,6 +427,21 @@ pub fn execute(db: &mut Repository, action: Action) -> DbResult<String> {
                 return Err("Project notes are too long.".into());
             }
             tx.execute("INSERT INTO projects VALUES(?1,?2,?3) ON CONFLICT(id) DO UPDATE SET name=excluded.name,notes=excluded.notes",params![id.unwrap_or_else(||uuid::Uuid::new_v4().to_string()),label,notes]).map_err(db_error)?;
+        }
+        Action::ProjectBoard {
+            project_id,
+            board_id,
+            attached,
+        } => {
+            if attached {
+                tx.execute("INSERT INTO project_board_items(project_id,board_id) VALUES(?1,?2) ON CONFLICT(project_id,board_id) DO NOTHING",params![project_id,board_id]).map_err(db_error)?;
+            } else {
+                tx.execute(
+                    "DELETE FROM project_board_items WHERE project_id=?1 AND board_id=?2",
+                    params![project_id, board_id],
+                )
+                .map_err(db_error)?;
+            }
         }
         Action::SaveRound {
             id,

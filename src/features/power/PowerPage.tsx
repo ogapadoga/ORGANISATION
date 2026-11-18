@@ -25,6 +25,7 @@ export function PowerPage({
   initialTab = "projects",
   roomId,
   initialMemberId,
+  onBoard,
   sections,
   tags,
   workspace,
@@ -33,6 +34,7 @@ export function PowerPage({
   initialTab?: PowerTab;
   roomId?: string;
   initialMemberId?: string;
+  onBoard: (id: string) => void;
   sections: Section[];
   tags: Tag[];
   workspace: WorkspaceSnapshot;
@@ -73,6 +75,7 @@ export function PowerPage({
       {tab === "projects" && (
         <ProjectsPanel
           initialId={roomId}
+          onBoard={onBoard}
           initialMemberId={memberToOpen}
           onProfile={onProfile}
         />

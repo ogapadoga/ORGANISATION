@@ -7,6 +7,7 @@ import { MembershipPicker, PowerRoster } from "./PowerRoster";
 import { Modal } from "../../components/Modal";
 import type { Member } from "./types";
 import { ProjectHandout } from "./ProjectHandoutDialog";
+import { ProjectBoardItems } from "./ProjectBoardItems";
 import { ProjectRounds } from "./ProjectRounds";
 import { projectRoster } from "./rounds";
 import { RatingFields } from "./ReviewControls";
@@ -14,9 +15,11 @@ export function ProjectsPanel({
   onProfile,
   initialId,
   initialMemberId,
+  onBoard,
 }: {
   initialId?: string;
   initialMemberId?: string;
+  onBoard: (id: string) => void;
   onProfile: (id: string) => void;
 }) {
   const power = usePowerContext()!;
@@ -179,6 +182,11 @@ export function ProjectsPanel({
               roster={projectRoster(members, byId)}
             />
           </div>
+          <ProjectBoardItems
+            key={project.id}
+            projectId={project.id}
+            onOpen={onBoard}
+          />
           {editing && (
             <MembershipPicker
               people={power.people}

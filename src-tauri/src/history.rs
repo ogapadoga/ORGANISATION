@@ -24,6 +24,7 @@ const TABLES: &[&str] = &[
     "portrait_reviews",
     "project_people",
     "project_rounds",
+    "project_board_items",
     "smart_rooms",
 ];
 #[cfg(test)]
@@ -236,7 +237,12 @@ pub fn apply(
             .iter()
             .map(|(c, _)| sql_value(&value[c]))
             .collect::<DbResult<Vec<_>>>()?;
-        conn.execute(&format!("INSERT INTO {table}({names}) VALUES({placeholders}) ON CONFLICT({keys}) DO UPDATE SET {update}"), params_from_iter(values)).map_err(db_error)?;
+        let conflict = if update.is_empty() {
+            "DO NOTHING".to_owned()
+        } else {
+            format!("DO UPDATE SET {update}")
+        };
+        conn.execute(&format!("INSERT INTO {table}({names}) VALUES({placeholders}) ON CONFLICT({keys}) {conflict}"), params_from_iter(values)).map_err(db_error)?;
     }
     Ok(())
 }

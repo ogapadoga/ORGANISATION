@@ -1,6 +1,39 @@
 use super::*;
 
 #[test]
+fn board_references_are_project_scoped_and_follow_deletion_and_undo() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("catalogue.sqlite3");
+    let db = Repository::open(&path).unwrap();
+    db.conn.execute_batch("DROP TABLE project_board_items; PRAGMA user_version=9;
+        INSERT INTO projects VALUES ('one','First',''),('two','Second','');
+        INSERT INTO board_items(id,display_name,display_title,created_at,updated_at) VALUES('board','Wardrobe','Fitting','','');").unwrap();
+    drop(db);
+    let mut db = Repository::open(&path).unwrap();
+    let attach = |project: &str, attached| Action::ProjectBoard {
+        project_id: project.into(),
+        board_id: "board".into(),
+        attached,
+    };
+    for project in ["one", "two", "one"] {
+        execute(&mut db, attach(project, true)).unwrap();
+    }
+    assert_eq!(rows(&db.conn, "project_board_items").unwrap().len(), 2);
+    execute(&mut db, attach("one", false)).unwrap();
+    assert_eq!(
+        rows(&db.conn, "project_board_items").unwrap()[0]["project_id"],
+        "two"
+    );
+    crate::history::scope(&mut db, "Delete board", |db| db.delete_board("board")).unwrap();
+    assert!(rows(&db.conn, "project_board_items").unwrap().is_empty());
+    crate::history::travel(&mut db, false).unwrap();
+    assert_eq!(
+        rows(&db.conn, "project_board_items").unwrap()[0]["project_id"],
+        "two"
+    );
+}
+
+#[test]
 fn version_eight_round_upgrade_preserves_roster_and_snapshots_survive_edits() {
     let temporary = tempfile::tempdir().unwrap();
     let path = temporary.path().join("catalogue.sqlite3");

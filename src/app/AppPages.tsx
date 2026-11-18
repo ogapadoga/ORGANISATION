@@ -81,6 +81,7 @@ export function AppPages({ model }: { model: AppModel }) {
           roomId={
             searchTarget?.page === "power" ? searchTarget.id : studio.roomId
           }
+          onBoard={(id) => model.openSearchRecord({ page: "boards", id })}
           initialMemberId={
             searchTarget?.page === "power" ? searchTarget.memberId : undefined
           }

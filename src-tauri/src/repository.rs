@@ -3,7 +3,7 @@ mod settings;
 use crate::models::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 pub type DbResult<T> = Result<T, String>;
 pub struct Repository {
     pub conn: Connection,
@@ -183,6 +183,23 @@ impl Repository {
             }
             let tx = conn.transaction().map_err(db_error)?;
             tx.execute_batch(include_str!("../migrations/009_project_rounds.sql"))
+                .map_err(db_error)?;
+            tx.commit().map_err(db_error)?;
+        }
+        if version < 10 {
+            if version == 9 {
+                conn.backup(
+                    "main",
+                    path.with_extension(format!(
+                        "backup-v9-project-boards-{}.sqlite3",
+                        uuid::Uuid::new_v4()
+                    )),
+                    NO_PROGRESS,
+                )
+                .map_err(db_error)?;
+            }
+            let tx = conn.transaction().map_err(db_error)?;
+            tx.execute_batch(include_str!("../migrations/010_project_board_items.sql"))
                 .map_err(db_error)?;
             tx.commit().map_err(db_error)?;
         }

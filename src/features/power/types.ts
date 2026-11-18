@@ -87,6 +87,7 @@ export interface Colour {
 export interface PowerData {
   projects: Project[];
   project_rounds: ProjectRound[];
+  project_board_items: { project_id: string; board_id: string }[];
   portrait_photos: AlbumPhoto[];
   portrait_links: FolderLink[];
   portrait_reviews: Review[];
@@ -99,6 +100,7 @@ export interface PowerData {
 export const emptyPower: PowerData = {
   projects: [],
   project_rounds: [],
+  project_board_items: [],
   portrait_photos: [],
   portrait_links: [],
   portrait_reviews: [],
@@ -144,6 +146,12 @@ export type PowerAction =
       rating: number;
       decision: Decision;
       notes: string;
+    }
+  | {
+      kind: "projectBoard";
+      projectId: string;
+      boardId: string;
+      attached: boolean;
     }
   | { kind: "saveRound"; id: string; projectId: string; name: string }
   | { kind: "project"; id: string | null; name: string; notes: string }
