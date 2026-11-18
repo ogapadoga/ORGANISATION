@@ -281,6 +281,7 @@ export function useAppModel() {
     };
   }, [!!data, resetView, currentSize]);
   const workspace = useWorkspace({
+    reviews: power.data.portrait_reviews,
     catalogue: data,
     canvas,
     page,

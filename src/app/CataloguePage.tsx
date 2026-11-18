@@ -89,6 +89,8 @@ export function CataloguePage({ model }: { model: AppModel }) {
         matchCount={
           filtered.filter((p) => !focus || p.sectionId === focus).length
         }
+        sort={workspace.sort}
+        onSort={workspace.setSort}
         laptop={laptop}
         sidebar={sidebar}
         onStudio={() => openStudio()}
@@ -259,6 +261,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
             profile={profileActivation}
             onSelect={setSelected}
             reorderEnabled={
+              workspace.sort === "manual" &&
               !query.trim() &&
               !zoomTool &&
               !workspace.busy &&

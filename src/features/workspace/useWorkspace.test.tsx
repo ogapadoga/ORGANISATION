@@ -10,6 +10,7 @@ it("routes Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z through the persistence barrier, leav
     reload = vi.fn(async () => {});
   renderHook(() =>
     useWorkspace({
+      reviews: [],
       catalogue: null,
       canvas: { stopMotion: vi.fn(), viewport: { width: 1200 } } as never,
       page: "portraits",

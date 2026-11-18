@@ -348,6 +348,15 @@
 .catalogue-controls .v2-tool-popover {
   z-index: var(--z-popover);
 }
+.catalogue-sort-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+.v2-tool-popover .catalogue-sort-control {
+  margin-top: var(--spacing-2);
+}
 .catalogue-danger {
   border-top: 1px solid var(--line);
   padding-top: var(--spacing-3);

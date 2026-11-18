@@ -7,7 +7,13 @@ import { EditingModeToggles } from "../features/name-editing/EditingModeToggles"
 import type { NameEditingMode } from "../features/name-editing/useNameEditing";
 import type { FolderLinkingMode } from "../features/folder-linking/useFolderLinking";
 import type { PhotoInstallationMode } from "../features/photo-installation/usePhotoInstallation";
+import {
+  catalogueOrders,
+  type CatalogueOrder,
+} from "../features/workspace/catalogueSort";
 export interface ToolbarProps {
+  sort?: CatalogueOrder;
+  onSort?: (order: CatalogueOrder) => void;
   onAdd: () => void;
   matchCount: number;
   onNotes?: () => void;
@@ -80,6 +86,21 @@ export function Toolbar(p: ToolbarProps) {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, []);
+  const sortControl = p.onSort && (
+    <label className="catalogue-sort-control">
+      Sort catalogue columns
+      <select
+        value={p.sort}
+        onChange={(event) => p.onSort?.(event.target.value as CatalogueOrder)}
+      >
+        {Object.entries(catalogueOrders).map(([key, name]) => (
+          <option key={key} value={key}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   if (p.laptop)
     return (
       <div className="masthead v2-masthead">
@@ -115,6 +136,7 @@ export function Toolbar(p: ToolbarProps) {
             naming={p.naming}
             linking={p.linking}
           />
+          {sortControl}
           <button onClick={p.onResetView}>Reset view</button>
         </div>
       </div>
@@ -257,7 +279,11 @@ export function Toolbar(p: ToolbarProps) {
             }
           }}
         >
-          <summary>Tools</summary>
+          <summary>
+            {p.sort && p.sort !== "manual"
+              ? `Tools · ${catalogueOrders[p.sort]}`
+              : "Tools"}
+          </summary>
           <div
             className="v2-tool-popover"
             onClickCapture={(event) => {
@@ -304,6 +330,7 @@ export function Toolbar(p: ToolbarProps) {
               </button>
               <button onClick={p.onSettings}>Catalogue settings</button>
             </div>
+            {sortControl}
             <div className="catalogue-danger">
               <button
                 className="v2-danger"

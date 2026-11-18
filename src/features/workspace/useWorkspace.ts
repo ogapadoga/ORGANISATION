@@ -24,7 +24,10 @@ import { matchesPortrait, parseFilters, parseView } from "./filters";
 import { workspaceApi } from "./service";
 import { useSelection } from "./useSelection";
 import { beginWorkspaceTask } from "./pending";
+import { sortCatalogue, type CatalogueOrder } from "./catalogueSort";
+import type { Review } from "../power/types";
 interface Options {
+  reviews: Review[];
   catalogue: Snapshot | null;
   canvas: PortraitCanvasController;
   page: string;
@@ -58,9 +61,15 @@ export function useWorkspace(o: Options) {
       matchesPortrait(p, query, filters, data),
     [query, filters, data],
   );
+  const [sort, setSort] = useState<CatalogueOrder>("manual");
   const filtered = useMemo(
-    () => o.catalogue?.portraits.filter(matches) ?? [],
-    [o.catalogue?.portraits, matches],
+    () =>
+      sortCatalogue(
+        o.catalogue?.portraits.filter(matches) ?? [],
+        o.page === "tags" ? "manual" : sort,
+        o.reviews,
+      ),
+    [o.catalogue?.portraits, matches, o.page, sort, o.reviews],
   );
   const focus =
     o.catalogue?.settings.last_view_mode === "focus"
@@ -274,6 +283,8 @@ export function useWorkspace(o: Options) {
     busy,
     run,
     filtered,
+    sort,
+    setSort,
     matches,
     selection,
     tab,

@@ -209,7 +209,9 @@ it("limits Delete all to a selected category and reviews its complete count desp
 it("opens portrait menus at each click position and lets a second right click target another portrait", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Portrait catalogue." });
-  const [first, second] = screen.getAllByRole("option");
+  const [first, second] = within(
+    screen.getByRole("listbox", { name: "Blush portraits" }),
+  ).getAllByRole("option");
   fireEvent.contextMenu(first, { clientX: 330, clientY: 25 });
   expect(screen.getByRole("menu")).toHaveStyle({
     position: "fixed",
@@ -420,7 +422,9 @@ it("section menu opens the existing add workflow for the chosen section", async 
     screen.getByRole("button", { name: /^More section actions/ }),
   );
   fireEvent.click(screen.getByRole("menuitem", { name: "Add Portrait" }));
-  expect(screen.getByRole("combobox")).toHaveValue("powder");
+  expect(screen.getByRole("combobox", { name: "Section" })).toHaveValue(
+    "powder",
+  );
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
@@ -502,7 +506,9 @@ it("the primary Add portrait action uses the focused section", async () => {
   await screen.findByRole("heading", { name: "Portrait catalogue." });
   fireEvent.click(screen.getByRole("button", { name: "Powder" }));
   fireEvent.click(screen.getByRole("button", { name: "Add portrait" }));
-  expect(screen.getByRole("combobox")).toHaveValue("powder");
+  expect(screen.getByRole("combobox", { name: "Section" })).toHaveValue(
+    "powder",
+  );
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
