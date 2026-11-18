@@ -188,12 +188,28 @@ export type PowerAction =
       colour: string;
     }
   | { kind: "sheet"; rows: SheetRow[] };
+export interface MissingImage {
+  entry: {
+    kind: "cover" | "album";
+    id: string;
+    portrait: string;
+    label: string;
+    thumbnail: string | null;
+    source: string | null;
+    transform: string | null;
+  };
+  part: "source" | "thumbnail";
+  path: string;
+  rebuild: boolean;
+  blocked: boolean;
+}
 export interface StorageReport {
   mediaBytes: number;
   mediaCount: number;
   backupBytes: number;
   databaseBytes: number;
   missing: number;
+  affected: MissingImage[];
   unused: { name: string; bytes: number }[];
   removed: number;
 }

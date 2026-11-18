@@ -3,12 +3,18 @@ import { useEffect, useState } from "react";
 import { usePowerContext } from "./PowerContext";
 import { powerApi } from "./service";
 import { backups, type BackupSummary } from "../backups/service";
-import type { StorageReport } from "./types";
+import { open } from "@tauri-apps/plugin-dialog";
+import { renderCropPng } from "../thumbnail/service";
+import { freshTransform } from "../thumbnail/geometry";
+import type { MissingImage, StorageReport } from "./types";
 const size = (value: number) => `${(value / 1024 / 1024).toFixed(2)} MB`;
 export function StoragePanel() {
   const power = usePowerContext()!,
     [report, setReport] = useState<StorageReport | null>(null),
     [archives, setArchives] = useState<BackupSummary[]>([]),
+    [showMissing, setShowMissing] = useState(false),
+    [limit, setLimit] = useState(30),
+    [repairError, setRepairError] = useState(""),
     [ack, setAck] = useState(false),
     [message, setMessage] = useState("");
   async function inspect() {
@@ -25,6 +31,42 @@ export function StoragePanel() {
       setAck(false);
     } catch (e) {
       setMessage(userMessage(e));
+    }
+  }
+  async function repair(row: MissingImage) {
+    setRepairError("");
+    setMessage("");
+    try {
+      const saved = await power.task(async () => {
+        if (row.rebuild && row.entry.source) {
+          const transform = {
+            ...freshTransform(),
+            ...JSON.parse(row.entry.transform ?? "{}"),
+          };
+          await powerApi.repairImage(
+            row,
+            null,
+            await renderCropPng(row.entry.source, transform),
+          );
+        } else {
+          const path = await open({
+            title: "Locate replacement image",
+            multiple: false,
+            filters: [
+              { name: "Pictures", extensions: ["jpg", "jpeg", "png", "webp"] },
+            ],
+          });
+          if (typeof path !== "string") return false;
+          await powerApi.repairImage(row, path, null);
+        }
+        return true;
+      });
+      if (saved) {
+        setMessage(`Repaired ${row.entry.portrait} · ${row.entry.label}.`);
+        await inspect();
+      }
+    } catch (e) {
+      setRepairError(userMessage(e));
     }
   }
   useEffect(() => {
@@ -73,11 +115,69 @@ export function StoragePanel() {
               Catalogue database
             </p>
             <p>
-              <strong>{report.missing}</strong>
-              <br />
-              Missing image references
+              <button
+                aria-expanded={showMissing}
+                onClick={() => {
+                  setShowMissing(!showMissing);
+                  setLimit(30);
+                }}
+              >
+                {report.missing} missing image references
+              </button>
             </p>
           </div>
+          {showMissing && (
+            <section aria-label="Missing images">
+              <h3>Missing images</h3>
+              {report.missing === 0 && (
+                <p>All referenced images are present.</p>
+              )}
+              {report.missing >
+                new Set(report.affected.map((r) => r.path)).size && (
+                <p>
+                  Other missing files belong to workspace or recovery records. A
+                  verified backup may contain them.
+                </p>
+              )}
+              <div className="power-list">
+                {report.affected.slice(0, limit).map((r) => (
+                  <article key={r.entry.kind + r.entry.id + r.part}>
+                    <strong>
+                      {r.entry.portrait} ·{" "}
+                      {r.entry.kind === "album" ? "Album · " : ""}
+                      {r.entry.label}
+                    </strong>
+                    <p>
+                      {r.part === "source" ? "Source image" : "Thumbnail"} ·{" "}
+                      {r.path.split(/[\\/]/).at(-1)}
+                    </p>
+                    {r.blocked ? (
+                      <p>
+                        {r.part === "thumbnail" && r.entry.source
+                          ? "Restore the source image first."
+                          : "This reference is outside managed media storage."}
+                      </p>
+                    ) : (
+                      <button
+                        disabled={power.busy}
+                        onClick={() => void repair(r)}
+                      >
+                        {r.rebuild
+                          ? "Rebuild thumbnail"
+                          : "Locate replacement…"}
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+              {limit < report.affected.length && (
+                <button onClick={() => setLimit((n) => n + 30)}>
+                  Show more
+                </button>
+              )}
+              {repairError && <p role="alert">{repairError}</p>}
+            </section>
+          )}
           <h3>Cleanup preview</h3>
           <p>
             {report.unused.length} unreferenced files eligible ·{" "}

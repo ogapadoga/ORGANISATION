@@ -42,7 +42,14 @@ export function loadPhoto(path: string): Promise<HTMLImageElement> {
   });
 }
 export async function exportCrop(draft: DraftCrop): Promise<CropSave> {
-  const original = await loadPhoto(draft.image.source);
+  return {
+    token: draft.image.token,
+    transform: draft.transform,
+    png: await renderCropPng(draft.image.source, draft.transform),
+  };
+}
+export async function renderCropPng(source: string, transform: Transform) {
+  const original = await loadPhoto(source);
   try {
     const canvas = document.createElement("canvas");
     canvas.width = OUTPUT.width;
@@ -51,7 +58,7 @@ export async function exportCrop(draft: DraftCrop): Promise<CropSave> {
       canvas,
       original,
       { width: original.naturalWidth, height: original.naturalHeight },
-      draft.transform,
+      transform,
     );
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
@@ -62,11 +69,7 @@ export async function exportCrop(draft: DraftCrop): Promise<CropSave> {
         "image/png",
       ),
     );
-    return {
-      token: draft.image.token,
-      transform: draft.transform,
-      png: Array.from(new Uint8Array(await blob.arrayBuffer())),
-    };
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
   } finally {
     original.src = "";
   }

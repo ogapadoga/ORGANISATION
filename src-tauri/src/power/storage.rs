@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::json;
-use std::{fs, path::PathBuf};
+use std::fs;
 fn references(db: &Connection) -> DbResult<HashSet<String>> {
     let mut result = HashSet::new();
     for (table, col) in [
@@ -44,7 +44,12 @@ fn report_with_scan(
     cleanup: Option<Vec<String>>,
     before_scan: impl FnOnce(),
 ) -> DbResult<Value> {
-    let refs = state.with_db(|db| references(&db.conn))?;
+    let (refs, images) = state.with_db(|db| {
+        Ok((
+            references(&db.conn)?,
+            image_repair::entries(&db.conn, None, None)?,
+        ))
+    })?;
     // Filesystem discovery can be slow. A read-only preview must not hold the
     // catalogue mutex while enumerating media or checking filesystem metadata.
     before_scan();
@@ -120,23 +125,28 @@ fn report_with_scan(
     } else {
         0
     };
-    let missing = refs
-        .iter()
-        .filter(|p| {
-            Path::new(p)
+    let missing: HashSet<String> = refs
+        .into_iter()
+        .filter(|raw| {
+            let p = Path::new(raw);
+            if !p
                 .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| ["jpg", "png"].contains(&e))
-        })
-        .filter(|p| {
-            let path = if p.starts_with("thumbnails/") {
-                state.root.join(p)
+                .is_some_and(|ext| ext == "jpg" || ext == "png")
+            {
+                return false;
+            }
+            let path = if p.is_absolute() {
+                p.to_path_buf()
             } else {
-                PathBuf::from(p)
+                state.root.join(p)
             };
-            !path.is_file()
+            // Only inspect direct children of this profile's media directory.
+            path.parent().map(dunce::simplified)
+                != Some(dunce::simplified(&state.root.join("thumbnails")))
+                || !path.is_file()
         })
-        .count();
+        .collect();
+    let affected = image_repair::list(&state.root, &images, &missing);
     let mut backups = 0u64;
     match fs::read_dir(state.root.join("backups")) {
         Ok(entries) => {
@@ -155,7 +165,7 @@ fn report_with_scan(
         Err(error) => return Err(error.to_string()),
     }
     Ok(
-        json!({"mediaBytes":total,"mediaCount":count,"backupBytes":backups,"databaseBytes":fs::metadata(state.root.join("catalogue.sqlite3")).map_err(|e|e.to_string())?.len(),"missing":missing,"unused":unused,"removed":removed}),
+        json!({"mediaBytes":total,"mediaCount":count,"backupBytes":backups,"databaseBytes":fs::metadata(state.root.join("catalogue.sqlite3")).map_err(|e|e.to_string())?.len(),"missing":missing.len(),"affected":affected,"unused":unused,"removed":removed}),
     )
 }
 

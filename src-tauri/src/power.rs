@@ -1,3 +1,4 @@
+pub(crate) mod image_repair;
 mod intake;
 mod storage;
 #[cfg(test)]

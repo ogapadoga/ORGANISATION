@@ -149,6 +149,7 @@ pub fn run() {
             power::power_scan,
             power::power_intake,
             power::power_storage,
+            power::image_repair::repair_missing_image,
             power::power_colours,
             power::power_sheet_io,
             commands::load_catalogue,
