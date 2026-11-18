@@ -70,7 +70,7 @@ export function useImageImport({
   function drop(files: FileList, target: EventTarget | null) {
     const sources = Array.from(files);
     if (!sources.length || !catalogue || !available()) return;
-    const element = target instanceof HTMLElement ? target : null;
+    const element = target instanceof Element ? target : null;
     const portraitId =
       element?.closest<HTMLElement>("[data-portrait-id]")?.dataset.portraitId;
     const portrait = catalogue.portraits.find(
@@ -81,9 +81,9 @@ export function useImageImport({
       focus ??
       catalogue.sections[0]?.id;
     if (!sectionId) return;
-    if (portrait && sources.length !== 1) {
+    if (portrait && sources.length > 1 && catalogue.edition === "laptop") {
       notify(
-        "Drop one JPG or PNG onto a portrait, or drop several into its column to add new portraits.",
+        "Drop one photo onto a portrait to replace it, or drop several into a column to create portraits.",
       );
       return;
     }

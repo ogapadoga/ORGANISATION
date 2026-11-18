@@ -6,6 +6,8 @@ import { runWorkspaceTask } from "../workspace/pending";
 import { imageBatch, type BatchItem } from "./batch";
 import type { Portrait, Section } from "../../types/domain";
 import { catalogue, type PortraitInput } from "../../services/catalogue";
+import { importPhoto, releasePhoto, commitCrop } from "../thumbnail/service";
+import { freshTransform } from "../thumbnail/geometry";
 import { Modal } from "../../components/Modal";
 export type ImageSource = string | File;
 export function imageName(source: ImageSource) {
@@ -32,6 +34,7 @@ export function ImageImportDialog({
   onClose: () => void;
   onSaved: () => Promise<unknown>;
 }) {
+  const album = !!portrait && sources.length > 1;
   const [busy, setBusy] = useState(false);
   const keys = useRef(sources.map(() => crypto.randomUUID()));
   const savedKeys = useRef(new Set<string>());
@@ -43,7 +46,7 @@ export function ImageImportDialog({
     if (!busy || !isTauri()) return;
     const unlisten = getCurrentWindow().onCloseRequested(() => {
       stopped.current = true;
-      if (job.current)
+      if (job.current && !portrait)
         void imageBatch
           .control(job.current, "cancel")
           .catch((error) => setError(userMessage(error)));
@@ -55,7 +58,7 @@ export function ImageImportDialog({
         (error) => setError(userMessage(error)),
       );
     };
-  }, [busy]);
+  }, [busy, portrait]);
   const [destination, setDestination] = useState(sectionId);
   const [useFilename, setUseFilename] = useState(false);
 
@@ -68,7 +71,7 @@ export function ImageImportDialog({
       (source instanceof File && source.size > 32 * 1024 * 1024),
   );
   async function save() {
-    if (invalid >= 0 || (portrait && sources.length !== 1)) return;
+    if (invalid >= 0 || job.current) return;
     setBusy(true);
     setError("");
     setPaused(false);
@@ -81,7 +84,40 @@ export function ImageImportDialog({
     try {
       await runWorkspaceTask(async () => {
         try {
-          if (portrait) {
+          if (portrait && album) {
+            const failures: string[] = [];
+            for (const [index, source] of sources.entries()) {
+              if (stopped.current) break;
+              const key = keys.current[index];
+              if (savedKeys.current.has(key)) continue;
+              try {
+                const image = await importPhoto(
+                  typeof source === "string"
+                    ? { kind: "file", path: source }
+                    : {
+                        kind: "bytes",
+                        bytes: Array.from(
+                          new Uint8Array(await source.arrayBuffer()),
+                        ),
+                      },
+                );
+                if (!image) throw new Error("The image could not be opened.");
+                try {
+                  await commitCrop(
+                    { image, transform: freshTransform() },
+                    { id: portrait.id, album: true, photoId: key },
+                  );
+                  savedKeys.current.add(key);
+                  setProgress(savedKeys.current.size);
+                } finally {
+                  await releasePhoto(image.token);
+                }
+              } catch (cause) {
+                failures.push(names[index] + ": " + userMessage(cause));
+              }
+            }
+            if (failures.length) throw new Error(failures.join("\n"));
+          } else if (portrait) {
             const source = sources[0];
             const input: PortraitInput = {
               id: portrait.id,
@@ -169,7 +205,7 @@ export function ImageImportDialog({
           if (savedKeys.current.size === sources.length) onClose();
           else
             setError(
-              "Import stopped. Saved portraits are retained; continue to import the remaining images.",
+              "Import stopped. Continue to import the remaining images.",
             );
         } finally {
           unlisten?.();
@@ -219,14 +255,22 @@ export function ImageImportDialog({
   );
   return (
     <Modal
-      title={portrait ? "Replace portrait photo" : "Import portraits"}
+      title={
+        album
+          ? "Add photos to album"
+          : portrait
+            ? "Replace portrait photo"
+            : "Import portraits"
+      }
       onClose={() => !busy && onClose()}
       className="jpg-import-dialog"
     >
       <p className="muted">
-        {portrait
-          ? `Replace the photo for ${portrait.displayName}. The original image stays where it is.`
-          : "Each JPG or PNG creates a portrait named after its file. Originals stay where they are."}
+        {album
+          ? `Add these photos to the album for ${portrait.displayName}.`
+          : portrait
+            ? `Replace the photo for ${portrait.displayName}. The original image stays where it is.`
+            : "Each JPG or PNG creates a portrait named after its file. Originals stay where they are."}
       </p>
       <ul className="jpg-import-list">
         {remaining.map((source, index) => (
@@ -242,7 +286,7 @@ export function ImageImportDialog({
           </li>
         ))}
       </ul>
-      {portrait ? (
+      {album ? null : portrait ? (
         <label className="jpg-import-choice">
           <input
             type="checkbox"
@@ -308,9 +352,11 @@ export function ImageImportDialog({
           disabled={busy || invalid >= 0 || !remaining.length}
           onClick={() => void save()}
         >
-          {portrait
-            ? "Replace photo"
-            : `Import ${remaining.length} ${remaining.length === 1 ? "portrait" : "portraits"}`}
+          {album
+            ? `Add ${remaining.length} ${remaining.length === 1 ? "photo" : "photos"} to album`
+            : portrait
+              ? "Replace photo"
+              : `Import ${remaining.length} ${remaining.length === 1 ? "portrait" : "portraits"}`}
         </button>
       </div>
     </Modal>

@@ -69,7 +69,7 @@ it("preserves the chosen portrait and single-file constraint for replacement", a
   });
 });
 
-it("refuses multiple photos on a portrait but accepts a batch in its category", () => {
+it("routes a nested card drop to its album and a column drop to new portraits", () => {
   const { result, catalogue, notify } = setup("cream");
   const section = document.createElement("section");
   section.dataset.sectionId = "powder";
@@ -80,8 +80,10 @@ it("refuses multiple photos on a portrait but accepts a batch in its category", 
   section.append(card);
   const batch = files("a.png", "b.jpg");
   act(() => result.current.drop(batch, image));
-  expect(result.current.request).toBeNull();
-  expect(notify).toHaveBeenCalledOnce();
+  expect(result.current.request?.portrait).toBe(catalogue.portraits[0]);
+  expect(result.current.request?.sources).toHaveLength(2);
+  expect(notify).not.toHaveBeenCalled();
+  act(() => result.current.setRequest(null));
   act(() => result.current.drop(batch, section));
   expect(result.current.request?.sectionId).toBe("powder");
   expect(result.current.request?.sources).toHaveLength(2);

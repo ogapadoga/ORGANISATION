@@ -2,11 +2,17 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { ImageImportDialog } from "./ImageImportDialog";
 import { imageBatch, type BatchItem, type BatchResult } from "./batch";
-import { defaultSections } from "../../services/fixtures";
+import { defaultSections, makeFixtures } from "../../services/fixtures";
 import { flushWorkspaceTasks } from "../workspace/pending";
 vi.mock("@tauri-apps/api/core", () => ({
   isTauri: () => false,
   invoke: vi.fn(),
+}));
+import { importPhoto, commitCrop, releasePhoto } from "../thumbnail/service";
+vi.mock("../thumbnail/service", () => ({
+  importPhoto: vi.fn(),
+  commitCrop: vi.fn(),
+  releasePhoto: vi.fn(),
 }));
 vi.mock("./batch", () => ({
   imageBatch: {
@@ -112,4 +118,49 @@ it("pause/resume and Stop retain the close barrier until native completion", asy
   expect(
     screen.getByRole("button", { name: "Import 1 portrait" }),
   ).toBeEnabled();
+});
+
+it("retries only the missing album photo and releases every prepared draft", async () => {
+  const portrait = makeFixtures(1)[0];
+  vi.mocked(importPhoto).mockResolvedValue({
+    token: "draft",
+    width: 1,
+    height: 1,
+    source: "source",
+    preview: "preview",
+    transform: null,
+  });
+  vi.mocked(commitCrop)
+    .mockResolvedValueOnce("one")
+    .mockRejectedValueOnce(new Error("Write failed"))
+    .mockResolvedValueOnce("two");
+  const closed = vi.fn();
+  render(
+    <ImageImportDialog
+      sources={["a.png", "b.jpg"]}
+      portrait={portrait}
+      sectionId={portrait.sectionId}
+      sections={defaultSections}
+      onClose={closed}
+      onSaved={async () => {}}
+    />,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Add 2 photos to album" }),
+  );
+  await screen.findByText(/1 of 2 saved.*Write failed/);
+  fireEvent.click(screen.getByRole("button", { name: "Add 1 photo to album" }));
+  await waitFor(() => expect(closed).toHaveBeenCalledOnce());
+  expect(vi.mocked(importPhoto).mock.calls.map(([request]) => request)).toEqual(
+    ["a.png", "b.jpg", "b.jpg"].map((path) => ({ kind: "file", path })),
+  );
+  const targets = vi.mocked(commitCrop).mock.calls.map(([, target]) => target);
+  expect(targets[0]).toEqual({
+    id: portrait.id,
+    album: true,
+    photoId: expect.any(String),
+  });
+  expect(targets[1]).toEqual(targets[2]);
+  expect(targets[0]).not.toEqual(targets[1]);
+  expect(releasePhoto).toHaveBeenCalledTimes(3);
 });
