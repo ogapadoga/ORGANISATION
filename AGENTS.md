@@ -4,6 +4,17 @@ Treat `C:\Codex\ORGANISATION` and `C:\Codex\ORGANISATION-V2` as read-only. Work 
 
 Preserve the offline Tauri / React / Rust / SQLite workflows, including typed IPC, transactions, close barriers, media ownership, history, backup and recovery. The V3 storage identity is `com.local.organisation.v3`. The V2 release candidate is the design and workflow baseline. Use the commands in the README for current development and verification. The inherited V1 and V2 release scripts and audit documents describe earlier checkouts.
 
+## Continue approved work without unnecessary stops
+
+Once the user approves a plan, continue through implementation, verification, and documentation until the approved work is complete or user input is genuinely required. A milestone is a progress update, not a new approval gate.
+
+- Report meaningful milestones without ending the task or asking whether to continue.
+- Commits are checkpoints, not stopping points. When authorized to commit, make appropriate commits and continue with the remaining approved work. Plan approval alone does not authorize commits, pushes, or system changes.
+- Do not require repeated authorization for work already covered by the approved scope.
+- Pause when an action requires separate permission, a material design change needs agreement, or a blocker cannot be resolved within the approved scope. Ask the specific question needed to proceed.
+- If one step is blocked, continue independent approved work where doing so remains useful and safe, without bypassing the blocked step's approval requirement.
+- Do not present an intermediate milestone as completion while approved work remains. Finish with the outcome, verification results, and any explicitly blocked or incomplete items.
+
 ## Shared tooling (Claude Code + Codex)
 
 - Package manager: npm 11.6.2 for JavaScript/TypeScript; Cargo 1.94.0 for Rust. Never substitute yarn, pnpm, bun, or another package manager. Never delete or regenerate `package-lock.json` or `src-tauri/Cargo.lock` unless the user asks. Install frontend dependencies with `npm ci`; use `--locked` for Cargo dependency-consuming commands.
