@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "../../components/Modal";
 import { ProtectedDeleteModal } from "../../components/ProtectedDeleteModal";
 import { backups, type BackupSummary, type RestoreResult } from "./service";
+import { SecondCopyPanel } from "./SecondCopyPanel";
 import { PortraitRestore } from "./PortraitRestore";
 import "./backups.css";
 
@@ -223,6 +224,7 @@ export function BackupPage({
               </label>
             </div>
           </section>
+          <SecondCopyPanel disabled={!!busy} />
           {busy && (
             <p className="backup-status" role="status">
               {busy}

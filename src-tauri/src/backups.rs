@@ -3,6 +3,7 @@
 //! separated below; the existing restore/lock order remains here.
 mod archive;
 mod merge;
+pub(crate) mod mirror;
 mod portable_database;
 pub(crate) mod portrait;
 use archive::{
@@ -589,6 +590,9 @@ pub async fn ensure_automatic_backup(
         let created = create_internal(&state, "automatic")?;
         autos.insert(0, created.clone());
         for old in autos.into_iter().skip(retention) {
+            if !mirror::may_rotate(&state.root, &old.id)? {
+                continue;
+            }
             if let Ok(path) = managed_path(&state.root, &old.id) {
                 let _ = fs::remove_file(path);
             }

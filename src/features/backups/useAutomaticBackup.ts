@@ -3,6 +3,7 @@ import { userMessage } from "../../services/errors";
 import { useEffect, useMemo, useRef } from "react";
 import type { Snapshot } from "../../services/catalogue";
 import { backups } from "./service";
+import { useBackupCopyWorker } from "./secondCopy";
 import { runWorkspaceTask } from "../workspace/pending";
 
 const CHANGE_DEBOUNCE_MS = 1800;
@@ -16,6 +17,7 @@ export function useAutomaticBackup(
   flushSettings: () => Promise<void>,
   notify: (message: string, severity?: Severity) => void,
 ) {
+  useBackupCopyWorker(!!snapshot);
   const running = useRef(false);
   const fingerprint = useMemo(
     () =>

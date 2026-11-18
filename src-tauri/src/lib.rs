@@ -201,6 +201,8 @@ pub fn run() {
             ordering::move_portrait,
             backups::list_backups,
             backups::create_backup,
+            backups::mirror::configure_backup_copy,
+            backups::mirror::sync_backup_copies,
             backups::export_backup,
             backups::inspect_backup,
             backups::verify_managed_backup,

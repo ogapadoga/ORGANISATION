@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { backupCreated } from "./secondCopy";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { runWorkspaceTask } from "../workspace/pending";
 
@@ -36,7 +37,12 @@ export const backups = {
   verify: (id: string) =>
     invoke<BackupSummary>("verify_managed_backup", { id }),
   list: () => invoke<BackupSummary[]>("list_backups"),
-  create: () => runWorkspaceTask(() => invoke<BackupSummary>("create_backup")),
+  create: () =>
+    runWorkspaceTask(async () => {
+      const item = await invoke<BackupSummary>("create_backup");
+      backupCreated();
+      return item;
+    }),
   inspect: (path: string) => invoke<BackupSummary>("inspect_backup", { path }),
   restore: (path: string, mode: "replace" | "merge" | "roster") =>
     runWorkspaceTask(() =>
@@ -44,12 +50,14 @@ export const backups = {
     ),
   remove: (id: string) => invoke<void>("delete_backup", { id }),
   ensureAutomatic: (schedule: string, retention: number) =>
-    runWorkspaceTask(() =>
-      invoke<BackupSummary | null>("ensure_automatic_backup", {
-        schedule,
-        retention,
-      }),
-    ),
+    runWorkspaceTask(async () => {
+      const item = await invoke<BackupSummary | null>(
+        "ensure_automatic_backup",
+        { schedule, retention },
+      );
+      if (item) backupCreated();
+      return item;
+    }),
   chooseImport: () =>
     open({ multiple: false, directory: false, filters: filter }),
   export: async (item: BackupSummary) => {
