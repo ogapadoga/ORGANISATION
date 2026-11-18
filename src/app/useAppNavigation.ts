@@ -1,3 +1,4 @@
+import type { SearchTarget } from "../features/power/workspaceSearch";
 import type { Severity } from "../state/notifications";
 import { userMessage } from "../services/errors";
 import { useEffect, useRef, useState } from "react";
@@ -36,6 +37,9 @@ export function useAppNavigation({
   const [tagPageId, setTagPageId] = useState<string | null>(null);
   const [tagOrigin, setTagOrigin] = useState<"tags" | "room">("tags");
 
+  const [searchTarget, setSearchTarget] = useState<
+    (SearchTarget & { request: number }) | null
+  >(null);
   const navigation = useRef(0);
   useEffect(
     () => () => {
@@ -53,6 +57,7 @@ export function useAppNavigation({
       .then(flushSettings)
       .then(() => {
         if (request !== navigation.current) return;
+        setSearchTarget(null);
         commit?.();
         if (next === "boards") setBoardsVisited(true);
         setPage(next);
@@ -81,6 +86,11 @@ export function useAppNavigation({
   return {
     page,
     boardsVisited,
+    searchTarget,
+    openSearchRecord: (target: SearchTarget) =>
+      navigate(target.page, () =>
+        setSearchTarget({ ...target, request: navigation.current }),
+      ),
     tagPageId,
     setTagPageId,
     tagOrigin,

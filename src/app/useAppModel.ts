@@ -118,6 +118,8 @@ export function useAppModel() {
   const {
     page,
     boardsVisited,
+    searchTarget,
+    openSearchRecord,
     tagPageId,
     setTagPageId,
     tagOrigin,
@@ -443,6 +445,8 @@ export function useAppModel() {
     openTag,
     openTagsHub,
     studio,
+    searchTarget,
+    openSearchRecord,
     query,
     setQuery,
     selected,

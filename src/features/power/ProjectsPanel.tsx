@@ -10,8 +10,10 @@ import { RatingFields } from "./ReviewControls";
 export function ProjectsPanel({
   onProfile,
   initialId,
+  initialMemberId,
 }: {
   initialId?: string;
+  initialMemberId?: string;
   onProfile: (id: string) => void;
 }) {
   const power = usePowerContext()!;
@@ -21,7 +23,13 @@ export function ProjectsPanel({
     [editing, setEditing] = useState(false),
     [decision, setDecision] = useState("any"),
     [minRating, setMinRating] = useState(0),
-    [draft, setDraft] = useState<Member | null>(null),
+    [draft, setDraft] = useState<Member | null>(
+      () =>
+        power.data.project_people.find(
+          (m) =>
+            m.project_id === initialId && m.portrait_id === initialMemberId,
+        ) ?? null,
+    ),
     [query, setQuery] = useState("");
   const project = power.data.projects.find((p) => p.id === active),
     members = power.data.project_people

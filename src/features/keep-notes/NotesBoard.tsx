@@ -343,10 +343,12 @@ function NoteEditor({
   );
 }
 export function NotesBoard({
+  initialId,
   projectName,
   onClose,
   onBusy,
 }: {
+  initialId?: string;
   projectName: string;
   onClose: () => void;
   onBusy: (v: boolean) => void;
@@ -415,10 +417,18 @@ export function NotesBoard({
         const pending = recoveryDrafts.list();
         setRecoveries(pending);
         setWarning(recoveryDrafts.error());
-        if (pending[0]) openRecovery(pending[0], v);
+        const target =
+          initialId && v.find((n) => n.id === initialId && n.state !== "trash");
+        const draft = initialId
+          ? pending.find((d) => d.draft.id === initialId)
+          : pending[0];
+        if (target && target.state === "archived") setView("archive");
+        if (draft) openRecovery(draft, v);
+        else if (target) setEditor(target);
+        else if (initialId) setError("This note is no longer available.");
       })
       .catch((e) => setError(userMessage(e)));
-  }, []);
+  }, [initialId]);
   const action = async (fn: () => Promise<void>) => {
     setWorking(true);
     onBusy(true);

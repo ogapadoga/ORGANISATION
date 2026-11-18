@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
 import { CommandPalette } from "./CommandPalette";
 import type { Portrait } from "../../types/domain";
 import type { Tag } from "../tags/types";
@@ -8,10 +9,12 @@ import { emptyPower, type PowerContextValue } from "./types";
 
 vi.mock("@tauri-apps/api/core", () => ({
   convertFileSrc: (path: string) => `asset://${path}`,
+  invoke: vi.fn(),
 }));
-function show(names: string[]) {
+function show(names: string[], onRecord = vi.fn()) {
   render(
     <CommandPalette
+      onRecord={onRecord}
       people={
         names.map((displayName, i) => ({
           id: String(i),
@@ -29,6 +32,36 @@ function show(names: string[]) {
     />,
   );
 }
+it("searches saved text on demand, keeps available sources, and opens an archived checklist result by ID", async () => {
+  const open = vi.fn();
+  vi.mocked(invoke).mockImplementation(async (cmd) => {
+    if (cmd === "load_boards") throw Error("unavailable");
+    if (cmd === "load_project_notes")
+      return ["archived", "trash"].map((state) => ({
+        id: state,
+        state,
+        title: "Call sheet",
+        body: "",
+        labels: [],
+        items: [{ text: "Check the velvet jacket" }],
+      }));
+    return [];
+  });
+  show(["Velvet"], open);
+  const input = screen.getByRole("combobox");
+  fireEvent.change(input, { target: { value: "velvet" } });
+  expect(invoke).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Search everywhere" }));
+  const note = await screen.findByRole("option", {
+    name: /Call sheet.*velvet jacket/,
+  });
+  expect(screen.getByText("Could not search Boards.")).toBeVisible();
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(input).toHaveAttribute("aria-activedescendant", note.id);
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(open).toHaveBeenCalledWith({ page: "notes", id: "archived" });
+});
 it("matches names, ranks prefix then word-start then substring, and excludes type labels", () => {
   show(["Newport", "A Port town", "Portland", "Alice"]);
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "port" } });

@@ -167,15 +167,19 @@ function NoteEditor({
     </section>
   );
 }
-export function FeedbackPage() {
+export function FeedbackPage({
+  initialTarget,
+}: { initialTarget?: { id: string; archived: boolean } } = {}) {
   const [notes, setNotes] = useState<FeedbackNote[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
   const [query, setQuery] = useState("");
-  const [archived, setArchived] = useState(false);
+  const [archived, setArchived] = useState(initialTarget?.archived ?? false);
   const [sort, setSort] = useState("updated");
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(
+    initialTarget?.id ?? null,
+  );
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<FeedbackNote | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);

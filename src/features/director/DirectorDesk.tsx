@@ -30,11 +30,13 @@ type Review =
   | { kind: "edge"; id: string };
 export function DirectorDesk({
   people,
+  initialTarget,
   onClose,
   onPortrait,
   onFolder,
   onRefresh,
 }: {
+  initialTarget?: { id: string; nodeId?: string };
   people: Portrait[];
   onClose: () => void;
   onPortrait: (id: string) => void;
@@ -42,7 +44,7 @@ export function DirectorDesk({
   onRefresh?: () => Promise<unknown>;
 }) {
   const [boards, setBoards] = useState<BoardView[]>([]),
-    [id, setId] = useState<string | null>(null),
+    [id, setId] = useState<string | null>(initialTarget?.id ?? null),
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -50,8 +52,12 @@ export function DirectorDesk({
     [name, setName] = useState("New visual project"),
     [query, setQuery] = useState(""),
     [limit, setLimit] = useState(40),
-    [selected, setSelected] = useState<Set<string>>(new Set()),
-    [inspect, setInspect] = useState<string | null>(null),
+    [selected, setSelected] = useState<Set<string>>(
+      () => new Set(initialTarget?.nodeId ? [initialTarget.nodeId] : []),
+    ),
+    [inspect, setInspect] = useState<string | null>(
+      initialTarget?.nodeId ?? null,
+    ),
     [dirty, setDirty] = useState(false),
     [connecting, setConnecting] = useState(false),
     [edge, setEdge] = useState<string | null>(null),

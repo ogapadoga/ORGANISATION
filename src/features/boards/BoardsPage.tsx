@@ -37,11 +37,13 @@ export function BoardsPage({
   naming,
   linking,
   photoRevision,
+  searchTarget,
 }: {
   installation: PhotoInstallationMode;
   naming: NameEditingMode;
   linking: FolderLinkingMode;
   photoRevision: number;
+  searchTarget?: { id: string; request: number };
   name: string;
   savedSort: unknown;
   onBack: () => void;
@@ -66,6 +68,7 @@ export function BoardsPage({
   const [viewport, setViewport] = useState({ width: 0, height: 0, top: 0 });
   const deferredQuery = useDeferredValue(query);
   const latestLoad = useRef(0);
+  const openedRequest = useRef<number | undefined>(undefined);
   const reload = useCallback(async () => {
     const request = ++latestLoad.current;
     try {
@@ -81,11 +84,31 @@ export function BoardsPage({
   }, []);
   useEffect(() => {
     if (hidden) return;
-    void reload().catch((e) => {
-      setLoadError(userMessage(e));
-      setError(userMessage(e), "error");
-    });
-  }, [reload, photoRevision, hidden]);
+    let current = true;
+    void reload()
+      .then((rows) => {
+        if (
+          !current ||
+          !rows ||
+          !searchTarget ||
+          openedRequest.current === searchTarget.request
+        )
+          return;
+        openedRequest.current = searchTarget.request;
+        const board = rows.find((b) => b.id === searchTarget.id);
+        if (board) {
+          setSelected(board.id);
+          setEditing(board);
+        } else setError("This board item is no longer available.", "warning");
+      })
+      .catch((e) => {
+        setLoadError(userMessage(e));
+        setError(userMessage(e), "error");
+      });
+    return () => {
+      current = false;
+    };
+  }, [reload, photoRevision, hidden, searchTarget]);
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;

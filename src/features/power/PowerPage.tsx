@@ -24,6 +24,7 @@ const tabs: { id: PowerTab; name: string }[] = [
 export function PowerPage({
   initialTab = "projects",
   roomId,
+  initialMemberId,
   sections,
   tags,
   workspace,
@@ -31,6 +32,7 @@ export function PowerPage({
 }: {
   initialTab?: PowerTab;
   roomId?: string;
+  initialMemberId?: string;
   sections: Section[];
   tags: Tag[];
   workspace: WorkspaceSnapshot;
@@ -38,7 +40,8 @@ export function PowerPage({
   onProfile: (id: string) => void;
 }) {
   const power = usePowerContext()!,
-    [tab, setTab] = useState<PowerTab>(initialTab);
+    [tab, setTab] = useState<PowerTab>(initialTab),
+    [memberToOpen, setMemberToOpen] = useState(initialMemberId);
   return (
     <div className="power-page">
       <PageHeader
@@ -55,7 +58,10 @@ export function PowerPage({
                 role="tab"
                 aria-selected={tab === t.id}
                 disabled={power.busy}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  if (t.id !== tab) setMemberToOpen(undefined);
+                  setTab(t.id);
+                }}
               >
                 {t.name}
               </button>
@@ -65,7 +71,11 @@ export function PowerPage({
       />
       {power.error && <p role="alert">{power.error}</p>}
       {tab === "projects" && (
-        <ProjectsPanel initialId={roomId} onProfile={onProfile} />
+        <ProjectsPanel
+          initialId={roomId}
+          initialMemberId={memberToOpen}
+          onProfile={onProfile}
+        />
       )}
       {tab === "smart" && (
         <RoomsPanel initialId={roomId} tags={tags} onProfile={onProfile} />

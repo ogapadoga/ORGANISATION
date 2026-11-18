@@ -44,6 +44,7 @@ export function AppPages({ model }: { model: AppModel }) {
     openTag,
     openTagsHub,
     studio,
+    searchTarget,
     query,
     setQuery,
     selected,
@@ -71,9 +72,16 @@ export function AppPages({ model }: { model: AppModel }) {
       <CataloguePage model={model} />
       {page === "power" && (
         <PowerPage
-          key={studio.tab + (studio.roomId ?? "")}
-          initialTab={studio.tab}
-          roomId={studio.roomId}
+          key={searchTarget?.request ?? studio.tab + (studio.roomId ?? "")}
+          initialTab={
+            searchTarget?.page === "power" ? searchTarget.tab : studio.tab
+          }
+          roomId={
+            searchTarget?.page === "power" ? searchTarget.id : studio.roomId
+          }
+          initialMemberId={
+            searchTarget?.page === "power" ? searchTarget.memberId : undefined
+          }
           sections={sections}
           tags={tagData.tags}
           workspace={workspace.data}
@@ -207,6 +215,9 @@ export function AppPages({ model }: { model: AppModel }) {
         ))}
       {boardsVisited && (
         <BoardsPage
+          searchTarget={
+            searchTarget?.page === "boards" ? searchTarget : undefined
+          }
           installation={installation}
           naming={naming}
           linking={linking}
@@ -252,6 +263,10 @@ export function AppPages({ model }: { model: AppModel }) {
       )}
       {directorOpen && (
         <DirectorDesk
+          key={searchTarget?.request}
+          initialTarget={
+            searchTarget?.page === "director" ? searchTarget : undefined
+          }
           onRefresh={reload}
           people={portraits}
           onClose={() => {
@@ -265,12 +280,23 @@ export function AppPages({ model }: { model: AppModel }) {
       )}
       {keepNotes && (
         <NotesBoard
+          key={searchTarget?.request}
+          initialId={
+            searchTarget?.page === "notes" ? searchTarget.id : undefined
+          }
           projectName="Local notes"
           onBusy={() => undefined}
           onClose={() => setKeepNotes(false)}
         />
       )}
-      {page === "feedback" && <FeedbackPage />}
+      {page === "feedback" && (
+        <FeedbackPage
+          key={searchTarget?.request}
+          initialTarget={
+            searchTarget?.page === "feedback" ? searchTarget : undefined
+          }
+        />
+      )}
       <DialogHost model={model} slot="closing" />
       <Notifications />
     </>

@@ -42,6 +42,7 @@ Native checks create separate disposable profiles under `test-data` and write re
 
 - **Catalogue:** All or one of the three configured sections; names/notes search; Add portrait; Import images. Click a portrait to open its profile; double-click or use its folder action to open a linked folder. Ctrl-click and the selection controls support batches.
 - **Catalogue toolbar:** visible Undo/Redo and exclusive Photo, Names and Folders modes. The Tools disclosure contains selection, advanced filters, saved views, comparison, history, Trash, bulk editing and contact sheets. The separated section removal action keeps its existing confirmation flow. Each column's `…` menu contains Photos per row and Auto.
+- **Workspace search** opens from Quick search on the rail or `Ctrl+K`. Choose **Search everywhere** to find matching names and saved text across portraits, collections, Studio projects and members, Smart Rooms, Boards, Notes, Feedback and Director’s Desk. Use the arrow keys and Enter to open a result.
 - **Collections:** shared portrait memberships and independently saved visual themes. Room view offers the doorway gallery. A collection does not duplicate the people in the catalogue.
 - **Boards and Studio:** Boards retain folder/cover workflows. Studio contains projects and candidate decisions, smart rooms, explicit image inbox scans, CSV exchange, colour indexing and storage inspection.
 - **Director's Desk, Notes and Feedback:** existing local writing and planning tools, including their persistence/recovery protocols.

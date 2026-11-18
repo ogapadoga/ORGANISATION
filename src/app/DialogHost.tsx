@@ -85,6 +85,16 @@ export function DialogHost({
         <>
           {commandsOpen && (
             <CommandPalette
+              onRecord={
+                model.laptop
+                  ? undefined
+                  : (target) => {
+                      if (target.page === "portraits")
+                        navigate("portraits", () => setProfileId(target.id));
+                      else model.openSearchRecord(target);
+                    }
+              }
+              fieldValues={workspace.data.values}
               destinations={[
                 { name: "Notes", run: () => navigate("notes") },
                 { name: "Director’s Desk", run: () => navigate("director") },

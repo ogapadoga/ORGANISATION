@@ -1,10 +1,15 @@
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Portrait } from "../../types/domain";
 import type { Tag } from "../tags/types";
 import { Modal } from "../../components/Modal";
 import { usePowerContext } from "./PowerContext";
 import type { PowerTab } from "./PowerPage";
+import {
+  loadSearchRecords,
+  matchingExcerpt,
+  type SearchTarget,
+} from "./workspaceSearch";
 export function CommandPalette({
   people,
   tags,
@@ -16,7 +21,11 @@ export function CommandPalette({
   onReset,
   onTools,
   destinations = [],
+  onRecord,
+  fieldValues,
 }: {
+  onRecord?: (target: SearchTarget) => void;
+  fieldValues?: Record<string, Record<string, string>>;
   people: Portrait[];
   tags: Tag[];
   onClose: () => void;
@@ -32,11 +41,30 @@ export function CommandPalette({
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
   const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [everywhere, setEverywhere] = useState(false);
+  const [loaded, setLoaded] = useState<Awaited<
+    ReturnType<typeof loadSearchRecords>
+  > | null>(null);
+  useEffect(() => {
+    if (!everywhere) return;
+    let current = true;
+    void loadSearchRecords().then((result) => {
+      if (current) setLoaded(result);
+    });
+    return () => {
+      current = false;
+    };
+  }, [everywhere]);
+  const personNames = new Map(people.map((p) => [p.id, p.displayName]));
+  const projectNames = new Map(power?.data.projects.map((p) => [p.id, p.name]));
+
   const entries: {
     id: string;
     name: string;
     kind: string;
     thumbnail?: string | null;
+    text?: string;
     run: () => void;
   }[] = [
     ...destinations.map((entry) => ({
@@ -71,27 +99,67 @@ export function CommandPalette({
       id: t.id,
       name: t.name,
       kind: "Collection",
+      text: t.description,
       run: () => onTag(t.id),
     })),
     ...(power?.data.projects ?? []).map((p) => ({
       id: p.id,
       name: p.name,
       kind: "Project",
-      run: () => onStudio("projects", p.id),
+      text: p.notes,
+      run: () =>
+        everywhere && onRecord
+          ? onRecord({ page: "power", tab: "projects", id: p.id })
+          : onStudio("projects", p.id),
     })),
     ...(power?.data.smart_rooms ?? []).map((r) => ({
       id: r.id,
       name: r.name,
       kind: "Smart Room",
-      run: () => onStudio("smart", r.id),
+      run: () =>
+        everywhere && onRecord
+          ? onRecord({ page: "power", tab: "smart", id: r.id })
+          : onStudio("smart", r.id),
     })),
     ...people.map((p) => ({
       id: p.id,
       name: p.displayName,
       kind: "Portrait",
       thumbnail: p.thumbnailPath,
-      run: () => onPortrait(p.id),
+      text: everywhere
+        ? [p.notes, ...Object.values(fieldValues?.[p.id] ?? {})].join(" ")
+        : undefined,
+      run: () =>
+        everywhere && onRecord
+          ? onRecord({ page: "portraits", id: p.id })
+          : onPortrait(p.id),
     })),
+    ...(everywhere && onRecord
+      ? [
+          ...(loaded?.records ?? []).map(({ target, kind, name, text }) => ({
+            id: JSON.stringify(target),
+            kind,
+            name,
+            text,
+            run: () => onRecord(target),
+          })),
+          ...(power?.data.project_people ?? [])
+            .filter((m) => m.notes.trim())
+            .map((m) => ({
+              id: JSON.stringify([m.project_id, m.portrait_id]),
+              kind: "Project member",
+              name: `${personNames.get(m.portrait_id) || "Unnamed portrait"} · ${projectNames.get(m.project_id) || "Untitled project"}`,
+              text: m.notes,
+              run: () =>
+                onRecord({
+                  page: "power",
+                  tab: "projects",
+                  id: m.project_id,
+                  memberId: m.portrait_id,
+                }),
+            })),
+        ]
+      : []),
   ];
   const needle = query.trim().toLowerCase();
   const rank = (name: string) => {
@@ -101,8 +169,16 @@ export function CommandPalette({
     return text.includes(needle) ? 2 : 3;
   };
   const ranked = entries
-    .filter((e) => rank(e.name) < 3)
-    .sort((a, b) => rank(a.name) - rank(b.name))
+    .flatMap((entry) => {
+      if (everywhere && entry.kind === "Action") return [];
+      const nameRank = rank(entry.name);
+      const excerpt =
+        everywhere && entry.text ? matchingExcerpt(entry.text, needle) : "";
+      return nameRank < 3 || excerpt
+        ? [{ ...entry, rank: nameRank, excerpt }]
+        : [];
+    })
+    .sort((a, b) => a.rank - b.rank)
     .slice(0, 40);
   // Keep the best-ranked category first and preserve name ranking within each group.
   const kinds = [...new Set(ranked.map((entry) => entry.kind))];
@@ -112,6 +188,12 @@ export function CommandPalette({
   const index = Math.min(active, Math.max(0, matches.length - 1));
   const headings: Record<string, string> = {
     Action: "Actions",
+    Note: "Notes",
+    Board: "Boards",
+    Canvas: "Director’s Desk canvases",
+    "Desk card": "Director’s Desk cards",
+    Feedback: "Feedback",
+    "Project member": "Project members",
     Collection: "Collections",
     Project: "Projects",
     "Smart Room": "Smart Rooms",
@@ -133,6 +215,7 @@ export function CommandPalette({
       onClose={onClose}
     >
       <input
+        ref={input}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
@@ -159,14 +242,38 @@ export function CommandPalette({
         aria-expanded="true"
         aria-controls={listId}
         aria-activedescendant={activeId}
-        aria-label="Search commands and portraits"
-        placeholder="Find a portrait, Room or action…"
+        aria-label={
+          everywhere ? "Search workspace" : "Search commands and portraits"
+        }
+        placeholder={
+          everywhere
+            ? "Search names, notes and workspace content…"
+            : "Find a portrait, Room or action…"
+        }
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
           setActive(0);
         }}
       />
+      {onRecord && (
+        <button
+          type="button"
+          aria-pressed={everywhere}
+          onClick={() => {
+            setEverywhere(!everywhere);
+            setLoaded(null);
+            setActive(0);
+            input.current?.focus();
+          }}
+        >
+          Search everywhere
+        </button>
+      )}
+      {everywhere && !loaded && <p role="status">Searching workspace…</p>}
+      {everywhere && !!loaded?.unavailable.length && (
+        <p role="status">Could not search {loaded.unavailable.join(", ")}.</p>
+      )}
       <div
         id={listId}
         className="power-command-results"
@@ -207,16 +314,26 @@ export function CommandPalette({
                         {entry.name.slice(0, 1)}
                       </span>
                     ))}
-                  <span>{entry.name}</span>
+                  <span>
+                    {entry.name}
+                    {entry.excerpt && (
+                      <>
+                        <br />
+                        <small>{entry.excerpt}</small>
+                      </>
+                    )}
+                  </span>
                 </div>
               ),
             )}
           </div>
         ))}
       </div>
-      {!matches.length && (
+      {!matches.length && (!everywhere || loaded) && (
         <p role="status" className="power-command-empty">
-          No matches. Try another name or action.
+          {everywhere
+            ? "No workspace matches. Try another name or phrase."
+            : "No matches. Try another name or action."}
         </p>
       )}
       <p className="power-hint">
