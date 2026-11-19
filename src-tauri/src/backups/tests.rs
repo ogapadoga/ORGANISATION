@@ -126,6 +126,39 @@ fn merge_rolls_back_rows_and_new_media_then_retries_without_overwriting_existing
 }
 
 #[test]
+fn media_staging_failure_removes_new_copies_and_preserves_existing_files() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("app");
+    let stage = temp.path().join("stage");
+    fs::create_dir_all(root.join("thumbnails")).unwrap();
+    fs::create_dir_all(stage.join("media")).unwrap();
+    let source = Repository::open(&stage.join("catalogue.sqlite3")).unwrap();
+    drop(source);
+    for name in ["one.png", "two.png"] {
+        fs::write(stage.join("media").join(name), b"incoming").unwrap();
+    }
+    let blocked = fs::read_dir(stage.join("media"))
+        .unwrap()
+        .last()
+        .unwrap()
+        .unwrap()
+        .file_name();
+    let conflict = root.join("thumbnails").join(blocked);
+    fs::create_dir(&conflict).unwrap();
+    let state = AppState {
+        db: std::sync::Mutex::new(Repository::open(&root.join("catalogue.sqlite3"))),
+        root: root.clone(),
+        crops: Default::default(),
+    };
+    assert!(merge_restore(&state, &stage).is_err());
+    assert_eq!(fs::read_dir(root.join("thumbnails")).unwrap().count(), 1);
+    assert!(conflict.is_dir());
+    fs::remove_dir(conflict).unwrap();
+    assert!(merge_restore(&state, &stage).is_ok());
+    assert_eq!(fs::read_dir(root.join("thumbnails")).unwrap().count(), 2);
+}
+
+#[test]
 fn additive_merge_keeps_locally_deleted_portraits_in_trash() {
     let temp = tempfile::tempdir().unwrap();
     let stage = temp.path().join("stage");

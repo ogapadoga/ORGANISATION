@@ -476,10 +476,45 @@ fn replace_restore(
     }
 }
 
+fn import_backup_media(
+    root: &Path,
+    name: &str,
+    source: &Path,
+    created: &mut Vec<PathBuf>,
+) -> DbResult<PathBuf> {
+    let target = unique_media_destination(root, name, source)?;
+    if crate::restore_recovery::kind(&target, false)?.is_some() {
+        return Ok(target);
+    }
+    let mut copy = tempfile::NamedTempFile::new_in(root.join("thumbnails"))
+        .map_err(|e| io_error("Unable to stage a backup photo", e))?;
+    let mut input = File::open(source).map_err(|e| io_error("Unable to read a backup photo", e))?;
+    std::io::copy(&mut input, &mut copy)
+        .and_then(|_| copy.as_file().sync_all())
+        .map_err(|e| io_error("Unable to copy a backup photo", e))?;
+    copy.persist_noclobber(&target)
+        .map_err(|e| io_error("Unable to publish a backup photo", e))?;
+    created.push(target.clone());
+    Ok(target)
+}
+
+fn finish_media_import<T>(result: DbResult<T>, created: Vec<PathBuf>) -> DbResult<T> {
+    result.map_err(|mut error| {
+        for path in created {
+            if let Err(cleanup) = fs::remove_file(path) {
+                error.push_str(&format!(
+                    " Unable to remove an unused imported copy: {cleanup}."
+                ));
+            }
+        }
+        error
+    })
+}
+
 fn unique_media_destination(root: &Path, name: &str, source: &Path) -> DbResult<PathBuf> {
     let dir = root.join("thumbnails");
     let candidate = dir.join(name);
-    if !candidate.exists() {
+    if crate::restore_recovery::kind(&candidate, false)?.is_none() {
         return Ok(candidate);
     }
     if sha256_path(&candidate)? == sha256_path(source)? {

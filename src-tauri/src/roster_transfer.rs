@@ -1,12 +1,14 @@
 //! Targeted laptop round trip. Matching IDs retain desktop-only metadata.
-use super::{unique_media_destination, AppState};
+use super::{finish_media_import, import_backup_media, AppState};
 use crate::repository::{db_error, DbResult, Repository};
 use rusqlite::{params, OptionalExtension};
 use std::{
     collections::{HashMap, HashSet},
-    fs,
     path::Path,
 };
+
+#[cfg(test)]
+use std::fs;
 
 #[cfg(test)]
 #[path = "roster_transfer_tests.rs"]
@@ -77,12 +79,7 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
                 if !origin.is_file() {
                     return Err("A required portrait photo is missing from this transfer. No portraits were imported.".into());
                 }
-                let target = unique_media_destination(&state.root, name, &origin)?;
-                if !target.exists() {
-                    fs::copy(&origin, &target)
-                        .map_err(|error| format!("Unable to copy a transferred photo: {error}"))?;
-                    created.push(target.clone());
-                }
+                let target = import_backup_media(&state.root, name, &origin, &mut created)?;
                 media.insert(path.clone(), target.to_string_lossy().into_owned());
             }
         }
@@ -130,13 +127,5 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
             Ok((added, updated))
         })
     })();
-    if let Err(error) = result {
-        for path in created {
-            fs::remove_file(path).map_err(|cleanup| {
-                format!("{error} Unable to remove an unused imported copy: {cleanup}")
-            })?;
-        }
-        return Err(error);
-    }
-    result
+    finish_media_import(result, created)
 }

@@ -1,6 +1,6 @@
 //! Additive backup merge. Existing records win; all imported rows commit together.
 //! The caller retains the library file-task barrier around this operation.
-use super::{io_error, unique_media_destination};
+use super::{finish_media_import, import_backup_media, io_error};
 use crate::{commands::AppState, repository::DbResult};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use std::{
@@ -23,70 +23,63 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
         .map_err(|e| io_error("Unable to open the backup catalogue", e))?;
     let mut path_map = HashMap::new();
     let mut copied_media = Vec::new();
-    for item in fs::read_dir(stage.join("media"))
-        .map_err(|e| io_error("Unable to read backup photos", e))?
-    {
-        let item = item.map_err(|e| io_error("Unable to read backup photos", e))?;
-        if item
-            .file_type()
-            .map_err(|e| io_error("Unable to inspect a backup photo", e))?
-            .is_file()
+    let result = (|| {
+        for item in fs::read_dir(stage.join("media"))
+            .map_err(|e| io_error("Unable to read backup photos", e))?
         {
-            let name = item.file_name().to_string_lossy().to_string();
-            let target = unique_media_destination(&state.root, &name, &item.path())?;
-            if !target.exists() {
-                fs::copy(item.path(), &target)
-                    .map_err(|e| io_error("Unable to import a backup photo", e))?;
-                copied_media.push(target.clone());
+            let item = item.map_err(|e| io_error("Unable to read backup photos", e))?;
+            if item
+                .file_type()
+                .map_err(|e| io_error("Unable to inspect a backup photo", e))?
+                .is_file()
+            {
+                let name = item.file_name().to_string_lossy().to_string();
+                let target =
+                    import_backup_media(&state.root, &name, &item.path(), &mut copied_media)?;
+                path_map.insert(
+                    format!("thumbnails/{name}"),
+                    target.to_string_lossy().to_string(),
+                );
             }
-            path_map.insert(
-                format!("thumbnails/{name}"),
-                target.to_string_lossy().to_string(),
-            );
         }
-    }
-    let result = state.with_db(|destination| {
-        let tx = destination
-            .conn
-            .transaction()
-            .map_err(|error| io_error("Unable to start the merge", error))?;
-        crate::catalogue_pages::import_missing_pages(&source, &tx)?;
-        let section_map = map_sections(&source, &tx)?;
-        let tag_map = merge_tags(&source, &tx, &path_map)?;
-        merge_theme_presets(&source, &tx, &path_map)?;
-        let portraits = merge_portraits(&source, &tx, &path_map, &section_map)?;
-        merge_crops(&source, &tx, &path_map, &portraits.added_ids)?;
-        merge_memberships(&source, &tx, &tag_map, &portraits.added_ids)?;
-        let boards = merge_boards(&source, &tx, &path_map)?;
-        let field_map = crate::tools::merge_workspace(
-            &source,
-            &tx,
-            &portraits.added_ids,
-            &path_map,
-            &tag_map,
-            &section_map,
-        )?;
-        crate::power::merge(
-            &source,
-            &tx,
-            &portraits.added_ids,
-            &path_map,
-            &tag_map,
-            &section_map,
-            &field_map,
-        )?;
-        crate::keep_notes::merge(&source, &tx)?;
-        super::legacy_workspace::merge(&source, &tx, &path_map)?;
-        tx.commit()
-            .map_err(|error| io_error("Unable to finish the merge", error))?;
-        Ok((portraits.added, portraits.skipped, boards))
-    });
-    if result.is_err() {
-        for path in copied_media {
-            let _ = fs::remove_file(path);
-        }
-    }
-    result
+        state.with_db(|destination| {
+            let tx = destination
+                .conn
+                .transaction()
+                .map_err(|error| io_error("Unable to start the merge", error))?;
+            crate::catalogue_pages::import_missing_pages(&source, &tx)?;
+            let section_map = map_sections(&source, &tx)?;
+            let tag_map = merge_tags(&source, &tx, &path_map)?;
+            merge_theme_presets(&source, &tx, &path_map)?;
+            let portraits = merge_portraits(&source, &tx, &path_map, &section_map)?;
+            merge_crops(&source, &tx, &path_map, &portraits.added_ids)?;
+            merge_memberships(&source, &tx, &tag_map, &portraits.added_ids)?;
+            let boards = merge_boards(&source, &tx, &path_map)?;
+            let field_map = crate::tools::merge_workspace(
+                &source,
+                &tx,
+                &portraits.added_ids,
+                &path_map,
+                &tag_map,
+                &section_map,
+            )?;
+            crate::power::merge(
+                &source,
+                &tx,
+                &portraits.added_ids,
+                &path_map,
+                &tag_map,
+                &section_map,
+                &field_map,
+            )?;
+            crate::keep_notes::merge(&source, &tx)?;
+            super::legacy_workspace::merge(&source, &tx, &path_map)?;
+            tx.commit()
+                .map_err(|error| io_error("Unable to finish the merge", error))?;
+            Ok((portraits.added, portraits.skipped, boards))
+        })
+    })();
+    finish_media_import(result, copied_media)
 }
 
 fn map_sections(source: &Connection, tx: &Transaction<'_>) -> DbResult<HashMap<String, String>> {
