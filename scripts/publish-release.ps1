@@ -5,6 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($env:PERSONAL_LAUNCHER_SKIP -eq '1' -or $env:CI -in @('1', 'true')) { return }
 $executable = (Resolve-Path -LiteralPath $Executable).Path
 $hash = (Get-FileHash -LiteralPath $executable).Hash
 $identity = & $executable --build-identity | ConvertFrom-Json
