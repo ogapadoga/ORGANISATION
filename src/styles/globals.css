@@ -327,7 +327,6 @@ h1 {
   place-items: center;
   overflow: hidden;
   position: relative;
-  transition: outline-color var(--org-fast);
 }
 .portrait-photo img {
   width: 100%;
@@ -350,8 +349,9 @@ h1 {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.portrait:not([aria-selected="true"]):hover .portrait-photo {
-  outline: 1px solid var(--focus-ring);
+.portrait:not([aria-selected="true"], .drop-target, :focus-visible):hover
+  .portrait-photo {
+  outline: 1px solid var(--media-white);
 }
 .portrait[aria-selected="true"] .portrait-name {
   text-decoration: underline;

@@ -214,12 +214,8 @@
   background: var(--tag-card);
   border-radius: var(--tag-radius);
   box-shadow: var(--tag-shadow);
-  transition:
-    transform var(--tag-transition) var(--tag-easing),
-    box-shadow var(--tag-transition) var(--tag-easing);
 }
 .tag-world .portrait:hover {
-  transform: scale(var(--tag-hover-scale));
   box-shadow: var(--tag-glow);
   z-index: var(--z-content);
 }
@@ -235,9 +231,6 @@
   color: var(--tag-muted);
   font-family: var(--tag-headingFont);
   opacity: 0.6;
-}
-.tag-world .portrait:not([aria-selected="true"]):hover .portrait-photo {
-  outline: 1px solid var(--tag-hover);
 }
 .tag-world .portrait-name {
   font: 400 var(--tag-nameSize)/1.4 var(--tag-nameFont);
@@ -709,9 +702,6 @@ dialog .theme-save-preset {
   .tag-world * {
     animation: none !important;
     transition: none !important;
-  }
-  .tag-world .portrait:hover {
-    transform: none;
   }
 }
 @media (max-height: 800px) {

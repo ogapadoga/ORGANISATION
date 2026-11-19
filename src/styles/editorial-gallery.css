@@ -436,18 +436,6 @@
 .editorial-gallery .portrait-photo {
   border-color: var(--line);
   background: var(--panel);
-  transition:
-    transform var(--transition-fast),
-    border-color var(--transition-fast);
-}
-.editorial-gallery
-  .portrait:not([aria-selected="true"]):not(.drop-target):not(
-    :focus-visible
-  ):hover
-  .portrait-photo:not([data-photo-highlight]):not([data-folder-highlight]) {
-  transform: translateY(-1px);
-  border-color: var(--line);
-  outline-color: var(--focus-ring);
 }
 .editorial-gallery .portrait-name {
   font:
