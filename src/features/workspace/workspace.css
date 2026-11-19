@@ -316,10 +316,6 @@
 .catalogue.is-selecting .portrait {
   cursor: crosshair;
 }
-.portrait[aria-selected="true"] .portrait-photo {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .profile-custom-fields {
   margin-block: var(--spacing-5);
   padding-block: var(--spacing-4);

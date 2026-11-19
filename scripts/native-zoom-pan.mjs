@@ -125,23 +125,6 @@ try {
   assert.ok(Math.abs(maxCorners.photo - 2) < 0.2, JSON.stringify(maxCorners));
   assert.ok(Math.abs(maxCorners.section - 2) < 0.2, JSON.stringify(maxCorners));
   report.maxCorners = maxCorners;
-  const diamondAlignment = await anchored
-    .locator(".tag-action")
-    .evaluate((button) => {
-      const mark = button.querySelector("svg");
-      if (!mark) throw new Error("Tag diamond is unavailable");
-      const box = button.getBoundingClientRect();
-      const diamond = mark.getBoundingClientRect();
-      return {
-        x: diamond.left + diamond.width / 2 - (box.left + box.width / 2),
-        y: diamond.top + diamond.height / 2 - (box.top + box.height / 2),
-      };
-    });
-  assert.ok(
-    Math.abs(diamondAlignment.x) < 0.5 && Math.abs(diamondAlignment.y) < 0.5,
-    JSON.stringify(diamondAlignment),
-  );
-  report.diamondAlignment = diamondAlignment;
   const pointer = {
     x: initialBox.x + initialBox.width / 2,
     y: initialBox.y + initialBox.height / 2,
@@ -437,7 +420,6 @@ try {
     "first zoom step keeps the hovered portrait under the pointer",
     "focused photo exceeds 1000 px height",
     "portrait and column corners stay near 2 screen pixels at maximum zoom",
-    "tag diamond stays centered in its button at maximum zoom",
     "oversized portrait field has horizontal overflow in All view",
     "open hand changes to closed fist while dragging",
     "Space drag moves the entire field, including other columns, without scrolling inside a thumbnail or opening a profile",

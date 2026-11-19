@@ -84,7 +84,7 @@
 }
 :root
   :is(button, input, select, textarea, [tabindex]):focus-visible:not(
-    :where(.tag-world *, .theme-preview *)
+    :where(.portrait, .tag-world *, .theme-preview *)
   ) {
   outline: 2px solid var(--focus-ring);
 }

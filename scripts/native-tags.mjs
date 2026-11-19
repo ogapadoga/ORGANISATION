@@ -170,10 +170,9 @@ try {
     "Card tag editor removes one membership and updates the collection immediately",
     async () => {
       const first = page.locator(".tag-people-grid .portrait").first();
-      const name = await first.getAttribute("aria-label");
-      await first.hover();
-      await first
-        .getByRole("button", { name: `Manage collections for ${name}`, exact: true })
+      await first.click({ button: "right" });
+      await page
+        .getByRole("menuitem", { name: "Collections", exact: true })
         .click();
       const modal = page.getByRole("dialog", {
         name: "Manage collections",

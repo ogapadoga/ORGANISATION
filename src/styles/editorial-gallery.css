@@ -498,11 +498,6 @@
 .editorial-gallery .folder-action.unavailable {
   color: var(--section-edit-ink, var(--danger));
 }
-.editorial-gallery .tag-action {
-  width: 16px;
-  height: 16px;
-  padding: 1px;
-}
 .editorial-gallery .footer {
   grid-column: 2;
   grid-row: 3;

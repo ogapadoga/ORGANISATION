@@ -137,7 +137,7 @@ it("counts named profile folder links in gallery and Studio thumbnails", () => {
   expect(container.querySelectorAll(".folder-link-cue")).toHaveLength(2);
 });
 
-it("passes viewport coordinates for right click and anchors keyboard menus to the card or action button", () => {
+it("passes viewport coordinates for right click and anchors keyboard menus to the card", () => {
   const person = makeFixtures(1)[0],
     onMenu = vi.fn();
   render(
@@ -158,12 +158,4 @@ it("passes viewport coordinates for right click and anchors keyboard menus to th
   expect(onMenu).toHaveBeenLastCalledWith(person, { x: 345, y: 260 });
   fireEvent.keyDown(card, { key: "F10", shiftKey: true });
   expect(onMenu).toHaveBeenLastCalledWith(person, { x: 324, y: 224 });
-  const button = screen.getByRole("button", {
-    name: `Actions for ${person.displayName}`,
-  });
-  vi.spyOn(button, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(350, 200, 18, 18),
-  );
-  fireEvent.click(button, { detail: 0 });
-  expect(onMenu).toHaveBeenLastCalledWith(person, { x: 368, y: 200 });
 });

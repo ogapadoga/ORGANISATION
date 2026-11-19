@@ -2,7 +2,7 @@ import { useVisibleFolderStatus } from "../state/useVisibleFolderStatus";
 import { hasUnavailableFolder } from "../state/folderStatus";
 import { PORTRAIT_RATIO } from "../features/thumbnail/geometry";
 import { useState, useContext, type ReactNode } from "react";
-import { CardTags, TagContext } from "../features/tags/TagContext";
+import { CardTags } from "../features/tags/TagContext";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import type { Portrait, FolderStatus } from "../types/domain";
 import { EditableName } from "../features/name-editing/EditableName";
@@ -55,7 +55,6 @@ export function PortraitCard({
   insertionAnimated = false,
   profile,
 }: CardProps) {
-  const tags = useContext(TagContext);
   const selection = useContext(SelectionContext);
   const drag = useContext(PortraitDragContext);
   useVisibleFolderStatus(p, onStatus);
@@ -220,49 +219,6 @@ export function PortraitCard({
           </span>
         )}
         {unlinked && <FolderLinkCue />}
-        {tags && (
-          <button
-            className="tag-action"
-            title="Manage collections"
-            aria-label={`Manage collections for ${p.displayName}`}
-            onDoubleClick={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              tags.onManage(p);
-            }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="10"
-              height="10"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              aria-hidden="true"
-            >
-              <path d="M12 2 22 12 12 22 2 12Z" />
-            </svg>
-          </button>
-        )}
-        <button
-          className="card-menu"
-          title="Portrait actions"
-          aria-label={`Actions for ${p.displayName}`}
-          onDoubleClick={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            profile?.cancel();
-            const rect = e.currentTarget.getBoundingClientRect();
-            onMenu(
-              p,
-              e.detail
-                ? { x: e.clientX, y: e.clientY }
-                : { x: rect.right, y: rect.top },
-            );
-          }}
-        >
-          ···
-        </button>
         {showFolder && (
           <button
             className={`folder-action ${missing ? "unavailable" : ""}`}

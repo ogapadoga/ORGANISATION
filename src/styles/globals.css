@@ -350,12 +350,12 @@ h1 {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.portrait:hover .portrait-photo {
+.portrait:not([aria-selected="true"]):hover .portrait-photo {
   outline: 1px solid var(--focus-ring);
 }
-.portrait[aria-selected="true"] .portrait-photo {
-  outline: 2px solid var(--section-ring, var(--org-gold));
-  outline-offset: 2px;
+.portrait[aria-selected="true"] .portrait-name {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 .empty {
   text-align: center;
@@ -517,7 +517,6 @@ label.checkbox {
 .context-menu button:focus {
   background: var(--hover);
 }
-.card-menu,
 .folder-action {
   z-index: var(--z-content-selection);
   position: absolute;
@@ -531,17 +530,6 @@ label.checkbox {
   border-radius: 4px;
   border: 1px solid var(--line);
 }
-.card-menu {
-  color: var(--ink);
-  top: 3px;
-  right: 3px;
-  opacity: 0;
-  font-weight: 700;
-}
-.portrait:hover .card-menu,
-.portrait:focus-within .card-menu {
-  opacity: 1;
-}
 .folder-action {
   bottom: 3px;
   right: 3px;
@@ -551,7 +539,7 @@ label.checkbox {
   color: var(--danger);
 }
 .portrait:focus-visible .portrait-photo {
-  outline: 2px solid var(--section-ring, var(--focus-ring));
+  outline: 1px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .status-label {

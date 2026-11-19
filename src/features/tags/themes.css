@@ -80,7 +80,7 @@
 .tag-world button:hover {
   background: color-mix(in srgb, var(--tag-accent) 12%, transparent);
 }
-.tag-world :focus-visible {
+.tag-world :focus-visible:not(.portrait) {
   outline: 2px solid var(--tag-selected);
   outline-offset: 3px;
 }
@@ -236,11 +236,8 @@
   font-family: var(--tag-headingFont);
   opacity: 0.6;
 }
-.tag-world .portrait:hover .portrait-photo {
+.tag-world .portrait:not([aria-selected="true"]):hover .portrait-photo {
   outline: 1px solid var(--tag-hover);
-}
-.tag-world .portrait[aria-selected="true"] .portrait-photo {
-  outline: 2px solid var(--tag-selected);
 }
 .tag-world .portrait-name {
   font: 400 var(--tag-nameSize)/1.4 var(--tag-nameFont);
@@ -252,9 +249,7 @@
   border-color: var(--tag-border);
   background: var(--tag-surface);
 }
-.tag-world .card-menu,
-.tag-world .folder-action,
-.tag-world .tag-action {
+.tag-world .folder-action {
   color: var(--tag-icon);
   background: var(--tag-surface);
 }
