@@ -51,8 +51,8 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
     for (const entry of entries.filter((e) => e.status === "pending")) {
       if (stop.current) break;
       try {
-        await power.task(() => powerApi.intake(entry.id));
-        imported++;
+        const outcome = await power.task(() => powerApi.intake(entry.id));
+        if (outcome === "Imported.") imported++;
       } catch {
         failed++;
       }

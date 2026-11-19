@@ -576,6 +576,19 @@ fn inbox_resumes_detects_duplicates_and_leaves_sources_untouched() {
         .unwrap();
     let id = entries[0]["id"].as_str().unwrap();
     intake::process(&state, id, false, false).unwrap();
+    state
+        .with_db(|db| {
+            crate::history::travel(db, false)?;
+            let pending = rows(&db.conn, "intake_entries")?;
+            assert_eq!(pending[0]["status"], "pending");
+            assert!(pending[0]["portrait_id"].is_null());
+            assert!(db.snapshot()?.portraits.is_empty());
+            crate::history::travel(db, true)?;
+            let completed = rows(&db.conn, "intake_entries")?;
+            assert_eq!(completed[0]["portrait_id"], db.snapshot()?.portraits[0].id);
+            Ok(())
+        })
+        .unwrap();
     intake::process(&state, id, false, false).unwrap();
     intake::scan(&state, source.to_str().unwrap(), "blush", Some(batch)).unwrap();
     assert_eq!(
