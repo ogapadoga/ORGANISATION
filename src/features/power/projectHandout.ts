@@ -7,7 +7,7 @@ import {
   type SheetOptions,
 } from "../workspace/contactSheet";
 import { workspaceApi } from "../workspace/service";
-import { writeCsv } from "./csv";
+import { spreadsheetLiteral, writeCsv } from "./csv";
 import type { Member } from "./types";
 
 export const handoutFields = {
@@ -49,11 +49,9 @@ export function handoutRows(
   });
 }
 export function handoutCsv(rows: HandoutRow[], fields: HandoutField[]) {
-  const safe = (text: string) =>
-    /^(?:[\t\r\n]|\s*[=+@-])/.test(text) ? "'" + text : text;
   return writeCsv([
     fields.map((f) => handoutFields[f]),
-    ...rows.map((r) => fields.map((f) => safe(r.values[f]))),
+    ...rows.map((r) => fields.map((f) => spreadsheetLiteral(r.values[f]))),
   ]);
 }
 

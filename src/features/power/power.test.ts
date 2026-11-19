@@ -1,9 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { parseCsv, writeCsv } from "./csv";
+import { parseCsv, readCatalogueCsv, writeCatalogueCsv, writeCsv } from "./csv";
 import { readRule, roomPeople, colourDistance } from "./rules";
 import { emptyPower, emptyRule } from "./types";
 import type { Portrait } from "../../types/domain";
 describe("power workflows", () => {
+  it("preserves literal apostrophes and formula-like notes in catalogue CSV and reads unmarked files verbatim", () => {
+    const rows = [
+      ["'=original", "  +12"],
+      ["''", "\ttext"],
+      ["=1+2", "'plain"],
+    ];
+    const headers = ["name", "notes"];
+    expect(readCatalogueCsv(writeCatalogueCsv(headers, rows))).toEqual([
+      headers,
+      ...rows,
+    ]);
+    expect(readCatalogueCsv(writeCsv([headers, ...rows]))).toEqual([
+      headers,
+      ...rows,
+    ]);
+  });
   it("round-trips Unicode, quotes, multiline notes and rejects malformed CSV", () => {
     const rows = [
       ["id", "name", "notes"],

@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import type { Portrait } from "../../types/domain";
 import { PowerContext } from "./PowerContext";
 import { emptyPower, emptyRule, type PowerContextValue } from "./types";
@@ -235,6 +235,120 @@ describe("Studio interactions", () => {
     });
     expect(onStudio).toHaveBeenCalledWith("projects", "job");
   });
+  it("round-trips an export when two catalogue pages share a column name", async () => {
+    const value = context();
+    value.people = [{ ...alice, sectionId: "second--blush", notes: "=1+2" }];
+    const sections = ["blush", "second--blush"].map(
+      (id) =>
+        ({
+          id,
+          name: "Blush",
+        }) as import("../../types/domain").Section,
+    );
+    vi.mocked(save).mockResolvedValue("fixture.csv");
+    render(
+      <PowerContext.Provider value={value}>
+        <SpreadsheetPanel
+          sections={sections}
+          tags={[]}
+          workspace={emptyWorkspace}
+        />
+      </PowerContext.Provider>,
+    );
+    fireEvent.click(screen.getByText("Export catalogue CSV…"));
+    await screen.findByText("Exported 1 portraits.");
+    const csv = vi.mocked(powerApi.csv).mock.calls.at(-1)![1]!;
+    expect(csv).toContain("second--blush");
+    expect(csv).toContain("'=1+2");
+    fireEvent.change(screen.getByLabelText("CSV text"), {
+      target: { value: csv },
+    });
+    fireEvent.click(screen.getByText("Load pasted CSV"));
+    fireEvent.click(screen.getByText("Preview 1 rows"));
+    fireEvent.click(screen.getByLabelText(/Apply this reviewed batch/));
+    fireEvent.click(screen.getByText("Apply spreadsheet"));
+    await waitFor(() =>
+      expect(value.run).toHaveBeenCalledWith({
+        kind: "sheet",
+        rows: [
+          expect.objectContaining({
+            sectionId: "second--blush",
+            notes: "=1+2",
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("accepts an older CSV name for its current page and rejects ambiguous new rows", async () => {
+    const value = context();
+    value.people = [{ ...alice, sectionId: "second--blush" }];
+    const sections = ["blush", "second--blush"].map(
+      (id) =>
+        ({
+          id,
+          name: "Blush",
+        }) as import("../../types/domain").Section,
+    );
+    render(
+      <PowerContext.Provider value={value}>
+        <SpreadsheetPanel
+          sections={sections}
+          tags={[]}
+          workspace={emptyWorkspace}
+        />
+      </PowerContext.Provider>,
+    );
+    const load = (data: string) => {
+      fireEvent.change(screen.getByLabelText("CSV text"), {
+        target: { value: data },
+      });
+      fireEvent.click(screen.getByText("Load pasted CSV"));
+      fireEvent.click(screen.getByText("Preview 1 rows"));
+    };
+    load("id,name,category\n,A new portrait,Blush");
+    expect(
+      screen.getByText(/more than one column is named/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Apply spreadsheet")).toBeNull();
+    load("id,name,category\na,Alice,Blush");
+    fireEvent.click(screen.getByLabelText(/Apply this reviewed batch/));
+    fireEvent.click(screen.getByText("Apply spreadsheet"));
+    await waitFor(() =>
+      expect(value.run).toHaveBeenCalledWith({
+        kind: "sheet",
+        rows: [expect.objectContaining({ sectionId: "second--blush" })],
+      }),
+    );
+  });
+
+  it("clears an approved preview when its replacement CSV fails to parse", () => {
+    const value = context();
+    render(
+      <PowerContext.Provider value={value}>
+        <SpreadsheetPanel
+          sections={[
+            {
+              id: "blush",
+              name: "Blush",
+            } as import("../../types/domain").Section,
+          ]}
+          tags={[]}
+          workspace={emptyWorkspace}
+        />
+      </PowerContext.Provider>,
+    );
+    const input = screen.getByLabelText("CSV text");
+    fireEvent.change(input, { target: { value: "id,name\na,Updated" } });
+    fireEvent.click(screen.getByText("Load pasted CSV"));
+    fireEvent.click(screen.getByText("Preview 1 rows"));
+    fireEvent.click(screen.getByLabelText(/Apply this reviewed batch/));
+    fireEvent.change(input, { target: { value: 'name\n"unfinished' } });
+    fireEvent.click(screen.getByText("Load pasted CSV"));
+    expect(screen.getByText(/quoted field is unfinished/)).toBeInTheDocument();
+    expect(screen.queryByText("Apply spreadsheet")).toBeNull();
+  });
+
   it("spreadsheet preview preserves unmapped properties and requires explicit apply", async () => {
     const value = context();
     vi.mocked(open).mockResolvedValue("C:/changes.csv");

@@ -7,7 +7,7 @@ import type { WorkspaceSnapshot } from "../workspace/types";
 import type { SheetRow } from "./types";
 import { usePowerContext } from "./PowerContext";
 import { powerApi } from "./service";
-import { parseCsv, writeCsv } from "./csv";
+import { readCatalogueCsv, writeCatalogueCsv } from "./csv";
 function parseTagLabels(raw: string): string[] {
   if (!raw.trim().startsWith("[")) return raw.split(";");
   const parsed: unknown = JSON.parse(raw);
@@ -47,8 +47,14 @@ export function SpreadsheetPanel({
     })),
   ];
   const [pasted, setPasted] = useState("");
+  function discardPreview() {
+    setMatrix([]);
+    setPreview([]);
+    setAck(false);
+  }
   function loadText(text: string) {
-    const rows = parseCsv(text);
+    discardPreview();
+    const rows = readCatalogueCsv(text);
     if (rows.length < 2)
       throw new Error("Choose CSV with a header and at least one data row.");
     setMatrix(rows);
@@ -73,6 +79,7 @@ export function SpreadsheetPanel({
         filters: [{ name: "CSV spreadsheet", extensions: ["csv"] }],
       });
       if (typeof path !== "string") return;
+      discardPreview();
       loadText(await power.task(() => powerApi.csv(path), false));
     } catch (e) {
       setMessage(userMessage(e));
@@ -83,13 +90,16 @@ export function SpreadsheetPanel({
       if (mapping.name === "" || mapping.name === undefined)
         throw new Error("Map the Name column first.");
       const seen = new Set<string>();
+      const peopleById = new Map(
+        power.people.map((person) => [person.id, person]),
+      );
       const rows = matrix.slice(1).map((cells, index) => {
         const get = (key: string) =>
             mapping[key] !== undefined && mapping[key] !== ""
               ? (cells[Number(mapping[key])] ?? "")
               : "",
           supplied = get("id").trim(),
-          existing = power.people.find((p) => p.id === supplied);
+          existing = peopleById.get(supplied);
         if (supplied && !existing)
           throw new Error(
             `Row ${index + 2}: the supplied ID is unknown. Leave ID blank to add a new portrait.`,
@@ -99,13 +109,19 @@ export function SpreadsheetPanel({
           throw new Error(`Row ${index + 2}: repeated stable ID.`);
         seen.add(id);
         const category = get("category").trim();
+        const named = sections.filter(
+          (s) => s.name.toLowerCase() === category.toLowerCase(),
+        );
+        const exact = sections.find((s) => s.id === category);
         const section = category
-          ? sections.find(
-              (s) =>
-                s.id === category ||
-                s.name.toLowerCase() === category.toLowerCase(),
-            )
+          ? (exact ??
+            named.find((s) => s.id === existing?.sectionId) ??
+            (named.length === 1 ? named[0] : undefined))
           : sections.find((s) => s.id === (existing?.sectionId ?? destination));
+        if (!section && named.length > 1 && category)
+          throw new Error(
+            `Row ${index + 2}: more than one column is named ${category}. Use its column ID from an exported CSV.`,
+          );
         if (!section) throw new Error(`Row ${index + 2}: unknown category.`);
         const tagIds = mapping.tags
           ? parseTagLabels(get("tags"))
@@ -190,7 +206,7 @@ export function SpreadsheetPanel({
       const data = power.people.map((p) => [
         p.id,
         p.displayName,
-        sections.find((s) => s.id === p.sectionId)?.name ?? p.sectionId,
+        p.sectionId,
         p.linkedFolderPath ?? "",
         p.notes,
         JSON.stringify(
@@ -201,7 +217,7 @@ export function SpreadsheetPanel({
         ...workspace.fields.map((f) => workspace.values[p.id]?.[f.id] ?? ""),
       ]);
       await power.task(
-        () => powerApi.csv(path, writeCsv([header, ...data])),
+        () => powerApi.csv(path, writeCatalogueCsv(header, data)),
         false,
       );
       setMessage(`Exported ${data.length} portraits.`);
