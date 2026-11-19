@@ -367,22 +367,6 @@ fn library_owner_is_exclusive_scoped_and_released_on_drop() {
     assert!(LibraryLock::acquire(a.path()).is_ok());
 }
 #[test]
-fn file_operations_are_excluded_while_restore_owns_the_writer() {
-    let writer = crate::library_lock::exclusive().unwrap();
-    let (send, recv) = std::sync::mpsc::channel();
-    let task = std::thread::spawn(move || {
-        let _read = crate::library_lock::operation().unwrap();
-        send.send(()).unwrap();
-    });
-    assert!(recv
-        .recv_timeout(std::time::Duration::from_millis(80))
-        .is_err());
-    drop(writer);
-    recv.recv_timeout(std::time::Duration::from_secs(2))
-        .unwrap();
-    task.join().unwrap();
-}
-#[test]
 fn real_sqlite_wal_rows_survive_interrupted_replacement_before_startup_open() {
     let source = fixture();
     let db = crate::repository::Repository::open(&source.path().join(DB)).unwrap();

@@ -19,6 +19,18 @@ pub(crate) fn exclusive() -> DbResult<RwLockWriteGuard<'static, ()>> {
         .write()
         .map_err(|_| "Native file operations need an application restart.".into())
 }
+#[cfg(test)]
+#[test]
+fn file_operations_are_excluded_while_restore_owns_the_writer() {
+    let writer = exclusive().unwrap();
+    assert!(matches!(
+        FILE_OPERATIONS.try_read(),
+        Err(std::sync::TryLockError::WouldBlock)
+    ));
+    drop(writer);
+    drop(operation().unwrap());
+}
+
 pub(crate) struct LibraryLock {
     _file: File,
     root: PathBuf,
