@@ -6,7 +6,7 @@ V3 carries forward the offline Windows catalogue, including the light grayscale 
 
 ## Catalogue pages
 
-Choose **New page** above the portrait grid and enter a name. Keep, edit or remove the suggested Blush, Powder and Cream columns, and add your own before choosing **Create page**. Use **Add colour column** above the grid to expand any page. Use a column’s **…** menu to delete it. If it contains portraits, choose another column on the same page to move them to. Each page keeps at least one column. Your existing portraits are on **Main catalogue**. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page.
+Choose **New page** above the portrait grid and enter a name. Keep, edit or remove the suggested Blush, Powder and Cream columns, and add your own before choosing **Create page**. Use **Add colour column** above the grid to expand any page. Use a column’s **…** menu to delete it. If it contains portraits or has a saved Studio import inbox, choose another column on the same page. The portraits and the inbox destination move together. Each page keeps at least one column. Your existing portraits are on **Main catalogue**. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page.
 
 ## Build and launch
 
@@ -44,7 +44,7 @@ Native checks create separate disposable profiles under `test-data` and write re
 
 ## Workflows
 
-- **Catalogue:** All or one of the three configured sections; names/notes search; Add portrait; Import images. Click a portrait to open its profile; double-click or use its folder action to open a linked folder. Ctrl-click and the selection controls support batches.
+- **Catalogue:** All columns on the selected page or one focused column; names/notes search; Add portrait; Import images. Click a portrait to open its profile; double-click or use its folder action to open a linked folder. Ctrl-click and the selection controls support batches.
 - **Catalogue toolbar:** visible Undo/Redo and exclusive Photo, Names and Folders modes. The Tools disclosure contains selection, advanced filters, saved views, comparison, history, Trash, bulk editing and contact sheets. The separated section removal action keeps its existing confirmation flow. Each column's `…` menu contains Photos per row and Auto.
 - **Restore a column** in Catalogue settings. Choose a vacant slot, set its name and colour, then save. The column returns empty in its original position.
 - **Image import** accepts JPEG, PNG and WebP in the catalogue picker, catalogue drops and Studio import inbox. Drop several images on a desktop portrait to add them to its album.
@@ -66,7 +66,7 @@ Native checks create separate disposable profiles under `test-data` and write re
 - **Studio spreadsheet exchange:** Catalogue CSVs use stable column IDs so pages can share column names. Older CSVs with unique names still import. When names repeat, an existing portrait can keep its current column. Use a column ID to move it or add a new portrait to a specific column. Formula-like text is exported as a literal. Keep the optional `organisation_literal_text_v1` column when reimporting to preserve leading apostrophes exactly.
 - **Notes:** local notes and checklists with draft recovery. Existing archived data from earlier app versions remains compatible with backup and restore.
 - **Backups & recovery:** create, verify, export, inspect, merge and replace portable backups; automatic schedules and durable replacement recovery remain available.
-- **Appearance and Settings:** three section colours, bundled fonts, display overlays, local preferences and light/dark interface. The rail can be resized or collapsed; catalogue zoom, pan, Fit on Screen and Zen are available.
+- **Appearance and Settings:** page column colours, bundled fonts, display overlays, local preferences and light/dark interface. The rail can be resized or collapsed; catalogue zoom, pan, Fit on Screen and Zen are available.
 
 Deleting a card does not delete its linked folder. Image imports make app-owned copies. Keep original files in your own folders.
 

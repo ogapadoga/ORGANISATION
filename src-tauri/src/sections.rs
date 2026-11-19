@@ -41,8 +41,16 @@ impl Repository {
                 "The category's portraits changed. Close this dialog and review it again.".into(),
             );
         }
-        if count > 0 {
-            let target = destination.ok_or("Choose a category to receive these portraits.")?;
+        let has_intakes: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM intake_batches WHERE section_id=?1)",
+                [id],
+                |r| r.get(0),
+            )
+            .map_err(db_error)?;
+        if count > 0 || has_intakes {
+            let target = destination
+                .ok_or("Choose a column to receive the portraits and saved import inboxes.")?;
             let valid: bool = tx
                 .query_row(
                     "SELECT EXISTS(SELECT 1 FROM sections WHERE id=?1 AND id!=?2)",
@@ -56,6 +64,11 @@ impl Repository {
             {
                 return Err("Choose another existing category for these portraits.".into());
             }
+            tx.execute(
+                "UPDATE intake_batches SET section_id=?2 WHERE section_id=?1",
+                params![id, target],
+            )
+            .map_err(db_error)?;
             let offset: i64 = tx
                 .query_row(
                     "SELECT COALESCE(MAX(sort_order),-1)+1 FROM portraits WHERE section_id=?1",
@@ -89,7 +102,9 @@ pub fn delete_section(
     destination: Option<String>,
     expected_count: i64,
 ) -> DbResult<()> {
-    state.with_db(|db| db.delete_section(&id, destination.as_deref(), expected_count))
+    state.with_db_label("Delete column", |db| {
+        db.delete_section(&id, destination.as_deref(), expected_count)
+    })
 }
 
 #[cfg(test)]
@@ -170,6 +185,35 @@ mod tests {
             "original-source.png"
         );
     }
+    #[test]
+    fn inbox_follows_chosen_column_and_undo_restores_its_destination() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("db");
+        let mut db = Repository::open(&path).unwrap();
+        db.conn.execute("INSERT INTO intake_batches(id,root,section_id) VALUES('batch','test-intake','blush')", []).unwrap();
+        assert!(db.delete_section("blush", None, 0).is_err());
+        crate::history::scope(&mut db, "Delete column", |db| {
+            db.delete_section("blush", Some("cream"), 0)
+        })
+        .unwrap();
+        drop(db);
+        let mut db = Repository::open(&path).unwrap();
+        let target = |db: &Repository| {
+            db.conn
+                .query_row(
+                    "SELECT section_id FROM intake_batches WHERE id='batch'",
+                    [],
+                    |r| r.get::<_, String>(0),
+                )
+                .unwrap()
+        };
+        assert_eq!(target(&db), "cream");
+        crate::history::travel(&mut db, false).unwrap();
+        assert_eq!(target(&db), "blush");
+        crate::history::travel(&mut db, true).unwrap();
+        assert_eq!(target(&db), "cream");
+    }
+
     #[test]
     fn restore_empty_slot_is_atomic_and_preserves_moved_portraits() {
         let dir = tempfile::tempdir().unwrap();

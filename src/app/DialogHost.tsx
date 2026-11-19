@@ -255,6 +255,9 @@ export function DialogHost({
               key={deletingCategory.id}
               section={deletingCategory}
               sections={sections}
+              hasIntakes={model.power.data.intake_batches.some(
+                (batch) => batch.section_id === deletingCategory.id,
+              )}
               count={
                 portraits.filter(
                   (portrait) => portrait.sectionId === deletingCategory.id,

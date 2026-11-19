@@ -250,6 +250,10 @@ try {
   const target = pageSections.find((s) => s.name === "Gold");
   assert.equal(originalColumn.color.toLowerCase(), "#aab8ca");
   assert.equal(target.color.toLowerCase(), "#f1dfae");
+  const inboxFolder = join(base, 'saved-inbox');
+  await mkdir(inboxFolder);
+  await copyFile(source, join(inboxFolder, 'sample.png'));
+  const inbox = await invoke('power_scan', {root: inboxFolder, sectionId: originalColumn.id, batchId: null});
   const importJob = randomUUID();
   const result = await invoke("import_portrait_batch", {
     jobId: importJob,
@@ -295,7 +299,7 @@ try {
   await expect(
     deleteColumn.getByRole("button", { name: "Delete column", exact: true }),
   ).toBeDisabled();
-  await deleteColumn.getByLabel("Move portraits to").selectOption(target.id);
+  await deleteColumn.getByLabel("Destination column").selectOption(target.id);
   await deleteColumn
     .getByRole("button", { name: "Delete column", exact: true })
     .click();
@@ -314,6 +318,10 @@ try {
   await close();
   await start();
   await expect(activeTab()).toHaveText("Casting shortlist");
+  const reopenedInbox = (await invoke('power_load')).intake_batches.find(b => b.id === inbox);
+  assert.equal(reopenedInbox.section_id, target.id);
+  assert.equal(hash(await readFile(join(inboxFolder, 'sample.png'))), originalHash);
+  await record('Saved Studio intake follows a deleted column to the chosen destination after reopening');
   const archive = await invoke("create_backup");
   const scopedDelete = await invoke("delete_all_portraits", {
     scope: { kind: "category", id: target.id },

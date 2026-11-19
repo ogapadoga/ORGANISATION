@@ -7,12 +7,14 @@ export function DeleteCategoryDialog({
   section,
   sections,
   count,
+  hasIntakes = false,
   onDelete,
   onClose,
 }: {
   section: Section;
   sections: Section[];
   count: number;
+  hasIntakes?: boolean;
   onDelete: (destination: string | null) => Promise<void>;
   onClose: () => void;
 }) {
@@ -20,15 +22,16 @@ export function DeleteCategoryDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const available = sections.filter((other) => other.id !== section.id);
+  const needsDestination = count > 0 || hasIntakes;
   async function remove() {
-    if (count > 0 && !destination) {
-      setError("Choose a column to receive the portraits.");
+    if (needsDestination && !destination) {
+      setError("Choose a destination column.");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await onDelete(count ? destination : null);
+      await onDelete(needsDestination ? destination : null);
       onClose();
     } catch (error) {
       setError(userMessage(error));
@@ -50,14 +53,21 @@ export function DeleteCategoryDialog({
         }}
       >
         <p className="delete-name">{section.name}</p>
-        {count > 0 ? (
+        {needsDestination ? (
           <>
-            <p>
-              This column contains {count} portrait{count === 1 ? "" : "s"}.
-              Choose where to move them before deleting the column.
-            </p>
+            {count > 0 && (
+              <p>
+                This column contains {count} portrait{count === 1 ? "" : "s"}.
+                Choose where to move them before deleting the column.
+              </p>
+            )}
+            {hasIntakes && (
+              <p>
+                Saved Studio import inboxes will use the destination column.
+              </p>
+            )}
             <label>
-              Move portraits to
+              {hasIntakes ? "Destination column" : "Move portraits to"}
               <select
                 required
                 value={destination}
@@ -104,7 +114,9 @@ export function DeleteCategoryDialog({
             type="submit"
             className="primary danger"
             disabled={
-              busy || available.length === 0 || (count > 0 && !destination)
+              busy ||
+              available.length === 0 ||
+              (needsDestination && !destination)
             }
           >
             {busy ? "Deleting…" : "Delete column"}
