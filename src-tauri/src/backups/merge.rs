@@ -305,7 +305,7 @@ fn merge_portraits(
             let (id, section, name, photo, folder, notes, status, opened, created, updated) =
                 row.map_err(|e| io_error("Unable to read a backup portrait", e))?;
             if tx
-                .query_row("SELECT 1 FROM portraits WHERE id=?1", [&id], |r| {
+                .query_row("SELECT 1 FROM portraits WHERE id=?1 UNION ALL SELECT 1 FROM portrait_trash WHERE id=?1 LIMIT 1", [&id], |r| {
                     r.get::<_, i64>(0)
                 })
                 .optional()

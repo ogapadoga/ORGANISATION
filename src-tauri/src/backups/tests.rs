@@ -126,6 +126,44 @@ fn merge_rolls_back_rows_and_new_media_then_retries_without_overwriting_existing
 }
 
 #[test]
+fn additive_merge_keeps_locally_deleted_portraits_in_trash() {
+    let temp = tempfile::tempdir().unwrap();
+    let stage = temp.path().join("stage");
+    fs::create_dir_all(stage.join("media")).unwrap();
+    let mut source = Repository::open(&stage.join("catalogue.sqlite3")).unwrap();
+    let portrait = PortraitInput {
+        id: None,
+        section_id: "blush".into(),
+        display_name: "Archived".into(),
+        notes: "keep my notes".into(),
+        linked_folder_path: None,
+        tag_ids: None,
+    };
+    let id = source.save(portrait.clone()).unwrap();
+    drop(source);
+    let path = temp.path().join("destination");
+    let mut db = Repository::open(&path).unwrap();
+    db.save(PortraitInput {
+        id: Some(id.clone()),
+        ..portrait
+    })
+    .unwrap();
+    db.delete(&id).unwrap();
+    let state = AppState {
+        db: std::sync::Mutex::new(Ok(db)),
+        root: temp.path().into(),
+        crops: Default::default(),
+    };
+    for _ in 0..2 {
+        assert_eq!(merge_restore(&state, &stage).unwrap(), (0, 1, 0));
+    }
+    drop(state);
+    let snapshot = Repository::open(&path).unwrap().snapshot().unwrap();
+    assert!(snapshot.portraits.is_empty());
+    assert_eq!(snapshot.workspace.trash[0].id, id);
+}
+
+#[test]
 fn legacy_workspace_media_round_trips_to_another_root() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("source");

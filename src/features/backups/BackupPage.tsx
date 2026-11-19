@@ -560,7 +560,7 @@ export function BackupPage({
               ? `Imported ${result.portraitsAdded} new portraits and updated ${result.portraitsUpdated ?? 0} matching portraits. Their names, photos and category order are ready.`
               : result.mode === "replace"
                 ? `Restored ${result.portraitsAdded} portraits.`
-                : `Added ${result.portraitsAdded} portraits and ${result.boardsAdded} Boards; skipped ${result.portraitsSkipped} portraits already present.`}
+                : `Added ${result.portraitsAdded} portraits and ${result.boardsAdded} Boards; skipped ${result.portraitsSkipped} portraits already in the catalogue or Recently Deleted.`}
           </p>
           <p>
             A safety backup of the previous catalogue was created automatically.

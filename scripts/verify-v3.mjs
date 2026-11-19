@@ -173,6 +173,12 @@ try {
   const inspected=await invoke('inspect_backup',{path:transfer});assert.equal(inspected.portraitCount,initialCount+1);
   const merge=await invoke('restore_backup',{path:transfer,mode:'merge'});assert.equal(merge.portraitsAdded,0);
   await invoke('delete_portrait',{id:portrait.id});assert.equal(hash(await readFile(sentinel)),sentinelHash);
+  const afterTrashMerge = await invoke('restore_backup', { path: transfer, mode: 'merge' });
+  assert.equal(afterTrashMerge.portraitsAdded, 0);
+  const mergedCatalogue = await invoke('load_catalogue');
+  assert.ok(!mergedCatalogue.portraits.some(p => p.id === portrait.id));
+  assert.ok(mergedCatalogue.workspace.trash.some(p => p.id === portrait.id));
+  await record('Additive merge preserves a locally deleted portrait in Recently Deleted');
   const corrupt=join(base,'corrupt.organisation-backup');
   await writeFile(corrupt,'This fixture is deliberately not a valid archive.');
   const beforeFailedRestore=await invoke('load_catalogue');
