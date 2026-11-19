@@ -127,6 +127,80 @@ impl Repository {
         Ok(id)
     }
 
+    fn rename_page(&mut self, id: &str, name: &str) -> DbResult<()> {
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > 60 {
+            return Err("Use a page name between 1 and 60 characters.".into());
+        }
+        let changed = self
+            .conn
+            .execute(
+                "UPDATE catalogue_pages SET name=?2 WHERE id=?1",
+                params![id, name],
+            )
+            .map_err(db_error)?;
+        if changed != 1 {
+            return Err("This catalogue page no longer exists.".into());
+        }
+        Ok(())
+    }
+
+    /// Only an empty page can be deleted, so portraits and saved inboxes are never discarded.
+    fn delete_page(&mut self, id: &str) -> DbResult<()> {
+        if id == "main" {
+            return Err("The main catalogue page cannot be deleted.".into());
+        }
+        let tx = self.conn.transaction().map_err(db_error)?;
+        let exists: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM catalogue_pages WHERE id=?1)",
+                [id],
+                |r| r.get(0),
+            )
+            .map_err(db_error)?;
+        if !exists {
+            return Err("This catalogue page no longer exists.".into());
+        }
+        let (portraits, inboxes): (i64, i64) = tx
+            .query_row(
+                "SELECT (SELECT count(*) FROM portraits p JOIN catalogue_sections c ON c.section_id=p.section_id WHERE c.page_id=?1),
+                        (SELECT count(*) FROM intake_batches b JOIN catalogue_sections c ON c.section_id=b.section_id WHERE c.page_id=?1)",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(db_error)?;
+        if portraits > 0 {
+            return Err(format!(
+                "This page still has {portraits} portrait{}. Move or delete them first.",
+                if portraits == 1 { "" } else { "s" }
+            ));
+        }
+        if inboxes > 0 {
+            return Err(
+                "This page has saved Studio import inboxes. Move them to another column first."
+                    .into(),
+            );
+        }
+        tx.execute(
+            "DELETE FROM sections WHERE id IN (SELECT section_id FROM catalogue_sections WHERE page_id=?1)",
+            [id],
+        )
+        .map_err(db_error)?;
+        tx.execute("DELETE FROM catalogue_pages WHERE id=?1", [id])
+            .map_err(db_error)?;
+        let active: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM settings WHERE key='active_catalogue_page' AND value_json=?1)",
+                [serde_json::json!(id).to_string()],
+                |r| r.get(0),
+            )
+            .map_err(db_error)?;
+        if active {
+            tx.execute("INSERT OR REPLACE INTO settings VALUES ('active_catalogue_page','\"main\"',datetime('now')),('last_view_mode','\"all\"',datetime('now')),('last_focused_section_id','null',datetime('now'))", []).map_err(db_error)?;
+        }
+        tx.commit().map_err(db_error)
+    }
+
     pub(crate) fn create_column(
         &mut self,
         page_id: &str,
@@ -164,6 +238,22 @@ pub fn create_catalogue_page(
     columns: Option<Vec<NewColumn>>,
 ) -> DbResult<String> {
     state.with_db_label("Create catalogue page", |db| db.create_page(&name, columns))
+}
+
+#[tauri::command]
+pub fn rename_catalogue_page(
+    state: tauri::State<AppState>,
+    page_id: String,
+    name: String,
+) -> DbResult<()> {
+    state.with_db_label("Rename catalogue page", |db| {
+        db.rename_page(&page_id, &name)
+    })
+}
+
+#[tauri::command]
+pub fn delete_catalogue_page(state: tauri::State<AppState>, page_id: String) -> DbResult<()> {
+    state.with_db_label("Delete catalogue page", |db| db.delete_page(&page_id))
 }
 
 #[tauri::command]
@@ -247,6 +337,70 @@ pub fn import_missing_pages(source: &Connection, tx: &Transaction<'_>) -> DbResu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pages_rename_and_only_empty_pages_delete_with_undo() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut db = Repository::open(&directory.path().join("db")).unwrap();
+        let page = db.create_page("Casting", None).unwrap();
+        let names = |db: &Repository| {
+            db.catalogue_pages()
+                .unwrap()
+                .into_iter()
+                .map(|p| p.name)
+                .collect::<Vec<_>>()
+        };
+        assert!(db.rename_page(&page, "   ").is_err());
+        assert!(db.rename_page("missing", "Gone").is_err());
+        db.rename_page(&page, "  Spring casting ").unwrap();
+        db.rename_page("main", "Everyone").unwrap();
+        assert_eq!(names(&db), ["Everyone", "Spring casting"]);
+
+        assert!(db.delete_page("main").is_err());
+        let column = format!("{page}--blush");
+        db.conn
+            .execute(
+                "INSERT INTO portraits(id,section_id,display_name,created_at,updated_at) VALUES('p',?1,'Ada','','')",
+                [&column],
+            )
+            .unwrap();
+        assert!(db.delete_page(&page).unwrap_err().contains("1 portrait."));
+        db.conn
+            .execute("DELETE FROM portraits WHERE id='p'", [])
+            .unwrap();
+        db.conn
+            .execute(
+                "INSERT INTO intake_batches(id,root,section_id) VALUES('b','inbox',?1)",
+                [&column],
+            )
+            .unwrap();
+        assert!(db.delete_page(&page).unwrap_err().contains("inboxes"));
+        db.conn
+            .execute("DELETE FROM intake_batches WHERE id='b'", [])
+            .unwrap();
+
+        crate::history::scope(&mut db, "Delete catalogue page", |db| db.delete_page(&page))
+            .unwrap();
+        assert_eq!(names(&db), ["Everyone"]);
+        let snapshot = db.snapshot().unwrap();
+        assert!(snapshot
+            .sections
+            .iter()
+            .all(|s| section_page(&s.id) == "main"));
+        assert_eq!(snapshot.settings["active_catalogue_page"], "main");
+
+        crate::history::travel(&mut db, false).unwrap();
+        assert_eq!(names(&db), ["Everyone", "Spring casting"]);
+        assert_eq!(
+            db.snapshot()
+                .unwrap()
+                .sections
+                .iter()
+                .filter(|s| section_page(&s.id) == page)
+                .count(),
+            3
+        );
+    }
 
     #[test]
     fn custom_columns_can_be_saved_removed_and_merged_on_existing_pages() {

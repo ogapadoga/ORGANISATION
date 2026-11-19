@@ -91,6 +91,9 @@ export function CataloguePage({ model }: { model: AppModel }) {
             active={model.currentCatalogue.active.id}
             onSwitch={model.switchCataloguePage}
             onCreate={model.createCataloguePage}
+            onRename={model.renameCataloguePage}
+            onDelete={model.deleteCataloguePage}
+            activePortraitCount={model.currentCatalogue.portraits.length}
             onAddColumn={model.addCatalogueColumn}
           />
         }

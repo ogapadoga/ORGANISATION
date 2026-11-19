@@ -166,6 +166,8 @@ pub fn run() {
             sections::delete_section,
             catalogue_pages::create_catalogue_page,
             catalogue_pages::create_catalogue_column,
+            catalogue_pages::rename_catalogue_page,
+            catalogue_pages::delete_catalogue_page,
             tags::load_tags,
             tags::save_tag,
             collection_folders::save_collection_folder,

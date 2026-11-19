@@ -35,6 +35,10 @@ export interface PortraitInput {
 export const catalogue = {
   createPage: (name: string, columns: NewCatalogueColumn[]) =>
     invoke<string>("create_catalogue_page", { name, columns }),
+  renamePage: (pageId: string, name: string) =>
+    invoke<void>("rename_catalogue_page", { pageId, name }),
+  deletePage: (pageId: string) =>
+    invoke<void>("delete_catalogue_page", { pageId }),
   createColumn: (pageId: string, { name, color }: NewCatalogueColumn) =>
     invoke<void>("create_catalogue_column", { pageId, name, color }),
   move: (id: string, sectionId: string, beforeId: string | null) =>

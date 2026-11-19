@@ -412,6 +412,20 @@ export function useAppModel() {
     if (saved) resetPageTools();
     return saved;
   }
+  async function renameCataloguePage(id: string, name: string) {
+    return act(async () => {
+      await flushSettings();
+      await catalogue.renamePage(id, name);
+    });
+  }
+  async function deleteCataloguePage(id: string) {
+    const saved = await act(async () => {
+      await flushSettings();
+      await catalogue.deletePage(id);
+    });
+    if (saved) resetPageTools();
+    return saved;
+  }
   const activeCataloguePageId = currentCatalogue.active.id;
   async function addCatalogueColumn(column: NewCatalogueColumn) {
     const saved = await act(async () => {
@@ -458,6 +472,8 @@ export function useAppModel() {
     currentCatalogue,
     switchCataloguePage,
     createCataloguePage,
+    renameCataloguePage,
+    deleteCataloguePage,
     addCatalogueColumn,
     setProfileId,
     keepNotes,

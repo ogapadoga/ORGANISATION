@@ -308,9 +308,19 @@
   color: var(--v2-ink);
   background: var(--v2-panel);
 }
+/* A drawn chevron centres on the label; the text glyph sat on the baseline. */
 .v2-tool-menu summary::after {
-  content: "⌄";
-  margin-left: 9px;
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-left: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.v2-tool-menu[open] summary::after {
+  transform: translateY(1px) rotate(225deg);
 }
 .v2-tool-popover {
   position: absolute;

@@ -10,17 +10,25 @@ import { Icon } from "./Icon";
 export function CataloguePageTabs({
   pages,
   active,
+  activePortraitCount = 0,
   onSwitch,
   onCreate,
+  onRename,
+  onDelete,
   onAddColumn,
 }: {
   pages: CataloguePageInfo[];
   active: string;
+  activePortraitCount?: number;
   onSwitch: (id: string) => Promise<void>;
   onCreate: (name: string, columns: NewCatalogueColumn[]) => Promise<boolean>;
+  onRename?: (id: string, name: string) => Promise<boolean>;
+  onDelete?: (id: string) => Promise<boolean>;
   onAddColumn: (column: NewCatalogueColumn) => Promise<boolean>;
 }) {
   const [adding, setAdding] = useState<"page" | "column" | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [columns, setColumns] = useState<
     (NewCatalogueColumn & { key: string })[]
   >([]);
@@ -33,6 +41,8 @@ export function CataloguePageTabs({
   }
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const activePage = pages.find((page) => page.id === active);
+  const canDelete = active !== "main" && activePortraitCount === 0;
   async function switchPage(id: string) {
     if (busy || id === active) return;
     setBusy(true);
@@ -62,6 +72,24 @@ export function CataloguePageTabs({
           ? await onCreate(name.trim(), payload)
           : await onAddColumn(payload[0]);
       if (saved) setAdding(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function rename() {
+    if (busy || !onRename || !name.trim()) return;
+    setBusy(true);
+    try {
+      if (await onRename(active, name.trim())) setEditing(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    if (busy || !onDelete || !canDelete) return;
+    setBusy(true);
+    try {
+      if (await onDelete(active)) setEditing(false);
     } finally {
       setBusy(false);
     }
@@ -113,7 +141,101 @@ export function CataloguePageTabs({
           <Icon name="plus" size={16} />
           Add colour column
         </button>
+        {onRename && activePage && (
+          <button
+            type="button"
+            disabled={busy}
+            title={`Rename or delete “${activePage.name}”`}
+            onClick={() => {
+              setName(activePage.name);
+              setConfirmDelete(false);
+              setEditing(true);
+            }}
+          >
+            <Icon name="settings" size={16} />
+            Page settings
+          </button>
+        )}
       </nav>
+      {editing && activePage && (
+        <Modal
+          title="Page settings"
+          onClose={() => {
+            if (!busy) setEditing(false);
+          }}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void rename();
+            }}
+          >
+            <label>
+              Page name
+              <input
+                data-autofocus
+                required
+                maxLength={60}
+                value={name}
+                disabled={busy}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </label>
+            {onDelete && active !== "main" && (
+              <div className="catalogue-page-delete" role="group">
+                {activePortraitCount > 0 ? (
+                  <p>
+                    To delete this page, first move or delete its{" "}
+                    {activePortraitCount}{" "}
+                    {activePortraitCount === 1 ? "portrait" : "portraits"}.
+                  </p>
+                ) : confirmDelete ? (
+                  <p role="alert">
+                    Delete “{activePage.name}” and its empty colour columns?
+                    Ctrl+Z undoes this.
+                  </p>
+                ) : null}
+                {confirmDelete && canDelete ? (
+                  <button
+                    type="button"
+                    className="v2-danger"
+                    disabled={busy}
+                    onClick={() => void remove()}
+                  >
+                    Confirm delete
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="v2-danger"
+                    disabled={busy || !canDelete}
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    Delete page
+                  </button>
+                )}
+              </div>
+            )}
+            <div className="dialog-footer">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setEditing(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={
+                  busy || !name.trim() || name.trim() === activePage.name
+                }
+              >
+                Save name
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {adding && (
         <Modal
           title={adding === "page" ? "New catalogue page" : "Add colour column"}
