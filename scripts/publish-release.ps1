@@ -19,12 +19,14 @@ $collector = 'C:\personal-launcher\Publish-Release.ps1'
 if (!(Test-Path -LiteralPath $collector -PathType Leaf)) {
     $collector = Join-Path $env:USERPROFILE 'personal-launcher/Publish-Release.ps1'
 }
-$publishArgs = @('-App', 'ORGANISATION V3', '-Source', $executable, '-Sha256', $hash)
+$handoff = [DateTimeOffset]::UtcNow.ToString('o')
+$publishArgs = @('-App', 'ORGANISATION V3', '-Source', $executable, '-Sha256', $hash, '-HandoffUtc', $handoff)
 if ($Installer) { $publishArgs += @('-Installer', $Installer) }
 & pwsh -NoProfile -File $collector @publishArgs
-if ($LASTEXITCODE -ne 0) {
+# The collector already prints its hash-pinned retry on a temporary deferral.
+if ($LASTEXITCODE -notin @(0, 75)) {
     Write-Warning 'Build succeeded; Personal Launcher update pending.'
-    $command = 'pwsh -NoProfile -File "{0}" -App "ORGANISATION V3" -Source "{1}" -Sha256 {2}' -f $collector, $executable, $hash
+    $command = 'pwsh -NoProfile -File "{0}" -App "ORGANISATION V3" -Source "{1}" -Sha256 {2} -HandoffUtc "{3}"' -f $collector, $executable, $hash, $handoff
     if ($Installer) { $command += ' -Installer "{0}"' -f $Installer }
     Write-Host "Retry: $command"
 }

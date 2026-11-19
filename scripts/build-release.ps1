@@ -1,6 +1,9 @@
 param([switch]$Desktop, [switch]$SkipLauncher)
 
 $ErrorActionPreference = 'Stop'
+if ($args | Where-Object { $_ -cnotin @('--', '--locked') }) {
+    throw 'Use npm run tauri build for custom arguments. Use -SkipLauncher for a local release build.'
+}
 $workspace = Split-Path -Parent $PSScriptRoot
 $artifacts = Join-Path $workspace 'artifacts'
 $standard = Join-Path $workspace 'src-tauri/target'
@@ -28,7 +31,7 @@ try {
     $env:CARGO_TARGET_DIR = $target
     if (!$env:CARGO_BUILD_BUILD_DIR -and $target -ne $standard) { $env:CARGO_BUILD_BUILD_DIR = $standard }
     $cli = Join-Path $workspace 'node_modules/@tauri-apps/cli/tauri.js'
-    $bundleArgs = if ($Desktop) { @('--bundles', 'nsis') } else { @('--no-bundle') }
+    $bundleArgs = @(if ($Desktop) { @('--bundles', 'nsis') } else { '--no-bundle' })
     & node $cli build @bundleArgs -- --locked
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if ($SkipLauncher -or $target -notin @($standard, $sideBySide) -or

@@ -18,7 +18,7 @@ npm run build:portable -- -SkipLauncher
 & '.\Launch ORGANISATION V3.cmd'
 ```
 
-Run `npm run build:portable` to build a Windows release and refresh the Personal Launcher. Run `npm run build:desktop` to build and collect the Windows release and its NSIS installer. Both export only after Tauri reports success. Use `-SkipLauncher` after npm's `--` for a disposable verification build. The test shortcut in this checkout still opens an isolated profile.
+Run `npm run build:portable` to build a Windows release and refresh the Personal Launcher. Run `npm run build:desktop` to build and collect the Windows release and its NSIS installer. Both commands pass `--locked` to Cargo and export only after Tauri reports success. Use `-SkipLauncher` after npm's `--` for a disposable verification build. The test shortcut in this checkout opens an isolated profile.
 
 If the Personal Launcher reports a pending update, close ORGANISATION V3 and run:
 
