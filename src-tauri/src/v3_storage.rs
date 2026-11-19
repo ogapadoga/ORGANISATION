@@ -77,6 +77,38 @@ pub fn validate_catalogue(root: &Path, default: &Path) -> Result<(), String> {
     }
 }
 
+/// The owner deployment keeps replaceable program files in ORGANISATIONV3/Current.
+/// Its sibling Data directory must already contain the migrated library.
+fn deployed_library(executable: &Path) -> Result<Option<PathBuf>, String> {
+    let Some(current) = executable.parent() else {
+        return Ok(None);
+    };
+    let Some(base) = current.parent() else {
+        return Ok(None);
+    };
+    let named = |path: &Path, name: &str| {
+        path.file_name()
+            .and_then(|part| part.to_str())
+            .is_some_and(|part| part.eq_ignore_ascii_case(name))
+    };
+    if !named(current, "Current") || !named(base, "ORGANISATIONV3") {
+        return Ok(None);
+    }
+    let library = base.join("Data").join("com.local.organisation.v3");
+    let database = library.join("catalogue.sqlite3");
+    absolute_plain(&database)?;
+    if !database.is_file()
+        && crate::restore_recovery::kind(&library.join(crate::restore_recovery::JOURNAL), false)?
+            .is_none()
+    {
+        return Err(format!(
+            "The owner catalogue is unavailable at {}.",
+            library.display()
+        ));
+    }
+    Ok(Some(library))
+}
+
 /// Validate the storage boundary before the catalogue creates a window.
 pub fn prepare_context(config: &mut Config) -> Result<(), String> {
     std::env::remove_var("WEBVIEW2_USER_DATA_FOLDER");
@@ -94,6 +126,16 @@ pub fn prepare_context(config: &mut Config) -> Result<(), String> {
         config.app.app_directories_override = Some(AppDirectoriesOverride::Root(root.clone()));
     } else if cfg!(debug_assertions) && !cfg!(feature = "stress-test") {
         return Err("Development requires an isolated V3 profile. Use npm run dev:desktop.".into());
+    } else if !cfg!(any(
+        debug_assertions,
+        feature = "stress-test",
+        feature = "laptop"
+    )) {
+        if let Some(library) =
+            deployed_library(&std::env::current_exe().map_err(|e| e.to_string())?)?
+        {
+            config.app.app_directories_override = Some(AppDirectoriesOverride::Root(library));
+        }
     }
     Ok(())
 }
@@ -101,6 +143,22 @@ pub fn prepare_context(config: &mut Config) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn deployed_release_requires_its_sibling_catalogue() {
+        let temp = tempfile::tempdir().unwrap();
+        let base = temp.path().join("ORGANISATIONV3");
+        let exe = base.join("Current").join("organisation-v3.exe");
+        assert!(deployed_library(&exe).is_err());
+        let library = base.join("Data").join("com.local.organisation.v3");
+        std::fs::create_dir_all(&library).unwrap();
+        std::fs::write(library.join("catalogue.sqlite3"), b"fixture").unwrap();
+        assert_eq!(deployed_library(&exe).unwrap(), Some(library));
+        assert_eq!(
+            deployed_library(&temp.path().join("Current").join("organisation-v3.exe")).unwrap(),
+            None
+        );
+    }
 
     #[test]
     fn rejects_v1_external_and_traversal_before_creating_files() {

@@ -26,7 +26,9 @@ If the Personal Launcher reports a pending update, close ORGANISATION V3 and run
 pwsh -NoProfile -File "C:\personal-launcher\Publish-Release.ps1" -App "ORGANISATION V3" -Retry
 ```
 
-Use the retry command printed by the build if the collector could not save a pending package. The app's normal library is in LocalAppData. The collector keeps earlier runnable copies in `Apps\ORGANISATION V3\Previous`.
+Use the retry command printed by the build if the collector could not save a pending package.
+
+On the owner's Windows PC, **Personal Launcher → ORGANISATION V3** runs `F:\Main Programs\ORGANISATIONV3\Current\organisation-v3.exe`. This deployment reads and writes its catalogue, thumbnails, managed backups and WebView profile in the sibling `Data\com.local.organisation.v3` directory. Keep `Current` and `Data` together. Release builds update `Current` on F: and keep previous program versions under `Previous`. The source checkout and disposable test profiles are on C:. The original LocalAppData catalogue is a migration recovery copy. Other ordinary installations outside this layout still use their own LocalAppData profile.
 
 Double-click **ORGANISATION V3** in the project folder for the pink two-hearts launcher. The shortcut runs `Launch ORGANISATION V3.cmd` and opens the disposable profile at `test-data\smoke\com.local.organisation.v3`. The icon artwork is in `design/launcher-pink-hearts.png`.
 
