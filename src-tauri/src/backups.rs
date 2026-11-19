@@ -286,7 +286,20 @@ fn extract(path: &Path, stage: &Path) -> DbResult<BackupManifest> {
         return Err("A legacy record count does not match the backup manifest.".into());
     }
     // Upgrade only the extracted copy, so older backups remain importable.
-    drop(Repository::open(&stage.join("catalogue.sqlite3"))?);
+    let staged = Repository::open(&stage.join("catalogue.sqlite3"))?;
+    let broken: bool = staged
+        .conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM pragma_foreign_key_check)",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|e| io_error("Unable to verify catalogue relationships", e))?;
+    if broken {
+        return Err(
+            "The backup catalogue has missing related records. Choose another backup.".into(),
+        );
+    }
     Ok(manifest)
 }
 

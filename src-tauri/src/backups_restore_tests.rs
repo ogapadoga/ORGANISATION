@@ -38,6 +38,27 @@ fn add(state: &AppState, name: &str) -> String {
         .unwrap()
 }
 #[test]
+fn restore_rejects_a_checksummed_catalogue_with_a_missing_parent() {
+    let dir = fixture();
+    let path = dir.path().join("fixture.sqlite3");
+    let repo = Repository::open(&path).unwrap();
+    repo.conn.execute_batch("PRAGMA foreign_keys=OFF; INSERT INTO portrait_reviews(portrait_id,rating,decision) VALUES('missing-person',4,'pick'); PRAGMA wal_checkpoint(TRUNCATE);").unwrap();
+    assert_eq!(
+        repo.conn
+            .query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        "ok"
+    );
+    drop(repo);
+    let archive = dir.path().join("fixture.organisation-backup");
+    write_archive(dir.path(), &path, &archive, "manual", 0).unwrap();
+    validate(&archive, true).unwrap();
+    assert!(extract(&archive, &dir.path().join("staged"))
+        .unwrap_err()
+        .contains("missing related records"));
+}
+
+#[test]
 fn real_replace_round_trip_reopens_and_retains_previous_matching_pair() {
     let dir = fixture();
     let source = state(&dir.path().join("source"));
