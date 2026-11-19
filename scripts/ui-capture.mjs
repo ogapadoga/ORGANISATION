@@ -113,3 +113,4 @@ console.log(
   `${report.screenshots.length} screenshots, ${report.errors.length} page errors`,
 );
 console.log("Output: " + session.output);
+if (report.errors.length) process.exitCode = 1;
