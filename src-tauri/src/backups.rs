@@ -416,7 +416,7 @@ fn replace_restore(
     state: &AppState,
     stage: &Path,
     owner: &crate::library_lock::LibraryLock,
-) -> DbResult<()> {
+) -> DbResult<BackupSummary> {
     owner.require(&state.root)?;
     let _files = crate::library_lock::exclusive()?;
     let drafts = state
@@ -439,6 +439,7 @@ fn replace_restore(
     if busy != 0 {
         return Err("The library is in use. Close other readers before restoring.".into());
     }
+    let safety = create_safety_backup(repo, &state.root)?;
     drop(std::mem::replace(
         &mut *guard,
         Err("Restore in progress; restart to recover if interrupted.".into()),
@@ -467,7 +468,7 @@ fn replace_restore(
     // A partial/malformed marker is never guessed into a rollback or commit.
     *guard = crate::restore_recovery::startup(&state.root, owner);
     match (result, guard.as_ref()) {
-        (Ok(()), Ok(_)) => Ok(()),
+        (Ok(()), Ok(_)) => Ok(safety),
         (Err(e), Ok(_)) => Err(format!(
             "Restore reported an error; saved files were retained and the library was reopened after recovery. Review the loaded library before retrying. {e}"
         )),
@@ -506,30 +507,27 @@ pub async fn restore_backup(
         let stage = temp_dir(&state.root, "restore")?;
         let result = (|| {
             extract(Path::new(&path), &stage)?;
-            let safety = create_internal(&state, "safety")?;
-            // Retain the read barrier for Merge/arrangement; Replace takes the writer.
-            let files = if mode == "replace" {
-                drop(files);
-                None
-            } else {
-                Some(files)
-            };
-            let _files = files;
+            drop(files);
             let mut updated = 0;
-            let (added, skipped, boards) = if mode == "roster" {
-                let counts = roster_transfer::restore(&state, &stage)?;
-                updated = counts.1;
-                (counts.0, 0, 0)
-            } else if mode == "replace" {
+            let (safety, (added, skipped, boards)) = if mode == "replace" {
                 let portraits = database_counts(&stage.join("catalogue.sqlite3"))?.portraits;
-                replace_restore(
+                let safety = replace_restore(
                     &state,
                     &stage,
                     &app.state::<crate::library_lock::LibraryLock>(),
                 )?;
-                (portraits, 0, 0)
+                (safety, (portraits, 0, 0))
             } else {
-                merge_restore(&state, &stage)?
+                let _files = crate::library_lock::exclusive()?;
+                let safety = create_internal(&state, "safety")?;
+                let counts = if mode == "roster" {
+                    let (added, changed) = roster_transfer::restore(&state, &stage)?;
+                    updated = changed;
+                    (added, 0, 0)
+                } else {
+                    merge_restore(&state, &stage)?
+                };
+                (safety, counts)
             };
             Ok(RestoreResult {
                 mode,

@@ -70,12 +70,36 @@ fn real_replace_round_trip_reopens_and_retains_previous_matching_pair() {
     let previous_photo = target
         .with_db(|db| Ok(db.snapshot()?.portraits[0].thumbnail_path.clone().unwrap()))
         .unwrap();
-    let safety = create_internal(&target, "safety").unwrap();
-    validate(Path::new(&safety.path), true).unwrap();
     let owner = crate::library_lock::LibraryLock::acquire(&target.root).unwrap();
     let stage = temp_dir(&target.root, "restore").unwrap();
     extract(Path::new(&archive.path), &stage).unwrap();
-    replace_restore(&target, &stage, &owner).unwrap();
+    target
+        .with_db(|db| {
+            db.conn
+                .execute(
+                    "UPDATE portraits SET notes='last edit before replacement' WHERE id=?1",
+                    [&previous],
+                )
+                .map_err(crate::repository::db_error)?;
+            Ok(())
+        })
+        .unwrap();
+    let safety = replace_restore(&target, &stage, &owner).unwrap();
+    let prior = temp_dir(&target.root, "inspect").unwrap();
+    extract(Path::new(&safety.path), &prior).unwrap();
+    let saved = Connection::open(prior.join("catalogue.sqlite3")).unwrap();
+    assert_eq!(
+        saved
+            .query_row(
+                "SELECT notes FROM portraits WHERE id=?1",
+                [&previous],
+                |r| r.get::<_, String>(0)
+            )
+            .unwrap(),
+        "last edit before replacement"
+    );
+    drop(saved);
+    cleanup_temp(&target.root, &prior);
     target
         .with_db(|db| {
             let snapshot = db.snapshot()?;
