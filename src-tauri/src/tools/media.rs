@@ -258,18 +258,19 @@ pub fn map_recovery_paths(
     if version < 6 {
         return Ok(());
     }
-    let director_rows = {
+    // Keep media reachable from retired workspace records in old catalogues.
+    let legacy_workspace_rows = {
         let mut st = conn
-            .prepare("SELECT key,value_json FROM settings WHERE key LIKE 'director_board:%'")
+            .prepare("SELECT key,value_json FROM settings WHERE key GLOB 'director_board:*'")
             .map_err(db_error)?;
         let rows = st
             .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
             .map_err(db_error)?;
         rows.collect::<Result<Vec<_>, _>>().map_err(db_error)?
     };
-    for (key, raw) in director_rows {
-        let mut value: Value =
-            serde_json::from_str(&raw).map_err(|_| "Invalid Director's Desk media.")?;
+    for (key, raw) in legacy_workspace_rows {
+        let mut value: Value = serde_json::from_str(&raw)
+            .map_err(|_| "Invalid media reference in legacy workspace data.")?;
         map_paths(&mut value, &mut transform)?;
         conn.execute(
             "UPDATE settings SET value_json=?2 WHERE key=?1",
@@ -383,16 +384,16 @@ pub fn recovery_paths(conn: &Connection) -> DbResult<Vec<String>> {
         Ok(())
     }
     let mut paths = HashSet::new();
-    let mut director = conn
-        .prepare("SELECT value_json FROM settings WHERE key LIKE 'director_board:%'")
+    let mut legacy_workspace = conn
+        .prepare("SELECT value_json FROM settings WHERE key GLOB 'director_board:*'")
         .map_err(db_error)?;
-    for raw in director
+    for raw in legacy_workspace
         .query_map([], |r| r.get::<_, String>(0))
         .map_err(db_error)?
     {
         collect(
             &serde_json::from_str(&raw.map_err(db_error)?)
-                .map_err(|_| "Invalid Director's Desk media.")?,
+                .map_err(|_| "Invalid media reference in legacy workspace data.")?,
             &mut paths,
         )?;
     }

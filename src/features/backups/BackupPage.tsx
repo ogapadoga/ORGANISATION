@@ -264,9 +264,9 @@ export function BackupPage({
                   <div className="backup-copy">
                     <h3>{date(item.createdAt)}</h3>
                     <p>
-                      {item.portraitCount} portraits · {item.feedbackCount}{" "}
-                      notes · {item.imageCount} photos ·{" "}
-                      {item.linkedFolderCount} folder links · {size(item.size)}
+                      {item.portraitCount} portraits · {item.imageCount} photos
+                      · {item.linkedFolderCount} folder links ·{" "}
+                      {size(item.size)}
                     </p>
                     <small>
                       {item.kind === "safety"
@@ -326,8 +326,7 @@ export function BackupPage({
                 <br />
                 Names, notes, portrait order, collections and themes,
                 app-managed photos and crops, Boards, appearance, and exact
-                linked-folder paths. Feedback notes, including their categories
-                and archive, are included.
+                linked-folder paths.
               </p>
               <p>
                 <strong>Folder links</strong>
@@ -400,10 +399,6 @@ export function BackupPage({
                 <dt>Size</dt>
                 <dd>{size(selected.size)}</dd>
               </div>
-              <div>
-                <dt>Feedback notes</dt>
-                <dd>{selected.feedbackCount}</dd>
-              </div>
             </dl>
             {selected.missingManagedFiles > 0 && (
               <p className="error">
@@ -453,10 +448,10 @@ export function BackupPage({
                   />{" "}
                   Merge missing items{" "}
                   <small>
-                    Add portraits, Boards and Feedback notes whose IDs are not
-                    already here. Current settings stay in place. Portraits keep
-                    matching categories; if a category was deleted, its imported
-                    portraits go into the first remaining category.
+                    Add portraits, Boards and Notes with new IDs. Current
+                    settings stay in place. Portraits keep matching categories;
+                    if a category was deleted, its imported portraits go into
+                    the first remaining category.
                   </small>
                 </label>
               )}
@@ -570,12 +565,6 @@ export function BackupPage({
           <p>
             A safety backup of the previous catalogue was created automatically.
           </p>
-          {result.mode !== "roster" && (
-            <p>
-              {result.feedbackAdded} Feedback notes{" "}
-              {result.mode === "replace" ? "restored" : "added"}.
-            </p>
-          )}
           <div className="dialog-footer">
             <button className="primary" onClick={() => setResult(null)}>
               Done

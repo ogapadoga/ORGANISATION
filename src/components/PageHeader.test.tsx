@@ -44,7 +44,6 @@ it("keeps collapsed rail destinations named, distinct and actionable", () => {
       onTags={vi.fn()}
       onStudio={vi.fn()}
       onNotes={vi.fn()}
-      onDirector={vi.fn()}
       onSettings={vi.fn()}
       onCommands={vi.fn()}
       theme="dark"
@@ -53,10 +52,10 @@ it("keeps collapsed rail destinations named, distinct and actionable", () => {
   );
   const nav = screen.getByRole("navigation", { name: "Workspace navigation" });
   const buttons = within(nav).getAllByRole("button");
-  expect(buttons).toHaveLength(10);
+  expect(buttons).toHaveLength(8);
   expect(
     new Set(buttons.map((b) => b.querySelector("svg")?.innerHTML)).size,
-  ).toBe(10);
+  ).toBe(8);
   for (const b of buttons) expect(b.title).toBe(b.getAttribute("aria-label"));
   fireEvent.click(screen.getByRole("button", { name: "Boards" }));
   expect(navigate).toHaveBeenCalledWith("boards");
@@ -72,9 +71,7 @@ it("provides decorative 24px SVGs for every requested action", () => {
     "collections",
     "boards",
     "studio",
-    "desk",
     "notes",
-    "feedback",
     "backup",
     "appearance",
     "settings",

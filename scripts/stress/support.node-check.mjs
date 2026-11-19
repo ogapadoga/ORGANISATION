@@ -202,7 +202,7 @@ test("restart fingerprint catches lost names, photos, positions, board content a
   };
   const original = stableState(
     data,
-    [{ document: { id: "board", nodes: [{ x: 2 }] } }],
+    [{ id: "board", notes: "Keep this board" }],
     [{ id: "note", body: "Keep" }],
   );
   for (const patch of [
@@ -213,7 +213,7 @@ test("restart fingerprint catches lost names, photos, positions, board content a
     assert.notEqual(
       stableState(
         { ...data, portraits: [{ ...data.portraits[0], ...patch }] },
-        [{ document: { id: "board", nodes: [{ x: 2 }] } }],
+        [{ id: "board", notes: "Keep this board" }],
         [{ id: "note", body: "Keep" }],
       ),
       original,
@@ -221,7 +221,7 @@ test("restart fingerprint catches lost names, photos, positions, board content a
   assert.notEqual(
     stableState(
       data,
-      [{ document: { id: "board", nodes: [{ x: 3 }] } }],
+      [{ id: "board", notes: "Changed board" }],
       [{ id: "note", body: "Keep" }],
     ),
     original,
@@ -229,7 +229,7 @@ test("restart fingerprint catches lost names, photos, positions, board content a
   assert.notEqual(
     stableState(
       data,
-      [{ document: { id: "board", nodes: [{ x: 2 }] } }],
+      [{ id: "board", notes: "Keep this board" }],
       [{ id: "note", body: "Lost" }],
     ),
     original,

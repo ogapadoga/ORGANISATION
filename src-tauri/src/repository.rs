@@ -299,7 +299,7 @@ impl Repository {
         }
         let mut settings = self
             .conn
-            .prepare("SELECT key,value_json FROM settings")
+            .prepare("SELECT key,value_json FROM settings WHERE key NOT GLOB 'director_board:*'")
             .map_err(db_error)?;
         let settings = settings
             .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))

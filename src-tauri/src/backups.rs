@@ -2,6 +2,7 @@
 //! and native commands. Container parsing and portable SQL transformations are
 //! separated below; the existing restore/lock order remains here.
 mod archive;
+mod legacy_workspace;
 mod merge;
 pub(crate) mod mirror;
 mod portable_database;
@@ -48,7 +49,6 @@ pub struct BackupSummary {
     portrait_count: i64,
     board_count: i64,
     tag_count: i64,
-    feedback_count: i64,
     linked_folder_count: i64,
     image_count: usize,
     missing_managed_files: usize,
@@ -65,7 +65,6 @@ pub struct RestoreResult {
     portraits_skipped: i64,
     portraits_updated: i64,
     boards_added: i64,
-    feedback_added: i64,
 }
 
 fn now() -> u64 {
@@ -238,7 +237,6 @@ fn summary(path: &Path, integrity: &str) -> DbResult<BackupSummary> {
         portrait_count: m.portrait_count,
         board_count: m.board_count,
         tag_count: m.tag_count,
-        feedback_count: m.feedback_count,
         linked_folder_count: m.linked_folder_count,
         image_count: m.image_count,
         missing_managed_files: m.missing_managed_files,
@@ -285,7 +283,7 @@ fn extract(path: &Path, stage: &Path) -> DbResult<BackupManifest> {
         return Err("The backup record counts do not match its manifest.".into());
     }
     if feedback_count(&stage.join("catalogue.sqlite3"))? != manifest.feedback_count {
-        return Err("The backup feedback count does not match its manifest.".into());
+        return Err("A legacy record count does not match the backup manifest.".into());
     }
     // Upgrade only the extracted copy, so older backups remain importable.
     drop(Repository::open(&stage.join("catalogue.sqlite3"))?);
@@ -505,19 +503,18 @@ pub async fn restore_backup(
             };
             let _files = files;
             let mut updated = 0;
-            let (added, skipped, boards, feedback) = if mode == "roster" {
+            let (added, skipped, boards) = if mode == "roster" {
                 let counts = roster_transfer::restore(&state, &stage)?;
                 updated = counts.1;
-                (counts.0, 0, 0, 0)
+                (counts.0, 0, 0)
             } else if mode == "replace" {
                 let portraits = database_counts(&stage.join("catalogue.sqlite3"))?.portraits;
-                let feedback = feedback_count(&stage.join("catalogue.sqlite3"))?;
                 replace_restore(
                     &state,
                     &stage,
                     &app.state::<crate::library_lock::LibraryLock>(),
                 )?;
-                (portraits, 0, 0, feedback)
+                (portraits, 0, 0)
             } else {
                 merge_restore(&state, &stage)?
             };
@@ -528,7 +525,6 @@ pub async fn restore_backup(
                 portraits_skipped: skipped,
                 portraits_updated: updated,
                 boards_added: boards,
-                feedback_added: feedback,
             })
         })();
         cleanup_temp(&state.root, &stage);

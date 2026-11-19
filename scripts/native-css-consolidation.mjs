@@ -40,7 +40,7 @@ try {
       await page.getByRole("switch", { name: "Dark mode" }).click();
     const result = await page.evaluate(() => {
       const host = document.createElement("div");
-      host.innerHTML = `<div class="keep-notes-page"><div class="note-color-rose"></div><div class="note-color-blue"></div></div><dialog open><form><label class="tag-check"><input type="checkbox">Pinned</label><label class="checkbox"><input type="checkbox">Confirm</label></form></dialog><div class="director-desk"><div class="desk-object"><button class="desk-folder">Folder</button></div><button class="desk-edge-label">Label</button></div>`;
+      host.innerHTML = `<div class="keep-notes-page"><div class="note-color-rose"></div><div class="note-color-blue"></div></div><dialog open><form><label class="tag-check"><input type="checkbox">Pinned</label><label class="checkbox"><input type="checkbox">Confirm</label></form></dialog>`;
       host.style.cssText = "position:fixed;left:-10000px;top:0";
       document.querySelector(".appearance-root").append(host);
       const css = (selector) => getComputedStyle(host.querySelector(selector));
@@ -49,8 +49,6 @@ try {
         blue: css(".note-color-blue").backgroundColor,
         tagCheck: css(".tag-check").flexDirection,
         checkbox: css(".checkbox").flexDirection,
-        folderPadding: css(".desk-folder").padding,
-        label: css(".desk-edge-label").backgroundColor,
       };
       host.remove();
       return values;
@@ -59,13 +57,8 @@ try {
     assert.equal(result.blue, "rgb(220, 232, 243)");
     assert.equal(result.tagCheck, "row");
     assert.equal(result.checkbox, "row");
-    assert.equal(result.folderPadding, "3px 6px");
-    assert.equal(
-      result.label,
-      theme === "dark" ? "rgb(44, 44, 44)" : "rgb(255, 255, 255)",
-    );
     report.checks.push(
-      `${theme}: saved note palettes, checkbox rows, Director labels and folder controls preserved without important`,
+      `${theme}: saved note palettes, and checkbox rows preserved without important`,
     );
   }
   assert.deepEqual(report.errors, []);

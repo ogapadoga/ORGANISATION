@@ -15,9 +15,7 @@ export function Icon({
     | "collections"
     | "boards"
     | "studio"
-    | "desk"
     | "notes"
-    | "feedback"
     | "backup"
     | "appearance"
     | "undo"
@@ -54,11 +52,9 @@ export function Icon({
       {name === "collections" && <path d="M3 7h18v14H3z M6 3h12v4 M8 11h8" />}
       {name === "boards" && <path d="M3 4h18v16H3z M8 4v16 M8 10h13" />}
       {name === "studio" && <path d="M4 20h16 M6 16l6-12 6 12z M9 16h6" />}
-      {name === "desk" && <path d="M3 10h18v4H3z M5 14v7 M19 14v7 M7 3h10v7" />}
       {name === "notes" && (
         <path d="M5 3h14v14l-4 4H5z M9 7h6 M9 11h6 M15 17v4" />
       )}
-      {name === "feedback" && <path d="M3 4h18v13H8l-5 4z M7 8h10 M7 12h6" />}
       {name === "backup" && (
         <path d="M4 8h16v13H4z M3 3h18v5H3z M9 12h6 M12 12v5" />
       )}

@@ -17,7 +17,7 @@ fn restored_media_path(path: Option<String>, path_map: &HashMap<String, String>)
             .or_else(|| Path::new(&value).is_absolute().then_some(value))
     })
 }
-pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64, i64, i64)> {
+pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64, i64)> {
     let source_path = stage.join("catalogue.sqlite3");
     let source = Connection::open(&source_path)
         .map_err(|e| io_error("Unable to open the backup catalogue", e))?;
@@ -58,7 +58,6 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
         merge_crops(&source, &tx, &path_map, &portraits.added_ids)?;
         merge_memberships(&source, &tx, &tag_map, &portraits.added_ids)?;
         let boards = merge_boards(&source, &tx, &path_map)?;
-        let feedback = crate::feedback::merge_notes(&source, &tx)?;
         let field_map = crate::tools::merge_workspace(
             &source,
             &tx,
@@ -77,10 +76,10 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
             &field_map,
         )?;
         crate::keep_notes::merge(&source, &tx)?;
-        crate::director::merge(&source, &tx, &path_map)?;
+        super::legacy_workspace::merge(&source, &tx, &path_map)?;
         tx.commit()
             .map_err(|error| io_error("Unable to finish the merge", error))?;
-        Ok((portraits.added, portraits.skipped, boards, feedback))
+        Ok((portraits.added, portraits.skipped, boards))
     });
     if result.is_err() {
         for path in copied_media {

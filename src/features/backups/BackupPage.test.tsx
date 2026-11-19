@@ -28,7 +28,6 @@ const summary: BackupSummary = {
   portraitCount: 3,
   boardCount: 0,
   tagCount: 0,
-  feedbackCount: 0,
   linkedFolderCount: 1,
   imageCount: 3,
   missingManagedFiles: 0,
@@ -106,7 +105,6 @@ it("previews targeted arrangement import and waits for acknowledgement before ap
     portraitsUpdated: 2,
     portraitsSkipped: 0,
     boardsAdded: 0,
-    feedbackAdded: 0,
   });
   const before = vi.fn(async () => undefined),
     reload = vi.fn(async () => undefined);

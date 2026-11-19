@@ -97,15 +97,13 @@ try {
           "Collections",
           "Boards",
           "Studio",
-          "Feedback",
           "Backups & recovery",
           "Appearance",
-          "Director's Desk",
           "Notes",
         ]) {
           await rail
             .getByRole("button", {
-              name: name.startsWith("Director") ? /Director/ : name,
+              name,
               exact: true,
             })
             .click();
@@ -117,8 +115,7 @@ try {
                 `${prefix}-${name.replace(/[^a-z]/gi, "-")}.png`,
               ),
             });
-          if (name === "Notes" || name === "Director's Desk")
-            await page.keyboard.press("Escape");
+          if (name === "Notes") await page.keyboard.press("Escape");
         }
         await rail
           .getByRole("button", { name: "Catalogue", exact: true })

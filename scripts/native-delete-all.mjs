@@ -132,18 +132,6 @@ try {
     displayTitle: "Keep board",
     thumbnailSource: null,
   });
-  await invoke("save_feedback", {
-    input: {
-      id: null,
-      title: "Keep feedback",
-      body: "Keep feedback notes",
-      category: "next-release",
-      priority: 1,
-      status: "planned",
-      archived: false,
-      revision: 0,
-    },
-  });
   const collection = await invoke("save_tag", {
     input: {
       id: null,
@@ -186,8 +174,7 @@ try {
     )
     .toBe("available");
   const before = await snapshot(),
-    boards = await invoke("load_boards"),
-    feedback = await invoke("load_feedback");
+    boards = await invoke("load_boards");
   const originalA = before.portraits.find((p) => p.id === a.id);
   const managedBytes = await readFile(originalA.thumbnailPath);
   const scoped = targetIds(before, "blush");
@@ -280,7 +267,7 @@ try {
     },
   );
   await check(
-    "Correct password deletes only the selected category's portraits, retains the category/tags/Boards/Feedback, and creates a verified complete safety backup",
+    "Correct password deletes only the selected category's portraits, retains the category, tags and Boards, and creates a verified complete safety backup",
     async () => {
       await mainDelete().click();
       await confirm();
@@ -293,7 +280,6 @@ try {
       assert.deepEqual(after.sections, before.sections);
       assert.deepEqual(after.tags.tags, before.tags.tags);
       assert.deepEqual(await invoke("load_boards"), boards);
-      assert.deepEqual(await invoke("load_feedback"), feedback);
       assert.equal(existsSync(originalA.thumbnailPath), true);
       assert.ok(
         (await invoke("load_catalogue")).workspace.trash.some(
@@ -312,7 +298,6 @@ try {
       assert.equal(verified.integrity, "verified");
       assert.equal(verified.portraitCount, 1000);
       assert.equal(verified.boardCount, 1);
-      assert.equal(verified.feedbackCount, 1);
     },
   );
   await check(
@@ -423,7 +408,6 @@ try {
         ),
       );
       assert.deepEqual(await invoke("load_boards"), boards);
-      assert.deepEqual(await invoke("load_feedback"), feedback);
       await expect(mainDelete()).toBeDisabled();
     },
   );

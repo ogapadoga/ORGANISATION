@@ -147,27 +147,23 @@ try {
         .click();
     },
   );
-  await check(
-    "Notes survive portable backup replace and leave Feedback separate",
-    async () => {
-      const backup = await invoke("create_backup");
-      const saved = (await invoke("load_project_notes"))[0];
-      await invoke("save_project_note", {
-        value: { ...saved, title: "Later edit" },
-      });
-      await invoke("restore_backup", { path: backup.path, mode: "replace" });
-      assert.equal(
-        (await invoke("load_project_notes"))[0].title,
-        "Local Ideas Ω",
-      );
-      assert.equal((await invoke("load_feedback")).length, 0);
-      await page.reload();
-      await open();
-      await expect(
-        page.getByRole("button", { name: "Edit Local Ideas Ω", exact: true }),
-      ).toBeVisible();
-    },
-  );
+  await check("Notes survive portable backup replace", async () => {
+    const backup = await invoke("create_backup");
+    const saved = (await invoke("load_project_notes"))[0];
+    await invoke("save_project_note", {
+      value: { ...saved, title: "Later edit" },
+    });
+    await invoke("restore_backup", { path: backup.path, mode: "replace" });
+    assert.equal(
+      (await invoke("load_project_notes"))[0].title,
+      "Local Ideas Ω",
+    );
+    await page.reload();
+    await open();
+    await expect(
+      page.getByRole("button", { name: "Edit Local Ideas Ω", exact: true }),
+    ).toBeVisible();
+  });
   await check(
     "Dark Mode and compact notes retain readable controls",
     async () => {

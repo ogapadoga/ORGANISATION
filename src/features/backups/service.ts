@@ -14,7 +14,6 @@ export interface BackupSummary {
   portraitCount: number;
   boardCount: number;
   tagCount: number;
-  feedbackCount: number;
   linkedFolderCount: number;
   imageCount: number;
   missingManagedFiles: number;
@@ -28,7 +27,6 @@ export interface RestoreResult {
   portraitsSkipped: number;
   portraitsUpdated?: number;
   boardsAdded: number;
-  feedbackAdded: number;
 }
 const filter = [
   { name: "ORGANISATION backup", extensions: ["organisation-backup"] },

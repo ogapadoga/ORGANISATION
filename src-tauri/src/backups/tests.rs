@@ -85,7 +85,7 @@ fn merge_rolls_back_rows_and_new_media_then_retries_without_overwriting_existing
                 .map_err(crate::repository::db_error)
         })
         .unwrap();
-    assert_eq!(merge_restore(&state, &stage).unwrap(), (1, 1, 1, 0));
+    assert_eq!(merge_restore(&state, &stage).unwrap(), (1, 1, 1));
     state
         .with_db(|db| {
             let snapshot = db.snapshot()?;
@@ -126,7 +126,7 @@ fn merge_rolls_back_rows_and_new_media_then_retries_without_overwriting_existing
 }
 
 #[test]
-fn director_reference_images_and_independent_history_round_trip_to_another_root() {
+fn legacy_workspace_media_round_trips_to_another_root() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("source");
     fs::create_dir_all(root.join("thumbnails")).unwrap();
@@ -135,31 +135,20 @@ fn director_reference_images_and_independent_history_round_trip_to_another_root(
         .join(format!("{}.png", uuid::Uuid::new_v4()));
     fs::write(&path, b"retained Director reference").unwrap();
     let repo = Repository::open(&root.join("catalogue.sqlite3")).unwrap();
-    let image = crate::director::Node {
-        id: uuid::Uuid::new_v4().to_string(),
-        kind: "image".into(),
-        x: -400.,
-        y: 20.,
-        w: 240.,
-        h: 200.,
-        title: "Reference".into(),
-        body: "".into(),
-        color: "#FAE0EE".into(),
-        portrait_id: None,
-        note_id: None,
-        source_path: Some(path.to_string_lossy().into()),
-        group_id: None,
-    };
-    let mut document = crate::director::Document {
-        id: uuid::Uuid::new_v4().to_string(),
-        name: "Portable desk".into(),
-        background: "#F5F1EB".into(),
-        nodes: vec![image],
-        edges: Vec::new(),
-    };
-    crate::director::save(&repo.conn, document.clone(), 0, &root).unwrap();
-    document.nodes.clear();
-    crate::director::save(&repo.conn, document, 1, &root).unwrap();
+    let key = "director_board:legacy";
+    let saved = serde_json::json!({
+        "document":{"id":"legacy","nodes":[]},
+        "undo":[{"nodes":[{"source_path":path}]}],
+        "redo":[],
+        "revision":2,
+    });
+    repo.conn
+        .execute(
+            "INSERT INTO settings VALUES (?1,?2,datetime('now'))",
+            params![key, saved.to_string()],
+        )
+        .unwrap();
+    assert!(!repo.snapshot().unwrap().settings.contains_key(key));
     assert!(crate::tools::recovery_paths(&repo.conn)
         .unwrap()
         .contains(&path.to_string_lossy().into_owned()));
@@ -171,6 +160,26 @@ fn director_reference_images_and_independent_history_round_trip_to_another_root(
     assert_eq!(manifest.image_count, 1);
     let stage = temp.path().join("stage");
     extract(&archive, &stage).unwrap();
+    let merge_root = temp.path().join("merged");
+    fs::create_dir_all(merge_root.join("thumbnails")).unwrap();
+    let merge_db = Repository::open(&merge_root.join("catalogue.sqlite3")).unwrap();
+    let state = AppState {
+        db: std::sync::Mutex::new(Ok(merge_db)),
+        root: merge_root.clone(),
+        crops: Default::default(),
+    };
+    merge_restore(&state, &stage).unwrap();
+    merge_restore(&state, &stage).unwrap();
+    state
+        .with_db(|db| {
+            let paths = crate::tools::recovery_paths(&db.conn)?;
+            assert_eq!(paths.len(), 1);
+            assert!(std::path::Path::new(&paths[0]).starts_with(&merge_root));
+            assert_eq!(fs::read(&paths[0]).unwrap(), b"retained Director reference");
+            assert!(!db.snapshot()?.settings.contains_key(key));
+            Ok(())
+        })
+        .unwrap();
     let destination = temp.path().join("destination");
     fs::create_dir_all(destination.join("thumbnails")).unwrap();
     for item in fs::read_dir(stage.join("media")).unwrap() {
@@ -185,9 +194,16 @@ fn director_reference_images_and_independent_history_round_trip_to_another_root(
     fs::copy(stage.join("catalogue.sqlite3"), &restored).unwrap();
     absolute_database(&restored, &destination).unwrap();
     let db = Repository::open(&restored).unwrap();
-    let loaded = crate::director::load(&db.conn).unwrap();
-    assert!(loaded[0].document.nodes.is_empty());
-    let image = loaded[0].undo[0].nodes[0].source_path.as_ref().unwrap();
+    let raw: String = db
+        .conn
+        .query_row("SELECT value_json FROM settings WHERE key=?1", [key], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    let restored: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    let image = restored["undo"][0]["nodes"][0]["source_path"]
+        .as_str()
+        .unwrap();
     assert!(std::path::Path::new(image).starts_with(&destination));
     assert_eq!(fs::read(image).unwrap(), b"retained Director reference");
 }
@@ -243,7 +259,7 @@ fn merge_after_category_deletion_preserves_existing_and_maps_missing_categories(
             Ok(())
         })
         .unwrap();
-    assert_eq!(merge_restore(&state, &stage).unwrap(), (0, 3, 0, 0));
+    assert_eq!(merge_restore(&state, &stage).unwrap(), (0, 3, 0));
     assert_eq!(
         state
             .with_db(|db| Ok(db.snapshot()?.portraits.len()))
@@ -261,18 +277,10 @@ fn archive_round_trip_is_portable_and_detects_corruption() {
     fs::write(root.join("thumbnails").join("orphan.png"), b"unused").unwrap();
     let db_path = root.join("catalogue.sqlite3");
     let mut repo = Repository::open(&db_path).unwrap();
-    let note = repo
-        .save_feedback_note(crate::feedback::FeedbackInput {
-            id: None,
-            title: "Future feature".into(),
-            body: "Keep my draft Î©".into(),
-            category: "next-release".into(),
-            priority: 3,
-            status: "planned".into(),
-            archived: true,
-            revision: 0,
-        })
-        .unwrap();
+    repo.conn.execute(
+        "INSERT INTO feedback_notes VALUES('legacy-note','Saved draft','Keep draft','ideas',1,'open',0,0,1,'x','x')",
+        [],
+    ).unwrap();
     repo.save_with_thumbnail(
         PortraitInput {
             id: None,
@@ -298,7 +306,10 @@ fn archive_round_trip_is_portable_and_detects_corruption() {
     let extract_to = root.join("extracted");
     extract(&archive, &extract_to).unwrap();
     let conn = Connection::open(extract_to.join("catalogue.sqlite3")).unwrap();
-    assert_eq!(crate::feedback::notes(&conn).unwrap(), vec![note]);
+    assert_eq!(
+        feedback_count(&extract_to.join("catalogue.sqlite3")).unwrap(),
+        1
+    );
     let values: (String, String) = conn
         .query_row(
             "SELECT thumbnail_path,linked_folder_path FROM portraits",
@@ -394,7 +405,7 @@ fn version_four_archives_upgrade_without_changing_original_archive() {
     let stage = root.join("stage");
     extract(&archive, &stage).unwrap();
     let conn = Connection::open(stage.join("catalogue.sqlite3")).unwrap();
-    assert!(crate::feedback::notes(&conn).unwrap().is_empty());
+    assert_eq!(feedback_count(&stage.join("catalogue.sqlite3")).unwrap(), 0);
     assert_eq!(
         conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),

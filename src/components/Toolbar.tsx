@@ -18,7 +18,6 @@ export interface ToolbarProps {
   onAdd: () => void;
   matchCount: number;
   onNotes?: () => void;
-  onDirector?: () => void;
   laptop?: boolean;
   sidebar: {
     width: number;
@@ -58,7 +57,6 @@ export interface ToolbarProps {
   onTags: () => void;
   onRoom: () => void;
   onBackups: () => void;
-  onFeedback: () => void;
   onImportImages: () => void;
   onDeleteAll: () => void;
   deleteAllDisabled: boolean;

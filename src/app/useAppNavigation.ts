@@ -3,7 +3,6 @@ import type { Severity } from "../state/notifications";
 import { userMessage } from "../services/errors";
 import { useEffect, useRef, useState } from "react";
 import { flushPageLeave } from "./pageLeave";
-import { flushFeedback } from "../features/feedback/draft";
 
 export type AppPage =
   | "portraits"
@@ -12,11 +11,9 @@ export type AppPage =
   | "tags"
   | "room"
   | "backups"
-  | "feedback"
   | "tools"
   | "power"
-  | "notes"
-  | "director";
+  | "notes";
 
 interface NavigationOptions {
   laptop: boolean;
@@ -53,7 +50,6 @@ export function useAppNavigation({
     const request = ++navigation.current;
     beforeNavigate();
     void flushPageLeave()
-      .then(flushFeedback)
       .then(flushSettings)
       .then(() => {
         if (request !== navigation.current) return;

@@ -8,11 +8,9 @@
     .customise-page,
     .workspace-page,
     .backup-page,
-    .feedback-page,
     .boards-page,
     .power-page,
-    .keep-notes-page,
-    .director-desk
+    .keep-notes-page
   ) {
   background: var(--app);
   color: var(--ink);
@@ -24,8 +22,6 @@
     .customise-panel,
     .workspace-panel,
     .backup-panel,
-    .feedback-editor,
-    .feedback-card,
     .power-panel,
     .momentum-panel,
     .v2-tool-popover
@@ -42,8 +38,6 @@
     .customise-panel,
     .workspace-panel,
     .backup-panel,
-    .feedback-editor,
-    .feedback-card,
     .power-panel,
     .momentum-panel,
     .v2-tool-popover
@@ -139,8 +133,7 @@
     .add-button,
     .ui-theme-options button[aria-pressed="true"],
     .workspace-tabs button[aria-selected="true"],
-    .power-page nav button[aria-selected="true"],
-    .feedback-tabs button[aria-selected="true"]
+    .power-page nav button[aria-selected="true"]
   ) {
   background: var(--accent);
   border-color: var(--line);
@@ -155,7 +148,6 @@
   :is(
     .editing-mode-toggles,
     .editorial-gallery .search,
-    .feedback-priority,
     .backup-status,
     .backup-kind,
     .backup-automatic,
@@ -240,14 +232,6 @@
 :root .appearance-root .v2-catalogue-bar nav button[aria-pressed="true"] {
   border-bottom-color: var(--line);
 }
-:root .director-desk :is(button, input, textarea) {
-  background-color: var(--panel);
-  border-color: var(--line);
-  color: var(--ink);
-}
-:root .director-desk button[aria-pressed="true"] {
-  background-color: var(--selected);
-}
 
 /* Floating chrome uses the same theme layer as page chrome. */
 :root :is(dialog, .context-menu, .v2-tool-popover, .momentum-panel) {
@@ -257,8 +241,4 @@
   background: var(--danger);
   color: var(--danger-ink);
   border-color: var(--danger);
-}
-:root .appearance-root .director-desk .desk-object .desk-folder {
-  background: var(--content-desk-folder);
-  color: var(--content-desk-ink);
 }

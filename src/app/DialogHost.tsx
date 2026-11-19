@@ -98,7 +98,6 @@ export function DialogHost({
               fieldValues={workspace.data.values}
               destinations={[
                 { name: "Notes", run: () => navigate("notes") },
-                { name: "Director’s Desk", run: () => navigate("director") },
                 { name: "Collections", run: model.openTagsHub },
                 { name: "Appearance", run: () => navigate("customise") },
                 { name: "Catalogue settings", run: openSettings },

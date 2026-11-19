@@ -247,31 +247,20 @@ try {
     await page.screenshot({ path: "evidence/dark-mode-tools.png" });
     await portraits();
   });
-  await check(
-    "Backup, Feedback and Boards retain dark surrounding UI",
-    async () => {
-      await page.getByRole("button", { name: "Backup", exact: true }).click();
-      assert.equal(
-        await css(".backup-panel", "background-color"),
-        "rgb(69, 69, 69)",
-      );
-      await portraits();
-      await page
-        .getByRole("button", { name: "✎ Feedback notes", exact: true })
-        .click();
-      assert.equal(
-        await css(".feedback-page", "background-color"),
-        "rgb(57, 57, 57)",
-      );
-      await portraits();
-      await page.getByRole("button", { name: "Boards", exact: true }).click();
-      assert.equal(
-        await css(".boards-page", "background-color"),
-        "rgb(57, 57, 57)",
-      );
-      await portraits();
-    },
-  );
+  await check("Backup and Boards retain dark surrounding UI", async () => {
+    await page.getByRole("button", { name: "Backup", exact: true }).click();
+    assert.equal(
+      await css(".backup-panel", "background-color"),
+      "rgb(69, 69, 69)",
+    );
+    await portraits();
+    await page.getByRole("button", { name: "Boards", exact: true }).click();
+    assert.equal(
+      await css(".boards-page", "background-color"),
+      "rgb(57, 57, 57)",
+    );
+    await portraits();
+  });
   await check(
     "Room directory and Collections Hub use dark chrome while authored collection themes are preserved",
     async () => {
@@ -287,9 +276,13 @@ try {
           .evaluate((el) => getComputedStyle(el).backgroundColor);
         await doors.first().click();
         assert.equal(await css(".tag-world", "background-color"), bg);
-        await page.getByRole("button", { name: "← Back to Room", exact: true }).click();
+        await page
+          .getByRole("button", { name: "← Back to Room", exact: true })
+          .click();
       }
-      await page.getByRole("button", { name: "Collections", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Collections", exact: true })
+        .click();
       assert.equal(
         await css(".tags-hub", "background-color"),
         "rgb(57, 57, 57)",

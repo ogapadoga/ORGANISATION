@@ -16,9 +16,7 @@ mod demo;
 #[cfg(any(debug_assertions, feature = "stress-test"))]
 mod devtools;
 mod diagnostics;
-mod director;
 mod duplicates;
-mod feedback;
 mod fingerprints;
 mod folders;
 mod history;
@@ -140,11 +138,6 @@ pub fn run() {
             diagnostics::save_diagnostics,
             power::power_load,
             power::project_round_members,
-            director::director_load,
-            director::director_save,
-            director::director_history,
-            director::director_delete,
-            director::director_image,
             power::power_open_link,
             power::power_reference_colour,
             power::power_edit,
@@ -160,13 +153,9 @@ pub fn run() {
             duplicates::find_duplicates,
             contact_sheet::contact_sheet_sources,
             contact_sheet::export_contact_sheet,
-            feedback::load_feedback,
             keep_notes::load_project_notes,
             keep_notes::save_project_note,
             keep_notes::delete_project_note,
-            feedback::save_feedback,
-            feedback::delete_feedback,
-            feedback::move_feedback,
             image_batch::import_portrait_batch,
             image_batch::control_image_import,
             commands::save_portrait,

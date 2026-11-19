@@ -16,7 +16,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
   const {
     setCommandsOpen,
     setKeepNotes,
-    setDirectorOpen,
     setEditingMode,
     zoomTool,
     setZoomTool,
@@ -141,9 +140,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
         }}
         onRoom={() => navigate("room")}
         onBackups={() => navigate("backups")}
-        onFeedback={() => navigate("feedback")}
         onNotes={() => setKeepNotes(true)}
-        onDirector={() => setDirectorOpen(true)}
         onImportImages={() => void pickImages(focus ?? sections[0].id)}
         onDeleteAll={deleteAllInFocus}
         deleteAllDisabled={

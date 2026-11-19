@@ -29,7 +29,6 @@ const first: BackupSummary = {
   portraitCount: 3,
   boardCount: 0,
   tagCount: 0,
-  feedbackCount: 0,
   linkedFolderCount: 0,
   imageCount: 0,
   missingManagedFiles: 0,

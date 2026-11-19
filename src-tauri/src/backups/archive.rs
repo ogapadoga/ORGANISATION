@@ -37,7 +37,7 @@ pub(super) struct BackupManifest {
     pub(super) board_count: i64,
     pub(super) tag_count: i64,
     #[serde(default)]
-    pub(super) feedback_count: i64,
+    pub(super) feedback_count: i64, // Archived metadata for compatibility with older backups.
     pub(super) linked_folder_count: i64,
     pub(super) image_count: usize,
     pub(super) missing_managed_files: usize,

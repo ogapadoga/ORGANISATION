@@ -1,14 +1,7 @@
 import { registerPageLeave } from "./pageLeave";
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, expect, it, vi } from "vitest";
-import { flushFeedback } from "../features/feedback/draft";
+import { expect, it, vi } from "vitest";
 import { useAppNavigation } from "./useAppNavigation";
-
-vi.mock("../features/feedback/draft", () => ({ flushFeedback: vi.fn() }));
-
-beforeEach(() => {
-  vi.mocked(flushFeedback).mockReset().mockResolvedValue(undefined);
-});
 
 function setup(laptop = false) {
   const options = {
@@ -20,13 +13,14 @@ function setup(laptop = false) {
   return { ...renderHook(() => useAppNavigation(options)), options };
 }
 
-it("does not mount a destination until feedback and settings have persisted", async () => {
-  let finishFeedback!: () => void;
+it("does not mount a destination until the current page and settings have persisted", async () => {
+  let finishPage!: () => void;
   let finishSettings!: () => void;
-  vi.mocked(flushFeedback).mockReturnValue(
-    new Promise((resolve) => {
-      finishFeedback = resolve;
-    }),
+  const stop = registerPageLeave(
+    () =>
+      new Promise<void>((resolve) => {
+        finishPage = resolve;
+      }),
   );
   const { result, options } = setup();
   options.flushSettings.mockReturnValue(
@@ -38,28 +32,34 @@ it("does not mount a destination until feedback and settings have persisted", as
   expect(options.beforeNavigate).toHaveBeenCalledOnce();
   expect(options.flushSettings).not.toHaveBeenCalled();
   expect(result.current.page).toBe("portraits");
-  await act(async () => finishFeedback());
+  await act(async () => finishPage());
   expect(options.flushSettings).toHaveBeenCalledOnce();
   expect(result.current.boardsVisited).toBe(false);
   await act(async () => finishSettings());
   expect(result.current.page).toBe("boards");
   expect(result.current.boardsVisited).toBe(true);
+  stop();
 });
 
-it.each(["feedback", "settings"] as const)(
+it.each(["page leave", "settings"] as const)(
   "retains the page after a %s failure and permits a successful retry",
   async (stage) => {
     const { result, options } = setup();
     const failure = new Error("Storage unavailable");
-    if (stage === "feedback")
-      vi.mocked(flushFeedback).mockRejectedValueOnce(failure);
-    else options.flushSettings.mockRejectedValueOnce(failure);
+    const stop =
+      stage === "page leave"
+        ? registerPageLeave(
+            vi.fn(async () => {}).mockRejectedValueOnce(failure),
+          )
+        : undefined;
+    if (!stop) options.flushSettings.mockRejectedValueOnce(failure);
     await act(async () => result.current.navigate("boards"));
     expect(result.current.page).toBe("portraits");
     expect(result.current.boardsVisited).toBe(false);
     expect(options.notify).toHaveBeenCalledWith(failure.message, "error");
     await act(async () => result.current.navigate("boards"));
     expect(result.current.page).toBe("boards");
+    stop?.();
   },
 );
 
@@ -72,11 +72,10 @@ it("refuses desktop destinations before side effects in the laptop edition", asy
     "customise",
     "tools",
     "power",
-    "feedback",
   ] as const)
     act(() => result.current.navigate(page));
   expect(options.beforeNavigate).not.toHaveBeenCalled();
-  expect(flushFeedback).not.toHaveBeenCalled();
+  expect(options.flushSettings).not.toHaveBeenCalled();
   expect(result.current.page).toBe("portraits");
   await act(async () => result.current.navigate("backups"));
   expect(result.current.page).toBe("backups");
@@ -122,25 +121,23 @@ it("does not change the current collection when its navigation save fails", asyn
   expect(result.current.tagPageId).toBeNull();
 });
 
-it.each(["notes", "director"] as const)(
-  "keeps %s mounted until its leave barrier finishes",
-  async (page) => {
-    const { result } = setup();
-    await act(async () => result.current.navigate(page));
-    let release!: () => void;
-    const stop = registerPageLeave(
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
-        }),
-    );
-    act(() => result.current.navigate("boards"));
-    expect(result.current.page).toBe(page);
-    await act(async () => release());
-    expect(result.current.page).toBe("boards");
-    stop();
-  },
-);
+it("keeps Notes mounted until its leave barrier finishes", async () => {
+  const page = "notes";
+  const { result } = setup();
+  await act(async () => result.current.navigate(page));
+  let release!: () => void;
+  const stop = registerPageLeave(
+    () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      }),
+  );
+  act(() => result.current.navigate("boards"));
+  expect(result.current.page).toBe(page);
+  await act(async () => release());
+  expect(result.current.page).toBe("boards");
+  stop();
+});
 it("keeps Notes open after a failed draft flush and retries before leaving", async () => {
   const { result, options } = setup();
   await act(async () => result.current.navigate("notes"));
@@ -149,10 +146,10 @@ it("keeps Notes open after a failed draft flush and retries before leaving", asy
     .mockRejectedValueOnce(new Error("Draft failed"))
     .mockResolvedValue(undefined);
   const stop = registerPageLeave(flush);
-  await act(async () => result.current.navigate("director"));
+  await act(async () => result.current.navigate("boards"));
   expect(result.current.page).toBe("notes");
   expect(options.notify).toHaveBeenCalledWith("Draft failed", "error");
-  await act(async () => result.current.navigate("director"));
-  expect(result.current.page).toBe("director");
+  await act(async () => result.current.navigate("boards"));
+  expect(result.current.page).toBe("boards");
   stop();
 });

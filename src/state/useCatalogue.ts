@@ -6,7 +6,7 @@ import { catalogue, type Snapshot } from "../services/catalogue";
 import { SettingsWriter } from "./settingsWriter";
 import { isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { flushFeedback } from "../features/feedback/draft";
+import { flushKeepNotes } from "../features/keep-notes/draft";
 import {
   flushWorkspaceTasks,
   runWorkspaceTask,
@@ -31,7 +31,7 @@ export function useCatalogue() {
       event.preventDefault();
       try {
         await flushWorkspaceTasks();
-        await flushFeedback();
+        await flushKeepNotes();
         await writer.current!.flush();
         await appWindow.destroy();
       } catch (e) {

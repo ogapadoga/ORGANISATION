@@ -137,11 +137,8 @@ export function useAppModel() {
     notify: setNotice,
   });
   const keepNotes = page === "notes";
-  const directorOpen = page === "director";
   const setKeepNotes = (open: boolean) =>
     navigate(open ? "notes" : "portraits");
-  const setDirectorOpen = (open: boolean) =>
-    navigate(open ? "director" : "portraits");
   const focus =
     !laptop &&
     data?.settings.last_view_mode === "focus" &&
@@ -209,30 +206,21 @@ export function useAppModel() {
     [reload],
   );
   const installation = usePhotoInstallation(
-    !!data &&
-      !directorOpen &&
-      !keepNotes &&
-      ["portraits", "boards", "tags"].includes(page),
+    !!data && !keepNotes && ["portraits", "boards", "tags"].includes(page),
     photoInstalled,
     setNotice,
     editingMode === "photo",
     togglePhotos,
   );
   const naming = useNameEditing(
-    !!data &&
-      !directorOpen &&
-      !keepNotes &&
-      ["portraits", "boards", "tags"].includes(page),
+    !!data && !keepNotes && ["portraits", "boards", "tags"].includes(page),
     editingMode === "names",
     toggleNames,
     photoInstalled,
     setNotice,
   );
   const linking = useFolderLinking(
-    !!data &&
-      !directorOpen &&
-      !keepNotes &&
-      ["portraits", "boards", "tags"].includes(page),
+    !!data && !keepNotes && ["portraits", "boards", "tags"].includes(page),
     editingMode === "folders",
     toggleFolders,
     photoInstalled,
@@ -248,7 +236,7 @@ export function useAppModel() {
     [persist],
   );
   const canvas = usePortraitCanvas({
-    active: page === "portraits" && !!data && !keepNotes && !directorOpen,
+    active: page === "portraits" && !!data && !keepNotes,
     size: currentSize,
     momentum,
     zoomTool,
@@ -320,7 +308,6 @@ export function useAppModel() {
   );
   const profileActivation = useProfileActivation(
     editingMode === null &&
-      !directorOpen &&
       !keepNotes &&
       !zoomTool &&
       !workspace.selection.controller.enabled &&
@@ -459,8 +446,6 @@ export function useAppModel() {
     setProfileId,
     keepNotes,
     setKeepNotes,
-    directorOpen,
-    setDirectorOpen,
     boardPhotoRevision,
     data,
     notice,

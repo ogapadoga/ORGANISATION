@@ -45,7 +45,6 @@ try {
       for (const name of [
         "Appearance",
         "Backups & recovery",
-        "Feedback",
         "Boards",
         "Studio",
       ]) {
@@ -61,10 +60,6 @@ try {
             "visible",
           );
         }
-        if (name === "Feedback")
-          await expect(
-            page.getByRole("region", { name: "Feedback note editor" }),
-          ).toHaveCount(0);
         if (name === "Boards") {
           const mode = page.getByRole("group", { name: "Mode", exact: true });
           await expect(mode).toBeVisible();

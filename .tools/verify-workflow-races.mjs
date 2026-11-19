@@ -148,20 +148,13 @@ try {
   await release();
   await expect(page.locator('.boards-page')).toBeVisible();
   assert.equal((await invoke('load_project_notes')).find(n=>n.title==='Leave barrier '+suffix).body,'Latest text while save is pending');
-  await nav('Notes').click();
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox',{name:'Search commands and portraits'}).fill('Director’s Desk');
+  await page.getByRole('combobox',{name:'Search commands and portraits'}).fill('Notes');
   await page.keyboard.press('Enter');
-  await expect(nav('Director’s Desk')).toHaveAttribute('aria-current','page');
-  await expect(page.getByRole('complementary',{name:'Main navigation'})).toBeVisible();
-  await page.getByLabel('New canvas name').fill('Leave canvas '+suffix);
-  await arm('director_save');await page.getByRole('button',{name:'Create canvas',exact:true}).click();await entered();
-  await nav('Boards').click();await expect(page.locator('.director-desk')).toBeVisible();
-  await release();await expect(page.locator('.boards-page')).toBeVisible();
-  assert.ok((await invoke('director_load')).some(b=>b.document.name==='Leave canvas '+suffix));
-  await nav('Director’s Desk').click();await page.keyboard.press('Escape');
+  await expect(nav('Notes')).toHaveAttribute('aria-current','page');
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('heading',{name:'Portrait catalogue.'})).toBeVisible();
-  await check('Notes and Director shell navigation waits for accepted writes, preserves newer text, and supports palette and Escape');
+  await check('Notes navigation waits for accepted writes, preserves newer text, and supports palette and Escape');
 
   await nav('Backups & recovery').click();
   const previews=page.getByRole('button',{name:'Preview / Restore',exact:true});

@@ -30,7 +30,7 @@ The V2 verification guide and earlier release scripts are retained as historical
 
 `node scripts/native-portrait-dialogs.mjs src-tauri/target/release/organisation-v3.exe` checks profile rating and decision persistence, absence of the old Review photo entry point, portrait form focus and fit, and palette grouping and keyboard focus in both themes at 1520x940 and 1180x720.
 
-`node scripts/native-page-polish.mjs src-tauri/target/release/organisation-v3.exe` checks Appearance and Backups scroll ownership, Feedback editor visibility and Boards mode exclusivity, and captures every Studio tab in both themes at 1520x940 and 1180x720 using a disposable profile.
+`node scripts/native-page-polish.mjs src-tauri/target/release/organisation-v3.exe` checks Appearance and Backups scroll ownership and Boards mode exclusivity, and captures every Studio tab in both themes at 1520x940 and 1180x720 using a disposable profile.
 
 `node scripts/native-notifications.mjs src-tauri/target/release/organisation-v3.exe` simulates a Boards read failure in a disposable native profile, checks persistent plain-language error notification and keyboard dismissal, and captures it in both themes.
 

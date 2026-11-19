@@ -71,6 +71,22 @@ try {
   await expect(page.getByRole('button',{name:'Image Viewer',exact:true})).toHaveCount(0);
   await assert.rejects(()=>invoke('open_image_viewer'),/not found/i);
   await record('Catalogue starts without an Image Viewer entry point or native launch command');
+  await expect(nav('Notes')).toBeVisible();
+  await expect(page.getByRole('button',{name:/Director.s Desk|Feedback/})).toHaveCount(0);
+  for (const command of [
+    'load_feedback','save_feedback','delete_feedback','move_feedback',
+    'director_load','director_save','director_history','director_delete','director_image',
+  ]) await assert.rejects(()=>invoke(command),/not found/i);
+  await page.keyboard.press('Control+k');
+  const palette = page.getByRole('dialog',{name:'Quick search and commands'});
+  await expect(palette).toBeVisible();
+  for (const term of ['Feedback','Director’s Desk']) {
+    await palette.getByRole('combobox').fill(term);
+    await expect(palette.getByRole('option')).toHaveCount(0);
+  }
+  await page.keyboard.press('Escape');
+  await expect(palette).toBeHidden();
+  await record('Retired workspaces have no navigation, search actions or native commands');
   let data=await invoke('load_catalogue');assert.ok(data.portraits.length>=100);const initialCount=data.portraits.length;
   await record('release startup, real SQLite, and bundled demo images',{portraits:data.portraits.length});
   await page.getByRole('button',{name:'Reset view',exact:true}).click();
@@ -100,12 +116,11 @@ try {
   await record('collection assignment and atomic move / Undo / Redo');
   const board=await invoke('save_board',{input:{...inputRecord,id:null,displayName:'V3 verification Board'},thumbnailSource:source,displayTitle:'Reference board'});assert.ok(board);
   const noteId=randomUUID();await invoke('save_project_note',{value:{id:noteId,title:'V3 local note',body:'A persistent note.',items:[],labels:['v3'],color:'lavender',pinned:false,state:'active',position:0,revision:0,updatedAt:0}});
-  await invoke('save_feedback',{input:{id:null,title:'V3 feedback',body:'Workflow review',category:'design',priority:1,status:'open',archived:false,revision:0}});
   const project=randomUUID();await invoke('power_edit',{action:{kind:'project',id:project,name:'V3 shortlist '+attempt,notes:'Disposable project'}});
   await invoke('power_edit',{action:{kind:'members',projectId:project,ids:[portrait.id]}});
   await invoke('power_edit',{action:{kind:'review',portraitId:portrait.id,projectId:project,rating:4,decision:'pick',notes:'A candidate'}});
   assert.equal((await invoke('power_load')).projects.find(p=>p.id===project).name,'V3 shortlist '+attempt);
-  await record('Boards, Notes, Feedback, and Studio project/candidate persistence');
+  await record('Boards, Notes and Studio project/candidate persistence');
   await page.evaluate(async () => {
     const originalFetch=window.fetch.bind(window);
     const state=window.settingsCloseCheck={value:'dark',entered:false,closeRequested:false};
@@ -144,14 +159,14 @@ try {
   assert.equal((await invoke('load_catalogue')).settings.ui_theme,'light');
   await expect(page.getByRole('switch',{name:'Dark mode',exact:true})).not.toBeChecked();
   await record('View switching and native close both wait for an accepted write; latest preference survives restart');
-  for(const [label,selector] of [['Collections','.tags-hub'],['Boards','.boards-page'],['Studio','.power-page'],['Feedback','.feedback-page'],['Appearance','.customise-page'],['Backups & recovery','.backup-page']]) {
+  for(const [label,selector] of [['Collections','.tags-hub'],['Boards','.boards-page'],['Studio','.power-page'],['Appearance','.customise-page'],['Backups & recovery','.backup-page']]) {
     await nav(label).click();await expect(page.locator(selector)).toBeVisible();await expect(nav(label)).toHaveAttribute('aria-current','page');
     if(label==='Collections') {await shot('collections');await page.getByRole('button',{name:'Room'}).click();await expect(page.locator('.room-page')).toBeVisible();}
     if(label==='Studio')await shot('studio');
     if(label==='Appearance')await shot('appearance');
   }
   await shot('backups');
-  await record('persistent navigation across Collections / Room / Boards / Studio / Feedback / Appearance / Backups');
+  await record('persistent navigation across Collections / Room / Boards / Studio / Appearance / Backups');
   const backup=await invoke('create_backup');assert.ok(normalized(backup.path).startsWith(normalized(library)+'\\'));assert.equal(backup.integrity,'verified');
   const transfer=join(base,'v2-roundtrip-'+attempt+'.organisation-backup');await invoke('export_backup',{id:backup.id,destination:transfer});
   const inspected=await invoke('inspect_backup',{path:transfer});assert.equal(inspected.portraitCount,initialCount+1);

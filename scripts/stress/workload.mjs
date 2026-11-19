@@ -126,7 +126,7 @@ export class Workload {
   async fingerprint() {
     return stableState(
       await this.snapshot(),
-      await this.call("director_load"),
+      await this.call("load_boards"),
       await this.call("load_project_notes"),
     );
   }
@@ -786,120 +786,6 @@ export class Workload {
     );
     this.count("noteEdits");
   }
-  async desk(round) {
-    await this.click(
-      this.page.getByRole("button", { name: "Director’s Desk", exact: true }),
-    );
-    const desk = this.page.locator(".director-desk");
-    await expect(desk.locator(".desk-directory")).toBeVisible();
-    const before = await this.call("director_load");
-    assert.ok(
-      before.length <= 1,
-      "The main stress fixture must have only one reusable board",
-    );
-    const existing = desk.locator(
-      ".desk-board-list article > button:first-child",
-    );
-    await expect(existing).toHaveCount(before.length);
-    if (before.length) await this.click(existing);
-    else {
-      await this.fill(
-        desk.getByRole("textbox", { name: "New canvas name" }),
-        "Stress board",
-      );
-      await this.click(
-        desk.getByRole("button", { name: "Create canvas", exact: true }),
-      );
-    }
-    const saved = () =>
-      expect(
-        desk.getByRole("status").filter({ hasText: "Saved locally" }),
-      ).toBeVisible({ timeout: 30000 });
-    await expect(desk.locator(".desk-canvas")).toBeVisible();
-    let views = await this.call("director_load");
-    assert.equal(
-      views.length,
-      1,
-      "Opening a board must not create a duplicate",
-    );
-    if (before.length)
-      assert.equal(
-        views[0].document.id,
-        before[0].document.id,
-        "Board reopening must preserve its stable ID",
-      );
-    if (!views[0].document.nodes.length) {
-      for (let i = 0; i < 2; i++) {
-        await this.click(desk.locator(".desk-person-list button").nth(i));
-        await saved();
-      }
-      await this.click(
-        desk.getByRole("button", { name: "Add note", exact: true }),
-      );
-      await saved();
-      await this.click(
-        desk.getByRole("button", { name: "Add colour swatch", exact: true }),
-      );
-      await saved();
-    }
-    await this.click(
-      desk.getByRole("button", { name: "Fit on Screen", exact: true }),
-    );
-    views = await this.call("director_load");
-    const first = views[0].document.nodes[0],
-      node = desk.locator(`[data-desk-node="${first.id}"]`);
-    const b = await node.boundingBox();
-    await this.page.mouse.move(b.x + 25, b.y + 12);
-    await this.page.mouse.down();
-    await this.page.mouse.move(
-      b.x + 25 + (first.x > 0 ? -25 : 25),
-      b.y + 12 + (first.y > 0 ? -11 : 11),
-      {
-        steps: 3,
-      },
-    );
-    await this.page.mouse.up();
-    this.count("uiActions", null, 5);
-    await saved();
-    assert.notEqual(
-      (await this.call("director_load"))[0].document.nodes[0].x,
-      first.x,
-    );
-    await this.click(desk.getByRole("button", { name: "Undo", exact: true }));
-    await saved();
-    assert.equal(
-      (await this.call("director_load"))[0].document.nodes[0].x,
-      first.x,
-    );
-    await this.click(desk.getByRole("button", { name: "Redo", exact: true }));
-    await saved();
-    const canvas = await desk.locator(".desk-canvas").boundingBox();
-    await this.page.mouse.move(
-      canvas.x + canvas.width * 0.6,
-      canvas.y + canvas.height * 0.6,
-    );
-    await this.page.keyboard.down("Space");
-    await this.page.mouse.down();
-    await this.page.mouse.move(
-      canvas.x + canvas.width * 0.7,
-      canvas.y + canvas.height * 0.5,
-      { steps: 6 },
-    );
-    await this.page.mouse.up();
-    await this.page.keyboard.up("Space");
-    await this.page.keyboard.down("Control");
-    for (let n = 0; n < 6; n++)
-      await this.page.mouse.wheel(0, n < 3 ? -100 : 100);
-    await this.page.keyboard.up("Control");
-    this.count("uiActions", null, 16);
-    await this.click(
-      desk.getByRole("button", { name: "Fit on Screen", exact: true }),
-    );
-    await this.click(
-      desk.getByRole("button", { name: "Back to portraits", exact: true }),
-    );
-    this.count("boardEdits");
-  }
   async appearance(round) {
     await this.click(
       this.page.getByRole("button", { name: "Customise", exact: true }),
@@ -984,7 +870,6 @@ export class Workload {
     );
     await this.phase("ten-themed-rooms", () => this.rooms());
     await this.phase("notes-autosave", () => this.note(round));
-    await this.phase("director-canvas", () => this.desk(round));
     await this.phase("theme-and-review", () => this.appearance(round));
     await this.phase("state-audit", () => this.audit());
     if (this.stage === "images-and-deletion")
@@ -997,7 +882,6 @@ export class Workload {
         await this.phase("render-stage-canvas", () =>
           this.canvasAndSearch(round),
         );
-        await this.phase("render-stage-desk", () => this.desk(round));
       }
     if (this.stage === "mixed-regressions") {
       await this.phase("mixed-native-burst", () => this.backendStorm(round));
@@ -1022,7 +906,6 @@ export class Workload {
         ["chaos-rooms", () => this.rooms()],
         ["chaos-canvas", () => this.canvasAndSearch(round)],
         ["chaos-notes", () => this.note(round)],
-        ["chaos-desk", () => this.desk(round)],
         ["chaos-delete", () => this.deletion()],
       ];
       for (let i = order.length - 1; i > 0; i--) {
@@ -1078,7 +961,7 @@ export class Workload {
   }
   async pendingPasteForClose() {
     const data = await this.snapshot(),
-      boards = await this.call("director_load"),
+      boards = await this.call("load_boards"),
       notes = await this.call("load_project_notes");
     const id = await this.page
       .locator(".catalogue .portrait")

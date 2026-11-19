@@ -34,7 +34,7 @@ async function delayReads() {
         new URL(typeof url === "string" ? url : url.url, location.href)
           .pathname,
       );
-      if (["/load_project_notes", "/director_load"].includes(route))
+      if (route === "/load_project_notes")
         await new Promise((done) => setTimeout(done, 350));
       return original(url, ...args);
     };
@@ -76,47 +76,32 @@ try {
     1,
     "A slow read must not create a second note",
   );
-  await driver.desk(1);
-  const board = (await driver.call("director_load"))[0];
-  await driver.desk(2);
-  assert.equal(
-    (await driver.call("director_load")).length,
-    1,
-    "A slow read must not create a second board",
-  );
   await driver.stop();
   integrity(dataRoot);
   driver = make("restarted");
   await driver.start(false);
   await delayReads();
   await driver.note(3);
-  await driver.desk(3);
-  const notes = await driver.call("load_project_notes"),
-    boards = await driver.call("director_load");
+  const notes = await driver.call("load_project_notes");
   assert.equal(notes.length, 1);
   assert.equal(notes[0].id, note.id);
   assert.ok(notes[0].body.startsWith("Rapid save 3 Ω"));
-  assert.equal(boards.length, 1);
-  assert.equal(boards[0].document.id, board.document.id);
-  assert.equal(boards[0].document.nodes.length, board.document.nodes.length);
   await driver.stop();
   integrity(dataRoot);
   await atomic(join(root, "result.json"), {
     status: "PASS",
     delayedReadMs: 350,
-    remountChecks: 2,
+    remountChecks: 1,
     restartChecks: 1,
     pastedImages: 12,
     initialMediaBytes: mediaBytes,
     noteId: note.id,
-    boardId: board.document.id,
   });
   console.log(
     JSON.stringify({
       status: "PASS",
       root,
       notes: 1,
-      boards: 1,
       restartPreservedIds: true,
     }),
   );

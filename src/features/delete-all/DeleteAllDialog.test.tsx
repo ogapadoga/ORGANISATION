@@ -30,7 +30,6 @@ const result: DeleteAllResult = {
     portraitCount: 3,
     boardCount: 0,
     tagCount: 1,
-    feedbackCount: 0,
     linkedFolderCount: 0,
     imageCount: 1,
     missingManagedFiles: 0,

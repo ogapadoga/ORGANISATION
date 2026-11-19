@@ -82,19 +82,12 @@
   --crop-canvas: #292a29;
   --crop-label: #313134e0;
   --crop-handle-line: #333;
-  --content-desk-ink: #352d28;
-  --content-desk-shadow: #44321e12;
-  --media-line: #555;
-  --content-desk-muted: #776a5d;
-  --content-desk-group: #95806b;
   --crop-muted: #c6c3c8;
-  --content-desk-line: #cfc3b4;
   --content-note-blue: #dce8f3;
   --content-note-mint: #dcebdc;
   --media-ink: #ddd;
   --content-note-gray: #e6e3e4;
   --content-note-lavender: #e7def2;
-  --content-desk-media: #ece6dd;
   --crop-ink: #eee;
   --media-error: #f1c9c9;
   --content-board-fallback: #f1e7df;
@@ -104,7 +97,6 @@
   --media-white: #fff;
   --crop-grid: #fff6;
   --content-board-shadow: #fff7;
-  --content-desk-folder: #fffdfa;
   --crop-label-line: #ffffff40;
   --content-board-wash: rgba(255, 250, 248, 0.24);
   /* Local stacking contexts retain their ordering below shell overlays. */
@@ -117,7 +109,6 @@
   --z-workspace: 8;
   --z-inspector: 25;
   --z-menu-backdrop: 40;
-  --z-desk: 205;
 
   /* Compatibility names resolve through the semantic layer in both themes. */
   --v2-paper: var(--app);

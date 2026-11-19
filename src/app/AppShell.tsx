@@ -24,7 +24,6 @@ export function AppShell({
     setTagging,
     setCommandsOpen,
     setKeepNotes,
-    setDirectorOpen,
     data,
     laptop,
     page,
@@ -101,7 +100,6 @@ export function AppShell({
                         onTags={openTagsHub}
                         onStudio={() => openStudio()}
                         onNotes={() => setKeepNotes(true)}
-                        onDirector={() => setDirectorOpen(true)}
                         onSettings={openSettings}
                         onCommands={() => setCommandsOpen(true)}
                         theme={theme}

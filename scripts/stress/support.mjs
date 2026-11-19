@@ -160,7 +160,15 @@ export function stableState(data, boards, notes) {
         .sort((a, b) => a.id.localeCompare(b.id)),
       sections: data.sections,
       boards: boards
-        .map((b) => b.document)
+        .map((b) => ({
+          id: b.id,
+          name: b.displayName,
+          title: b.displayTitle,
+          photo: b.thumbnailPath,
+          folder: b.linkedFolderPath,
+          notes: b.notes,
+          order: b.sortOrder,
+        }))
         .sort((a, b) => a.id.localeCompare(b.id)),
       notes: notes
         .map((n) => ({ ...n }))

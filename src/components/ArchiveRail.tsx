@@ -13,7 +13,6 @@ export function ArchiveRail({
   onTags,
   onStudio,
   onNotes,
-  onDirector,
   onSettings,
   onCommands,
   theme,
@@ -29,7 +28,6 @@ export function ArchiveRail({
   onTags: () => void;
   onStudio: () => void;
   onNotes: () => void;
-  onDirector: () => void;
   onSettings: () => void;
   onCommands: () => void;
   theme: "light" | "dark";
@@ -104,14 +102,7 @@ export function ArchiveRail({
             )}
             {link("Studio", "studio", onStudio, page === "power")}
             <p className="archive-nav-label">WORKSPACE</p>
-            {link("Director’s Desk", "desk", onDirector, page === "director")}
             {link("Notes", "notes", onNotes, page === "notes")}
-            {link(
-              "Feedback",
-              "feedback",
-              () => onNavigate("feedback"),
-              page === "feedback",
-            )}
           </>
         )}
         <p className="archive-nav-label">LIBRARY CARE</p>

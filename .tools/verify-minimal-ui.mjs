@@ -106,11 +106,11 @@ try {
   assert.deepEqual(afterCatalogue.sections,beforeCatalogue.sections);
   await page.screenshot({path:join(root,'evidence/verification/minimal-ui-appearance.png')});
   await check('Dialog is light; explicit theme choices persist natively while saved catalogue sections remain unchanged');
-  for(const [name,file] of [['Studio','studio'],['Backups & recovery','backups'],['Feedback','feedback'],['Settings','settings']]) {
+  for(const [name,file] of [['Studio','studio'],['Backups & recovery','backups'],['Settings','settings']]) {
     await nav(name).click();
     await page.screenshot({path:join(root,'evidence/verification/minimal-ui-'+file+'.png')});
   }
-  await check('Studio, backup, feedback and settings views render without frontend errors');
+  await check('Studio, backup and settings views render without frontend errors');
   assert.deepEqual(report.errors,[]);
   await invoke('restore_backup',{path:backup.path,mode:'replace'});backup=null;
   assert.equal(hash(await readFile(sentinel)),beforeHash);

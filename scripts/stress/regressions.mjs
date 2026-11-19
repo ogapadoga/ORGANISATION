@@ -13,11 +13,9 @@ import {
 } from "./support.mjs";
 
 export const suites = [
-  "feedback",
   "dark-mode",
   "photos-per-row",
   "group-selection",
-  "director",
   "keep-notes",
   "catalogue-tools",
   "power-upgrade",
@@ -111,17 +109,6 @@ export async function regression({
     wrapped,
     "Cannot safely adapt this suite's native process launcher",
   );
-  if (name === "feedback") {
-    const closing = /const requestClose = async \(\) => \{[\s\S]*?\n      \};/;
-    assert.ok(
-      closing.test(source),
-      "Feedback close probe shape changed; review the adapter",
-    );
-    source = source.replace(
-      closing,
-      `const requestClose=async()=>{try{await invoke('plugin:window|close',{label:'main'});}catch(error){if(!/closed|destroyed|disconnected|Target page/.test(String(error)))throw error;}};`,
-    );
-  }
   const legacyDelete =
     !source.includes("delete-word-helper.mjs") &&
     !source.includes("Type Delete to continue");

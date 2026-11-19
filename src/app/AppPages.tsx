@@ -3,8 +3,6 @@ import { Notifications } from "../components/Notifications";
 import { BackupPage } from "../features/backups/BackupPage";
 import { BoardsPage } from "../features/boards/BoardsPage";
 import { CustomisePage } from "../features/customise/CustomisePage";
-import { DirectorDesk } from "../features/director/DirectorDesk";
-import { FeedbackPage } from "../features/feedback/FeedbackPage";
 import { NotesBoard } from "../features/keep-notes/NotesBoard";
 import { EditingModeToggles } from "../features/name-editing/EditingModeToggles";
 import { PowerPage } from "../features/power/PowerPage";
@@ -25,8 +23,6 @@ export function AppPages({ model }: { model: AppModel }) {
     setProfileId,
     keepNotes,
     setKeepNotes,
-    directorOpen,
-    setDirectorOpen,
     boardPhotoRevision,
     data,
     notice,
@@ -271,24 +267,6 @@ export function AppPages({ model }: { model: AppModel }) {
           onNotice={setNotice}
         />
       )}
-      {directorOpen && (
-        <DirectorDesk
-          key={searchTarget?.request}
-          initialTarget={
-            searchTarget?.page === "director" ? searchTarget : undefined
-          }
-          onRefresh={reload}
-          onNote={(id) => model.openSearchRecord({ page: "notes", id })}
-          people={data.portraits}
-          onClose={() => {
-            setDirectorOpen(false);
-          }}
-          onPortrait={setProfileId}
-          onFolder={(person) => {
-            void folder.open(person);
-          }}
-        />
-      )}
       {keepNotes && (
         <NotesBoard
           key={searchTarget?.request}
@@ -298,14 +276,6 @@ export function AppPages({ model }: { model: AppModel }) {
           projectName="Local notes"
           onBusy={() => undefined}
           onClose={() => setKeepNotes(false)}
-        />
-      )}
-      {page === "feedback" && (
-        <FeedbackPage
-          key={searchTarget?.request}
-          initialTarget={
-            searchTarget?.page === "feedback" ? searchTarget : undefined
-          }
         />
       )}
       <DialogHost model={model} slot="closing" />

@@ -10,7 +10,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { NotesBoard } from "./NotesBoard";
 import { filterNotes, newNote, notes } from "./service";
 import { recoveryDrafts, flushKeepNotes } from "./draft";
-import { flushFeedback } from "../feedback/draft";
 afterEach(() => vi.restoreAllMocks());
 vi.mock("./service", async (original) => {
   const actual = await original<typeof import("./service")>();
@@ -200,7 +199,7 @@ it("a conflicting recovery failed save leaves the original recoverable even with
   vi.mocked(notes.save).mockRejectedValue("disk full");
   render(<NotesBoard projectName="A" onClose={vi.fn()} onBusy={vi.fn()} />);
   await screen.findByLabelText("Note text");
-  await expect(flushFeedback()).rejects.toBe("disk full");
+  await expect(flushKeepNotes()).rejects.toBe("disk full");
   expect(localStorage.getItem("project-test")).toBe(original);
   expect(screen.getByLabelText("Note text")).toHaveValue("sole thought");
 });
