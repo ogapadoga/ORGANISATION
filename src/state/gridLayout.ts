@@ -11,6 +11,7 @@ export const galleryGridMetrics = {
   inset: 14,
   gap: 8,
   fitGap: 8,
+  rowGap: 12,
   scale: 0.78,
   labelHeight: 32,
   unavailableHeight: 16,
@@ -52,9 +53,10 @@ export function fixedPortraitLayout(
     spreadSparseRow && manualColumns === null && columns > 1
       ? Math.max(metrics.gap, (available - cardWidth * columns) / (columns - 1))
       : metrics.gap;
-  const rowHeight = Math.ceil(
+  const filledRowHeight = Math.ceil(
     cardWidth / PORTRAIT_RATIO + metrics.labelHeight + extraHeight,
   );
+  const rowHeight = filledRowHeight + metrics.rowGap;
   const rows = Math.ceil(count / columns);
   const start = Math.max(
     0,
@@ -69,10 +71,12 @@ export function fixedPortraitLayout(
       cardWidth * columns + gap * (columns - 1) + metrics.inset * 2,
     ),
     rowHeight,
+    cardHeight: filledRowHeight - 12,
     rows,
     start,
     end,
-    totalHeight: rows * rowHeight,
+    totalHeight:
+      rows * filledRowHeight + Math.max(0, rows - 1) * metrics.rowGap,
   };
 }
 export function gridLayout(

@@ -72,6 +72,18 @@ it("uses wider horizontal gallery spacing without changing the column count", ()
   expect(layout.cardWidth).toBeCloseTo((450 - 28 - 5 * 8) / 6);
 });
 
+it("adds 12px between catalogue rows without extending the final row or its selection area", () => {
+  const layout = (count: number) =>
+    fixedPortraitLayout(450, 72, count, 0, 780, 52, 3);
+  const single = layout(3);
+  const filled = Math.ceil(single.cardWidth / (31 / 40) + 32 + 52);
+  expect(single.cardHeight).toBe(filled - 12);
+  expect(single.rowHeight).toBe(filled + 12);
+  expect(single.totalHeight).toBe(filled);
+  expect(layout(7).totalHeight).toBe(3 * filled + 2 * 12);
+  expect(layout(0).totalHeight).toBe(0);
+});
+
 it("honours each chosen row count at every zoom and width while keeping virtualized rows bounded", () => {
   for (const columns of [1, 5, 7, 24]) {
     for (const width of [300, 1140]) {

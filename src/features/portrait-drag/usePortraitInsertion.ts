@@ -15,6 +15,7 @@ export function usePortraitInsertion({
   columns,
   width,
   rowHeight,
+  cardHeight = rowHeight - 12,
   gap,
   sectionId,
   allowAppend = true,
@@ -26,6 +27,7 @@ export function usePortraitInsertion({
   columns: number;
   width: number;
   rowHeight: number;
+  cardHeight?: number;
   gap: number;
   sectionId?: string;
   allowAppend?: boolean;
@@ -89,7 +91,7 @@ export function usePortraitInsertion({
       ? {
           left: Math.max(0, preview.column * (width + gap) - gap / 2),
           top: preview.row * rowHeight + 2,
-          height: Math.max(12, rowHeight - 12),
+          height: Math.max(12, cardHeight),
         }
       : undefined,
     onDragOverCapture: (event: DragEvent<HTMLDivElement>) => {

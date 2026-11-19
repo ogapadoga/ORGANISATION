@@ -221,6 +221,7 @@ export function SectionColumn({
     columns: g.columns,
     width: g.cardWidth,
     rowHeight: g.rowHeight,
+    cardHeight: g.cardHeight,
     gap: g.gap,
     sectionId: s.id,
     onMove: cardProps.onMove,
@@ -234,7 +235,7 @@ export function SectionColumn({
       width: g.cardWidth,
       rowHeight: g.rowHeight,
       gap: g.gap,
-      cardHeight: g.rowHeight - 12,
+      cardHeight: g.cardHeight,
     },
     hidden,
   );
