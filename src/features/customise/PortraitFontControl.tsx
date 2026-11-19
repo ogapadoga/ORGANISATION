@@ -23,7 +23,7 @@ export function PortraitFontControl({
   return (
     <div className="portrait-font-control">
       <h3>Portrait names</h3>
-      <p>{saved?.name ?? "Default font"}</p>
+      <p>{saved?.name ?? "Woodford Bourne PRO Bold Italic"}</p>
       <input
         ref={input}
         type="file"

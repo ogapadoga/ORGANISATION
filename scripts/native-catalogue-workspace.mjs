@@ -32,6 +32,9 @@ try {
   browser = await chromium.connectOverCDP(endpoint);
   const page = browser.contexts()[0].pages()[0];
   await verifyPage(page, marker);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
   page.on("pageerror", (error) => report.errors.push(String(error)));
   for (const [width, height] of [
     [1520, 940],
@@ -81,10 +84,31 @@ try {
       geometry.header <= 66 && geometry.toolbar <= 52,
       JSON.stringify(geometry),
     );
-    assert.ok(geometry.nameSize >= 11.99, JSON.stringify(geometry));
+    const expectedNameSize = 11 * Math.max(1, geometry.scale);
+    assert.ok(
+      Math.abs(geometry.nameSize - expectedNameSize) < 0.01,
+      JSON.stringify(geometry),
+    );
+    await page.evaluate(() => document.fonts.ready);
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: ".catalogue .portrait-name .editable-name",
+    });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    assert.ok(
+      fonts.some(
+        (font) =>
+          font.isCustomFont &&
+          font.glyphCount > 0 &&
+          font.postScriptName === "WoodfordBournePRO-BoldItalic",
+      ),
+      JSON.stringify(fonts),
+    );
     report.views.push({
       windowWidth: width,
       windowHeight: height,
+      fonts,
       ...geometry,
     });
     for (const theme of ["light", "dark"]) {
@@ -96,6 +120,13 @@ try {
       await expect(canvas).toBeFocused();
       await expect(canvas).toHaveCSS("outline-style", "none");
       await page.locator(".v2-tool-menu summary").focus();
+      const pageButtons = page
+        .getByRole("navigation", { name: "Catalogue pages" })
+        .getByRole("button");
+      for (const button of await pageButtons.all()) {
+        await page.keyboard.press("Tab");
+        await expect(button).toBeFocused();
+      }
       await page.keyboard.press("Tab");
       await expect(canvas).toBeFocused();
       await expect(canvas).toHaveCSS("outline-style", "solid");
@@ -115,7 +146,7 @@ try {
     await page.getByRole("switch", { name: "Dark mode" }).click();
   }
   report.checks.push(
-    "Compact header and single toolbar row, 16px reset inset, full section width, 12px names; Navigator and Review controls absent at all three sizes in both themes",
+    "Compact header and single toolbar row, 16px reset inset, full section width, 11px base names using bundled Woodford Bourne PRO Bold Italic; Navigator and Review controls absent at all three sizes in both themes",
   );
   const tools = page.locator(".v2-tool-menu summary");
   await tools.focus();
