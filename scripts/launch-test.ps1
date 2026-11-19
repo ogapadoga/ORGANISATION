@@ -6,6 +6,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $workspace 'src-tauri\target\release\organisation-v3.exe'
+$sideBySideExe = Join-Path $workspace 'artifacts\portable\release\organisation-v3.exe'
+if ((Test-Path -LiteralPath $sideBySideExe -PathType Leaf) -and
+    ((-not (Test-Path -LiteralPath $exe -PathType Leaf)) -or
+     ([IO.File]::GetLastWriteTimeUtc($sideBySideExe) -gt [IO.File]::GetLastWriteTimeUtc($exe)))) {
+    $exe = $sideBySideExe
+}
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
     throw 'Build the V3 executable first with npm run build:portable.'
 }

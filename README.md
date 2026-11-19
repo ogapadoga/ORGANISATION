@@ -18,7 +18,9 @@ npm run build:portable
 & '.\Launch ORGANISATION V3.cmd'
 ```
 
-The executable is `src-tauri\target\release\organisation-v3.exe`. The launcher opens `test-data\smoke\com.local.organisation.v3` and reuses that profile on subsequent launches.
+Double-click **ORGANISATION V3** in the project folder for the pink two-hearts launcher. The shortcut runs `Launch ORGANISATION V3.cmd` and opens the disposable profile at `test-data\smoke\com.local.organisation.v3`. The icon artwork is in `design/launcher-pink-hearts.png`.
+
+The usual executable is `src-tauri\target\release\organisation-v3.exe`. When an open window locks that file, a portable build can be placed in `artifacts\portable\release\organisation-v3.exe`. The launcher chooses the newer of those two builds, preferring the usual executable on a tie.
 
 To reopen a named disposable profile, pass its directory name from `test-data` as `-ProfileName`.
 

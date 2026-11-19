@@ -17,6 +17,7 @@ Once the user approves a plan, continue through implementation, verification, an
 
 ## Shared tooling (Claude Code + Codex)
 
+- Windows launcher: `ORGANISATION V3.lnk` uses the project ICO and the existing disposable-profile launcher. To rebuild while the standard executable is in use, set `CARGO_TARGET_DIR` to this checkout's `artifacts/portable` and `CARGO_BUILD_BUILD_DIR` to its `src-tauri/target` for the portable build process. The launcher uses the newer of the standard and side-by-side release executables so an open window can keep running.
 - Package manager: npm 11.6.2 for JavaScript/TypeScript; Cargo 1.94.0 for Rust. Never substitute yarn, pnpm, bun, or another package manager. Never delete or regenerate `package-lock.json` or `src-tauri/Cargo.lock` unless the user asks. Install frontend dependencies with `npm ci`; use `--locked` for Cargo dependency-consuming commands.
 - Format: `npx --no-install prettier --write <changed-files>` for changed frontend/config/documentation files (the checked scope is `src *.json *.ts index.html`). Rust: `cargo fmt --manifest-path src-tauri/Cargo.toml`; the crate currently passes `--check`, so this only rewrites the Rust files you changed. Check with `npm run format:check` and `cargo fmt --manifest-path src-tauri/Cargo.toml --check`. Do not use the broad `npm run format` script for routine edits.
 - Lint: `npm run lint`; Rust: `cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`.
