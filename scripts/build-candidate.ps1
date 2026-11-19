@@ -11,12 +11,16 @@ try {
     $version = $package.version
     $candidate = Join-Path $workspace ('artifacts\stabilization\' + $commit.Substring(0, 12))
     New-Item -ItemType Directory -Path $candidate | Out-Null
-    $env:CARGO_TARGET_DIR = Join-Path $workspace 'src-tauri\target'
+    $standard = Join-Path $workspace 'src-tauri\target'
+    $standardExe = Join-Path $standard 'release\organisation-v3.exe'
+    $running = Get-Process -Name 'organisation-v3' -ErrorAction SilentlyContinue |
+        Where-Object Path -eq $standardExe
+    $env:CARGO_TARGET_DIR = if ($running) { Join-Path $workspace 'artifacts\portable' } else { $standard }
     foreach ($variable in @('TAURI_CONFIG',
             'ORGANISATION_V3_ISOLATED_PROFILE')) {
         Remove-Item -LiteralPath ('Env:' + $variable) -ErrorAction SilentlyContinue
     }
-    npm run build:desktop -- -- --locked > (Join-Path $candidate 'build.log') 2>&1
+    npm run build:desktop -- -SkipLauncher > (Join-Path $candidate 'build.log') 2>&1
     if ($LASTEXITCODE -ne 0) { throw "Desktop packaging failed. Read $candidate\build.log." }
     if ((git rev-parse HEAD) -ne $commit -or @(git status --porcelain --untracked-files=all).Count) {
         throw 'The source checkout changed during packaging.'
@@ -34,7 +38,8 @@ try {
         throw 'Unexpected candidate build identity.'
     }
 
-    $manifest = Get-ChildItem -Path (Join-Path $env:CARGO_TARGET_DIR 'release\build\organisation-v3-*\out\build-inputs.sha256') |
+    $buildDir = if ($env:CARGO_BUILD_BUILD_DIR) { $env:CARGO_BUILD_BUILD_DIR } else { $standard }
+    $manifest = Get-ChildItem -Path (Join-Path $buildDir 'release\build\organisation-v3-*\out\build-inputs.sha256') |
         Where-Object { (Get-FileHash -LiteralPath $_.FullName).Hash -eq $identity.sourceFingerprint } |
         Select-Object -First 1
     if (-not $manifest) { throw 'Build input manifest does not match the executable.' }
@@ -58,6 +63,7 @@ try {
         }
     }
     $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $candidate 'candidate.json') -Encoding utf8
+    & (Join-Path $PSScriptRoot 'publish-release.ps1') -Executable $exe -Version $version -Installer $setup
     $receipt | ConvertTo-Json -Depth 8
 } finally {
     Pop-Location

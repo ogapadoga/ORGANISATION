@@ -14,9 +14,19 @@ From this checkout, use Node.js 24, npm 11, Rust with the MSVC Windows build too
 
 ```powershell
 npm ci
-npm run build:portable
+npm run build:portable -- -SkipLauncher
 & '.\Launch ORGANISATION V3.cmd'
 ```
+
+Run `npm run build:portable` to build a Windows release and refresh the Personal Launcher. Run `npm run build:desktop` to build and collect the Windows release and its NSIS installer. Both export only after Tauri reports success. Use `-SkipLauncher` after npm's `--` for a disposable verification build. The test shortcut in this checkout still opens an isolated profile.
+
+If the Personal Launcher reports a pending update, close ORGANISATION V3 and run:
+
+```powershell
+pwsh -NoProfile -File "C:\personal-launcher\Publish-Release.ps1" -App "ORGANISATION V3" -Retry
+```
+
+Use the retry command printed by the build if the collector could not save a pending package. The app's normal library is in LocalAppData. The collector keeps earlier runnable copies in `Apps\ORGANISATION V3\Previous`.
 
 Double-click **ORGANISATION V3** in the project folder for the pink two-hearts launcher. The shortcut runs `Launch ORGANISATION V3.cmd` and opens the disposable profile at `test-data\smoke\com.local.organisation.v3`. The icon artwork is in `design/launcher-pink-hearts.png`.
 
@@ -42,7 +52,7 @@ node .tools/verify-workflow-races.mjs src-tauri/target/release/organisation-v3.e
 
 Native checks create separate disposable profiles under `test-data` and write reports under `evidence/stabilization`. The catalogue suite verifies saved settings and normal process restart, and the native workflow suite exercises portable backup and restore. Development details are in [the verification guide](scripts/README-V3.md).
 
-`npm run build:desktop -- -- --locked` can also produce an NSIS installer. Use the portable launchers for verification. Installer execution is an explicit Windows integration step.
+`pwsh -NoProfile -File scripts/build-candidate.ps1` packages a clean-commit candidate, verifies its recorded inputs, and exports its executable and installer. Installer execution is an explicit Windows integration step.
 
 ## Workflows
 
