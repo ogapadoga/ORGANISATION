@@ -242,6 +242,9 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+:root .catalogue-page-tabs button {
+  border-color: var(--line-soft);
+}
 /* Catalogue workspace: compact header and one row of controls. */
 .archive-shell .editorial-gallery.app:not(.zen-mode) {
   grid-template-rows: auto minmax(0, 1fr) 24px;
@@ -257,7 +260,7 @@
   gap: var(--spacing-4);
   align-items: center;
   min-height: 64px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 .catalogue-header > * {
   grid-row: 1;

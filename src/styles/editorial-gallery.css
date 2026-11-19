@@ -212,10 +212,9 @@
   overflow: scroll;
   overflow-anchor: none;
   scrollbar-width: auto;
-  /* Same stationary 25% canvas grid as Clothes Atelier. */
   background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    linear-gradient(to right, var(--catalogue-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--catalogue-grid) 1px, transparent 1px);
   background-size: var(--canvas-grid-size, 48px) var(--canvas-grid-size, 48px);
   background-position: 0 0;
   background-attachment: scroll;
@@ -239,12 +238,12 @@
 .editorial-gallery .catalogue::-webkit-scrollbar-thumb {
   min-width: 28px;
   min-height: 28px;
-  border: 3px solid var(--line);
+  border: 3px solid var(--canvas);
   border-radius: 4px;
-  background: var(--line-strong);
+  background: var(--catalogue-scroll-thumb);
 }
 .editorial-gallery .catalogue::-webkit-scrollbar-thumb:hover {
-  background: var(--hover);
+  background: var(--line);
 }
 .editorial-gallery .catalogue::-webkit-scrollbar-thumb:active {
   background: var(--line-strong);

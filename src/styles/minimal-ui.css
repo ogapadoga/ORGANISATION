@@ -175,11 +175,8 @@
 }
 :root .editorial-gallery .catalogue {
   background-color: var(--canvas);
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  border-color: var(--line);
-  scrollbar-color: var(--line-strong) var(--canvas);
+  border-color: var(--line-soft);
+  scrollbar-color: var(--catalogue-scroll-thumb) var(--canvas);
 }
 :root :is(.error, [role="alert"], .danger, .project-error) {
   color: var(--danger);
