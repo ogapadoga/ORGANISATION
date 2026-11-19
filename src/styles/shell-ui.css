@@ -224,6 +224,24 @@
   border-color: var(--line-strong);
   font-weight: 700;
 }
+.editorial-gallery
+  .v2-masthead:has(.catalogue-page-tabs):not(.catalogue-toolbar) {
+  grid-template-rows: auto auto auto auto;
+}
+.catalogue-page-tabs {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-x: auto;
+  padding: var(--spacing-1) var(--spacing-1) var(--spacing-2);
+}
+.catalogue-page-tabs button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 /* Catalogue workspace: compact header and one row of controls. */
 .archive-shell .editorial-gallery.app:not(.zen-mode) {
   grid-template-rows: auto minmax(0, 1fr) 24px;

@@ -50,6 +50,7 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
             .conn
             .transaction()
             .map_err(|error| io_error("Unable to start the merge", error))?;
+        crate::catalogue_pages::import_missing_pages(&source, &tx)?;
         let section_map = map_sections(&source, &tx)?;
         let tag_map = merge_tags(&source, &tx, &path_map)?;
         merge_theme_presets(&source, &tx, &path_map)?;
@@ -113,11 +114,17 @@ fn map_sections(source: &Connection, tx: &Transaction<'_>) -> DbResult<HashMap<S
             let target = dest_sections
                 .iter()
                 .find(|target| **target == id)
-                .unwrap_or(&dest_sections[0])
+                .or_else(|| {
+                    dest_sections.iter().find(|s| {
+                        crate::catalogue_pages::section_page(s)
+                            == crate::catalogue_pages::section_page(&id)
+                    })
+                })
+                .ok_or("A backup category has no matching catalogue page.")?
                 .clone();
-            (id, target)
+            Ok((id, target))
         })
-        .collect();
+        .collect::<DbResult<_>>()?;
     Ok(section_map)
 }
 

@@ -3,7 +3,7 @@ mod settings;
 use crate::models::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
-pub const SCHEMA_VERSION: i64 = 10;
+pub const SCHEMA_VERSION: i64 = 11;
 pub type DbResult<T> = Result<T, String>;
 pub struct Repository {
     pub conn: Connection,
@@ -203,6 +203,23 @@ impl Repository {
                 .map_err(db_error)?;
             tx.commit().map_err(db_error)?;
         }
+        if version < 11 {
+            if version == 10 {
+                conn.backup(
+                    "main",
+                    path.with_extension(format!(
+                        "backup-v10-pages-{}.sqlite3",
+                        uuid::Uuid::new_v4()
+                    )),
+                    NO_PROGRESS,
+                )
+                .map_err(db_error)?;
+            }
+            let tx = conn.transaction().map_err(db_error)?;
+            tx.execute_batch(include_str!("../migrations/011_catalogue_pages.sql"))
+                .map_err(db_error)?;
+            tx.commit().map_err(db_error)?;
+        }
         let expiring:bool=conn.query_row("SELECT EXISTS(SELECT 1 FROM history_batches WHERE created_at<datetime('now','-30 days') UNION ALL SELECT 1 FROM portrait_trash WHERE expires_at<=datetime('now'))",[],|r|r.get(0)).map_err(db_error)?;
         let expired_media = if expiring {
             crate::tools::recovery_paths(&conn)?
@@ -296,7 +313,9 @@ impl Repository {
                 })
             })
             .collect::<Result<_, _>>()?;
+        let pages = self.catalogue_pages()?;
         Ok(Snapshot {
+            pages,
             workspace: crate::tools::snapshot(self)?,
             sections,
             portraits,
@@ -412,15 +431,20 @@ impl Repository {
         settings::validate_sections(&sections)?;
         let tx = self.conn.transaction().map_err(db_error)?;
         for id in restore_ids {
-            let slot = ["blush", "powder", "cream"]
-                .iter()
-                .position(|known| *known == id)
+            let slot: i64 = tx
+                .query_row(
+                    "SELECT position FROM catalogue_slots WHERE section_id=?1",
+                    [id],
+                    |r| r.get(0),
+                )
+                .optional()
+                .map_err(db_error)?
                 .ok_or("Unknown column slot.")?;
             let draft = sections
                 .iter()
                 .find(|s| s.id == *id)
                 .ok_or("Missing column details.")?;
-            let inserted = tx.execute("INSERT INTO sections(id,name,color,position,is_visible,created_at,updated_at) SELECT ?1,?2,?3,?4,1,datetime('now'),datetime('now') WHERE NOT EXISTS(SELECT 1 FROM sections WHERE id=?1 OR position=?4)",params![id,draft.name.trim(),draft.color,slot as i64]).map_err(db_error)?;
+            let inserted = tx.execute("INSERT INTO sections(id,name,color,position,is_visible,created_at,updated_at) SELECT ?1,?2,?3,?4,1,datetime('now'),datetime('now') WHERE NOT EXISTS(SELECT 1 FROM sections WHERE id=?1)",params![id,draft.name.trim(),draft.color,slot]).map_err(db_error)?;
             if inserted != 1 {
                 return Err(
                     "This column slot is already in use. Reopen Catalogue settings.".into(),
@@ -428,8 +452,15 @@ impl Repository {
             }
         }
         if !sections.is_empty() {
+            let page = crate::catalogue_pages::section_page(&sections[0].id);
+            if sections
+                .iter()
+                .any(|s| crate::catalogue_pages::section_page(&s.id) != page)
+            {
+                return Err("Edit one catalogue page at a time.".into());
+            }
             let count: i64 = tx
-                .query_row("SELECT count(*) FROM sections", [], |r| r.get(0))
+                .query_row("SELECT count(*) FROM sections JOIN catalogue_slots ON section_id=id WHERE page_id=?1", [page], |r| r.get(0))
                 .map_err(db_error)?;
             let ids: std::collections::HashSet<_> =
                 sections.iter().map(|section| &section.id).collect();
@@ -450,6 +481,17 @@ impl Repository {
         }
         for (key, value) in values {
             settings::validate_value(&key, &value)?;
+            if key == "active_catalogue_page"
+                && !tx
+                    .query_row(
+                        "SELECT EXISTS(SELECT 1 FROM catalogue_pages WHERE id=?1)",
+                        [value.as_str()],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .map_err(db_error)?
+            {
+                return Err("This catalogue page no longer exists.".into());
+            }
             tx.execute("INSERT INTO settings VALUES (?1,?2,datetime('now')) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",params![key,value.to_string()]).map_err(db_error)?;
         }
         tx.commit().map_err(db_error)

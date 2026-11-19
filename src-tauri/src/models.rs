@@ -40,6 +40,7 @@ pub struct PortraitInput {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
+    pub pages: Vec<crate::catalogue_pages::CataloguePage>,
     pub workspace: crate::tools::WorkspaceSnapshot,
     pub sections: Vec<Section>,
     pub portraits: Vec<Portrait>,

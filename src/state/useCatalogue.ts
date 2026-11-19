@@ -122,7 +122,11 @@ export function useCatalogue() {
         d
           ? {
               ...d,
-              sections: sections.length ? sections : d.sections,
+              sections: sections.length
+                ? d.sections.map(
+                    (s) => sections.find((draft) => draft.id === s.id) ?? s,
+                  )
+                : d.sections,
               settings: { ...d.settings, ...values },
             }
           : d,

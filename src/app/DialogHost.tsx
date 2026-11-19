@@ -1,3 +1,4 @@
+import { sectionPage } from "../state/cataloguePages";
 import { ActionsMenu } from "../components/ActionsMenu";
 import { DeleteCategoryDialog } from "../components/DeleteCategoryDialog";
 import { DeleteDialog } from "../components/DeleteDialog";
@@ -102,7 +103,7 @@ export function DialogHost({
                 { name: "Appearance", run: () => navigate("customise") },
                 { name: "Catalogue settings", run: openSettings },
               ]}
-              people={portraits}
+              people={data.portraits}
               tags={tagData.tags}
               onClose={() => setCommandsOpen(false)}
               onPortrait={setProfileId}
@@ -124,7 +125,14 @@ export function DialogHost({
             <PortraitDialog
               portrait={editing}
               sectionId={addSection}
-              sections={sections}
+              sections={
+                editing
+                  ? data.sections.filter(
+                      (s) =>
+                        sectionPage(s.id) === sectionPage(editing.sectionId),
+                    )
+                  : sections
+              }
               onClose={() => setEditing(undefined)}
               onSaved={reload}
               tags={tagData.tags}
@@ -144,7 +152,10 @@ export function DialogHost({
             <PortraitProfile
               key={profilePortrait.id}
               portrait={profilePortrait}
-              sections={sections}
+              sections={data.sections.filter(
+                (s) =>
+                  sectionPage(s.id) === sectionPage(profilePortrait.sectionId),
+              )}
               tags={tagData.tags.filter((tag) =>
                 profilePortrait.tagIds?.includes(tag.id),
               )}

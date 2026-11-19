@@ -16,7 +16,7 @@ mod tests;
 pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
     let source = Repository::open(&stage.join("catalogue.sqlite3"))?;
     let snapshot = source.snapshot()?;
-    if snapshot.sections.len() != 3
+    if snapshot.sections.len() != snapshot.pages.len() * 3
         || !SECTIONS
             .iter()
             .all(|id| snapshot.sections.iter().any(|section| section.id == *id))
@@ -47,7 +47,7 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
         .collect::<Result<_, _>>()
         .map_err(db_error)?;
     let mut preferences = Vec::new();
-    for section in SECTIONS {
+    for section in snapshot.sections.iter().map(|s| &s.id) {
         let key = format!("portrait_columns_{section}");
         if let Some(value) = snapshot.settings.get(&key) {
             if !(value.is_null()
@@ -96,8 +96,12 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
         }
         state.with_db_label("Import three-column arrangement", |destination| {
             let sections = destination.snapshot()?.sections;
-            if sections.len() != 3 || !SECTIONS.iter().all(|id| sections.iter().any(|section| section.id == *id)) { return Err("Restore all three category slots before importing this arrangement.".into()); }
+            if !SECTIONS.iter().all(|id| sections.iter().any(|section| section.id == *id)) { return Err("Restore all three category slots before importing this arrangement.".into()); }
             let tx = destination.conn.transaction().map_err(db_error)?;
+            crate::catalogue_pages::import_missing_pages(&source.conn, &tx)?;
+            for section in &snapshot.sections {
+                if !tx.query_row("SELECT EXISTS(SELECT 1 FROM sections WHERE id=?1)",[&section.id],|r|r.get::<_,bool>(0)).map_err(db_error)? {return Err("Restore the missing category before importing this arrangement.".into());}
+            }
             let mut added = 0;
             let mut updated = 0;
             let incoming: HashSet<_> = snapshot.portraits.iter().map(|portrait| portrait.id.as_str()).collect();
@@ -120,7 +124,7 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
                     tx.execute("INSERT INTO portrait_crops VALUES(?1,?2,?3)", params![portrait.id,original,transform]).map_err(db_error)?;
                 }
             }
-            for section in SECTIONS {
+            for section in snapshot.sections.iter().map(|s| s.id.as_str()) {
                 let mut ids: Vec<String> = snapshot.portraits.iter().filter(|portrait| portrait.section_id == section).map(|portrait| portrait.id.clone()).collect();
                 let existing = tx.prepare("SELECT id FROM portraits WHERE section_id=?1 ORDER BY sort_order,id").map_err(db_error)?.query_map([section], |row| row.get::<_, String>(0)).map_err(db_error)?.collect::<Result<Vec<_>, _>>().map_err(db_error)?;
                 ids.extend(existing.into_iter().filter(|id| !incoming.contains(id.as_str())));

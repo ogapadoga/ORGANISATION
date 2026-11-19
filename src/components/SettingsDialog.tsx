@@ -1,6 +1,7 @@
 import { userMessage } from "../services/errors";
 import { useState } from "react";
 import type { Section } from "../types/domain";
+import { sectionPage } from "../state/cataloguePages";
 import { defaultSections } from "../services/fixtures";
 import { catalogue } from "../services/catalogue";
 import { BuildDiagnostics } from "./BuildDiagnostics";
@@ -26,9 +27,12 @@ export function SettingsDialog({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [committed, setCommitted] = useState(false);
-  const missing = defaultSections.filter(
-    (slot) => !draft.some((s) => s.id === slot.id),
-  );
+  const pageId = sectionPage(sections[0]?.id ?? "blush");
+  const missing = defaultSections
+    .map((slot) =>
+      pageId === "main" ? slot : { ...slot, id: pageId + "--" + slot.id },
+    )
+    .filter((slot) => !draft.some((s) => s.id === slot.id));
   const restored = draft.filter(
     (s) => !sections.some((existing) => existing.id === s.id),
   );

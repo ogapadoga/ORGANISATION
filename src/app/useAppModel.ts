@@ -26,6 +26,8 @@ import { useWorkspace } from "../features/workspace/useWorkspace";
 import { useZenMode } from "../features/zen/useZenMode";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
 import { galleryCanvasLayout } from "../state/galleryCanvasLayout";
+import { pageCatalogue } from "../state/cataloguePages";
+import { catalogue } from "../services/catalogue";
 import { useCatalogue } from "../state/useCatalogue";
 import { useFolderActions } from "../state/useFolderActions";
 import type { Portrait, Section } from "../types/domain";
@@ -114,6 +116,7 @@ export function useAppModel() {
       /* SettingsWriter reports failures and retains pending edits. */
     });
   }, [flushSettings]);
+  const currentCatalogue = useMemo(() => data && pageCatalogue(data), [data]);
   const laptop = data?.edition === "laptop";
   const {
     page,
@@ -142,7 +145,7 @@ export function useAppModel() {
   const focus =
     !laptop &&
     data?.settings.last_view_mode === "focus" &&
-    data.sections.some(
+    currentCatalogue?.sections.some(
       (section) => section.id === data.settings.last_focused_section_id,
     )
       ? String(data.settings.last_focused_section_id)
@@ -195,7 +198,7 @@ export function useAppModel() {
     setRequest: setImageImport,
     pick: pickImages,
     drop: droppedImages,
-  } = useImageImport({ catalogue: data, focus, notify: setNotice });
+  } = useImageImport({ catalogue: currentCatalogue, focus, notify: setNotice });
   const exitZoomTool = useCallback(() => setZoomTool(false), []);
   const folder = useFolderActions(reload, setNotice, setEditing);
   const photoInstalled = useCallback(
@@ -282,7 +285,7 @@ export function useAppModel() {
   }, [!!data, resetView, currentSize]);
   const workspace = useWorkspace({
     reviews: power.data.portrait_reviews,
-    catalogue: data,
+    catalogue: page === "portraits" ? currentCatalogue : data,
     canvas,
     page,
     tagId: tagPageId,
@@ -389,11 +392,39 @@ export function useAppModel() {
     flushSettingsInBackground,
   });
   useAutomaticBackup(data, flushSettings, setNotice);
-  if (!data) return { loading: true as const, error, reload, setNotice };
-  const { sections, portraits } = data;
+  if (!data || !currentCatalogue)
+    return { loading: true as const, error, reload, setNotice };
+  const { sections, portraits } = currentCatalogue;
+  function resetPageTools() {
+    dismissPageTools();
+    setQuery("");
+    setSelected(null);
+    workspace.selection.controller.setIds(new Set());
+    workspace.selection.controller.setEnabled(false);
+    setEditingMode(null);
+    requestAnimationFrame(resetView);
+  }
+  async function switchCataloguePage(id: string) {
+    await flushSettings();
+    persist({
+      active_catalogue_page: id,
+      last_view_mode: "all",
+      last_focused_section_id: null,
+    });
+    resetPageTools();
+    await flushSettings();
+  }
+  async function createCataloguePage(name: string) {
+    const saved = await act(async () => {
+      await flushSettings();
+      await catalogue.createPage(name);
+    });
+    if (saved) resetPageTools();
+    return saved;
+  }
   const sideWidth = sidebar.width;
   const sidebarCollapsed = data.settings.sidebar_collapsed === true;
-  const profilePortrait = portraits.find((p) => p.id === profileId);
+  const profilePortrait = data.portraits.find((p) => p.id === profileId);
   const showFolder = data.settings.show_folder_action !== false;
   const galleryLayout = galleryCanvasLayout(
     canvasViewport.width,
@@ -422,6 +453,9 @@ export function useAppModel() {
   const filtered = workspace.filtered;
   return {
     loading: false as const,
+    currentCatalogue,
+    switchCataloguePage,
+    createCataloguePage,
     setProfileId,
     keepNotes,
     setKeepNotes,

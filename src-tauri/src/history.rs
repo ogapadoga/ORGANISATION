@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const TABLES: &[&str] = &[
+    "catalogue_pages",
     "sections",
     "portraits",
     "portrait_crops",

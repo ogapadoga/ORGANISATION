@@ -12,6 +12,7 @@ import {
   type CatalogueOrder,
 } from "../features/workspace/catalogueSort";
 export interface ToolbarProps {
+  pageTabs?: import("react").ReactNode;
   sort?: CatalogueOrder;
   onSort?: (order: CatalogueOrder) => void;
   onAdd: () => void;
@@ -119,7 +120,9 @@ export function Toolbar(p: ToolbarProps) {
           }
         />
         <div className="v2-catalogue-bar">
-          <span>{p.portraitCount} portraits · 3 sections</span>
+          <span>
+            {p.portraitCount} portraits · {p.sections.length} sections
+          </span>
           <label className="search">
             <Icon name="search" />
             <input
@@ -139,6 +142,7 @@ export function Toolbar(p: ToolbarProps) {
           {sortControl}
           <button onClick={p.onResetView}>Reset view</button>
         </div>
+        {p.pageTabs}
       </div>
     );
   return (
@@ -149,7 +153,7 @@ export function Toolbar(p: ToolbarProps) {
           <span>
             {p.query || p.workspace?.filtered
               ? `${p.matchCount} matches`
-              : `${p.portraitCount} portraits`}
+              : `${p.portraitCount} ${p.portraitCount === 1 ? "portrait" : "portraits"}`}
           </span>
         </div>
         <label className="search">
@@ -344,6 +348,7 @@ export function Toolbar(p: ToolbarProps) {
           </div>
         </details>
       </div>
+      {p.pageTabs}
     </div>
   );
 }

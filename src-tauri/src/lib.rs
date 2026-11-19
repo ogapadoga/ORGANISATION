@@ -1,6 +1,7 @@
 mod backups;
 mod boards;
 mod bulk_delete;
+mod catalogue_pages;
 mod collection_folders;
 mod commands;
 mod compute;
@@ -174,6 +175,7 @@ pub fn run() {
             bulk_delete::delete_all_portraits,
             commands::save_settings,
             sections::delete_section,
+            catalogue_pages::create_catalogue_page,
             tags::load_tags,
             tags::save_tag,
             collection_folders::save_collection_folder,

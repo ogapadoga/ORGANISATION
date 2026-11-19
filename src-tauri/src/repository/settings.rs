@@ -19,12 +19,11 @@ pub(super) fn validate_sections(sections: &[Section]) -> DbResult<()> {
 pub(super) fn validate_value(key: &str, value: &Value) -> DbResult<()> {
     let valid = match key {
         "portrait_size" => value.as_i64().is_some_and(|v| (1..=1600).contains(&v)),
-        "portrait_columns_blush"
-        | "portrait_columns_powder"
-        | "portrait_columns_cream"
-        | "portrait_focus_columns_blush"
-        | "portrait_focus_columns_powder"
-        | "portrait_focus_columns_cream" => {
+        key if key
+            .strip_prefix("portrait_columns_")
+            .or_else(|| key.strip_prefix("portrait_focus_columns_"))
+            .is_some_and(crate::catalogue_pages::valid_section_id) =>
+        {
             value.is_null() || value.as_i64().is_some_and(|v| (1..=24).contains(&v))
         }
         "sidebar_collapsed" => value.is_boolean(),
@@ -72,12 +71,15 @@ pub(super) fn validate_value(key: &str, value: &Value) -> DbResult<()> {
         "backup_retention" => value
             .as_i64()
             .is_some_and(|count| (1..=30).contains(&count)),
+        "active_catalogue_page" => value
+            .as_str()
+            .is_some_and(crate::catalogue_pages::valid_page_id),
         "last_view_mode" => value == "all" || value == "focus",
         "last_focused_section_id" => {
             value.is_null()
                 || value
                     .as_str()
-                    .is_some_and(|v| ["blush", "powder", "cream"].contains(&v))
+                    .is_some_and(crate::catalogue_pages::valid_section_id)
         }
         _ => false,
     };

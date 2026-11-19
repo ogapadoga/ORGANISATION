@@ -66,7 +66,6 @@ export function AppPages({ model }: { model: AppModel }) {
     openStudio,
     reviewDeleteAll,
     sections,
-    portraits,
     filtered,
   } = model;
   return (
@@ -85,7 +84,7 @@ export function AppPages({ model }: { model: AppModel }) {
           initialMemberId={
             searchTarget?.page === "power" ? searchTarget.memberId : undefined
           }
-          sections={sections}
+          sections={data.sections}
           tags={tagData.tags}
           workspace={workspace.data}
           onBack={() => navigate("portraits")}
@@ -97,8 +96,8 @@ export function AppPages({ model }: { model: AppModel }) {
         <WorkspacePage
           tab={workspace.tab}
           onTab={workspace.setTab}
-          people={portraits}
-          sections={sections}
+          people={data.portraits}
+          sections={data.sections}
           tags={tagData.tags}
           filters={workspace.filters}
           onFilters={workspace.setFilters}
@@ -119,8 +118,8 @@ export function AppPages({ model }: { model: AppModel }) {
             : (id) =>
                 model.openSearchRecord({ page: "power", tab: "projects", id })
         }
-        sections={sections}
-        people={portraits}
+        sections={page === "portraits" ? sections : data.sections}
+        people={page === "portraits" ? model.portraits : data.portraits}
         active={page === "portraits" || page === "tags"}
       />
       <DialogHost model={model} slot="portraits" />
@@ -172,8 +171,8 @@ export function AppPages({ model }: { model: AppModel }) {
             }
             tag={activeTag}
             data={tagData}
-            people={portraits}
-            sections={sections}
+            people={data.portraits}
+            sections={data.sections}
             selectedId={selected}
             backLabel={
               tagOrigin === "room" ? "← Back to Room" : "← Collections"
@@ -205,11 +204,11 @@ export function AppPages({ model }: { model: AppModel }) {
           <TagsHub
             folderScope={collectionFolder}
             onFolderScope={setCollectionFolder}
-            sections={sections}
+            sections={data.sections}
             sort={String(data.settings.tags_hub_sort || "manual")}
             onSort={(sort) => persist({ tags_hub_sort: sort })}
             data={tagData}
-            people={portraits}
+            people={data.portraits}
             onOpen={(id) => {
               setTagOrigin("tags");
               openTag(id);
@@ -280,7 +279,7 @@ export function AppPages({ model }: { model: AppModel }) {
           }
           onRefresh={reload}
           onNote={(id) => model.openSearchRecord({ page: "notes", id })}
-          people={portraits}
+          people={data.portraits}
           onClose={() => {
             setDirectorOpen(false);
           }}

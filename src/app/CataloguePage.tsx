@@ -1,3 +1,4 @@
+import { CataloguePageTabs } from "../components/CataloguePageTabs";
 import { Icon } from "../components/Icon";
 import { SectionColumn } from "../components/SectionColumn";
 import { Toolbar } from "../components/Toolbar";
@@ -85,6 +86,14 @@ export function CataloguePage({ model }: { model: AppModel }) {
       hidden={page !== "portraits"}
     >
       <Toolbar
+        pageTabs={
+          <CataloguePageTabs
+            pages={model.currentCatalogue.pages}
+            active={model.currentCatalogue.active.id}
+            onSwitch={model.switchCataloguePage}
+            onCreate={model.createCataloguePage}
+          />
+        }
         onAdd={() => add(focus ?? sections[0].id)}
         matchCount={
           filtered.filter((p) => !focus || p.sectionId === focus).length

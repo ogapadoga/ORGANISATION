@@ -4,6 +4,10 @@ This local project starts from the verified **ORGANISATION V2 0.3.32 release can
 
 V3 carries forward the offline Windows catalogue, including the light grayscale interface, saved appearance and navigation, and portable backup and restore. It starts with the bundled demo catalogue. Ordinary V3 launches use the independent `com.local.organisation.v3` identity. The test launcher keeps its catalogue, app-managed media, backups and WebView data together under this checkout's `test-data`.
 
+## Catalogue pages
+
+Choose **New page** above the portrait grid, enter a name, and choose **Create page**. Your existing portraits are on **Main catalogue**. Each new page starts with empty Blush, Powder and Cream columns. You can rename and recolour its columns, import portraits, and arrange them independently. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page.
+
 ## Build and launch
 
 From this checkout, use Node.js 24, npm 11, Rust with the MSVC Windows build tools, and the Microsoft Edge WebView2 Runtime.

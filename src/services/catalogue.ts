@@ -5,7 +5,12 @@ import type {
   DeleteScope,
   DeleteAllResult,
 } from "../features/delete-all/types";
+export interface CataloguePageInfo {
+  id: string;
+  name: string;
+}
 export interface Snapshot {
+  pages?: CataloguePageInfo[];
   edition?: "desktop" | "laptop";
   workspace?: import("../features/workspace/types").WorkspaceSnapshot;
   doubleClickInterval?: number;
@@ -23,6 +28,8 @@ export interface PortraitInput {
   notes: string;
 }
 export const catalogue = {
+  createPage: (name: string) =>
+    invoke<string>("create_catalogue_page", { name }),
   move: (id: string, sectionId: string, beforeId: string | null) =>
     invoke<void>("move_portrait", { id, sectionId, beforeId }),
   load: () => invoke<Snapshot>("load_catalogue"),

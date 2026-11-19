@@ -126,6 +126,9 @@ export function parseView(value: unknown): ViewState | null {
     return null;
   return {
     page: v.page as ViewState["page"],
+    ...(typeof v.cataloguePage === "string" && {
+      cataloguePage: v.cataloguePage,
+    }),
     framed: v.framed === true,
     tagId: typeof v.tagId === "string" ? v.tagId : null,
     focus: typeof v.focus === "string" ? v.focus : null,

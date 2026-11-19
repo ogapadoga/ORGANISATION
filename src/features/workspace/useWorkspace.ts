@@ -153,6 +153,9 @@ export function useWorkspace(o: Options) {
     if (current.page === "portraits")
       lastView.current = {
         page: "portraits",
+        cataloguePage: String(
+          current.catalogue?.settings.active_catalogue_page ?? "main",
+        ),
         framed: current.canvas.framed,
         tagId: null,
         focus,
@@ -234,6 +237,9 @@ export function useWorkspace(o: Options) {
         ? v.focus
         : null;
       o.persist({
+        active_catalogue_page:
+          o.catalogue?.pages?.find((p) => p.id === v.cataloguePage)?.id ??
+          "main",
         portrait_size: v.size,
         last_view_mode: validFocus ? "focus" : "all",
         last_focused_section_id: validFocus,

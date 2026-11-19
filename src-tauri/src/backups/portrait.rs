@@ -332,7 +332,7 @@ fn apply_reviewed(
     };
     let tx = repo.conn.transaction().map_err(db_error)?;
     if live.is_none() {
-        let added=tx.execute("INSERT INTO portraits(id,section_id,display_name,sort_order,created_at,updated_at) SELECT ?1,s.id,?2,COALESCE((SELECT MAX(sort_order)+1 FROM portraits WHERE section_id=s.id),0),datetime('now'),datetime('now') FROM sections s ORDER BY (s.id=?3) DESC,s.position,s.id LIMIT 1",params![id,source.name,source.section]).map_err(db_error)?;
+        let added=tx.execute("INSERT INTO portraits(id,section_id,display_name,sort_order,created_at,updated_at) SELECT ?1,s.id,?2,COALESCE((SELECT MAX(sort_order)+1 FROM portraits WHERE section_id=s.id),0),datetime('now'),datetime('now') FROM sections s JOIN catalogue_slots ON section_id=s.id ORDER BY (s.id=?3) DESC,(page_id=?4) DESC,(page_id='main') DESC,s.position,s.id LIMIT 1",params![id,source.name,source.section,crate::catalogue_pages::section_page(&source.section)]).map_err(db_error)?;
         if added != 1 {
             return Err("Create a colour column before restoring a portrait.".into());
         }

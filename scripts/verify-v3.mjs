@@ -174,7 +174,84 @@ try {
   await page.getByRole('switch',{name:'Dark mode',exact:true}).click();await shot('catalogue-dark',1520,940);await page.getByRole('switch',{name:'Dark mode',exact:true}).click();
   await record('1180×720 layout, collapsed rail and dark appearance');
   await close();await start();data=await invoke('load_catalogue');assert.ok(data.portraits.some(p=>p.id===portrait.id));assert.ok((await invoke('load_project_notes')).some(n=>n.id===noteId));assert.ok((await invoke('load_boards')).some(b=>b.id===board));
-  assert.equal(hash(await readFile(sentinel)),sentinelHash);await close();
+  assert.equal(hash(await readFile(sentinel)),sentinelHash);
+  const originalPortraits = (await invoke("load_catalogue")).portraits;
+  const pageNav = () =>
+    page.getByRole("navigation", { name: "Catalogue pages" });
+  await pageNav()
+    .getByRole("button", { name: "New page", exact: true })
+    .click();
+  const newPage = page.getByRole("dialog", { name: "New catalogue page" });
+  await newPage.getByLabel("Page name").fill("Casting shortlist");
+  await newPage.getByRole("button", { name: "Create page" }).click();
+  const activeTab = () => pageNav().locator("[aria-current=page]");
+  await expect(activeTab()).toHaveText("Casting shortlist");
+  await expect(page.locator(".catalogue-title > span")).toHaveText(
+    "0 portraits",
+  );
+  const beforeImport = await invoke("load_catalogue");
+  const pageId = beforeImport.settings.active_catalogue_page;
+  const target = beforeImport.sections.find((s) => s.id === pageId + "--blush");
+  assert.ok(target);
+  const importJob = randomUUID();
+  const result = await invoke("import_portrait_batch", {
+    jobId: importJob,
+    items: [
+      {
+        key: randomUUID(),
+        input: {
+          id: null,
+          sectionId: target.id,
+          displayName: "Imported on page two",
+          linkedFolderPath: null,
+          notes: "",
+        },
+        source: { kind: "path", path: source },
+      },
+    ],
+  });
+  assert.equal(result.results[0].status, "saved", result.results[0].error);
+  await invoke("control_image_import", { jobId: importJob, action: "finish" });
+  const imported = result.results[0].id;
+  await page.reload();
+  await expect(page.locator(".catalogue-title > span")).toHaveText(
+    "1 portrait",
+  );
+  await pageNav()
+    .getByRole("button", { name: "Main catalogue", exact: true })
+    .click();
+  await expect(page.locator(".catalogue-title > span")).toHaveText(
+    originalPortraits.length + " portraits",
+  );
+  await pageNav().getByRole("button", { name: "Casting shortlist" }).click();
+  await expect(activeTab()).toHaveText("Casting shortlist");
+  await shot("catalogue-pages-compact", 1180, 720);
+  await close();
+  await start();
+  await expect(activeTab()).toHaveText("Casting shortlist");
+  const archive = await invoke("create_backup");
+  const scopedDelete = await invoke("delete_all_portraits", {
+    scope: { kind: "category", id: target.id },
+    password: "jjk66nkn",
+    expectedIds: [imported],
+  });
+  assert.equal(scopedDelete.deletedCount, 1);
+  assert.deepEqual(
+    (await invoke("load_catalogue")).portraits,
+    originalPortraits,
+  );
+  await invoke("restore_backup", { path: archive.path, mode: "replace" });
+  const recovered = await invoke("load_catalogue");
+  assert.equal(recovered.settings.active_catalogue_page, pageId);
+  assert.equal(
+    recovered.portraits.find((p) => p.id === imported).sectionId,
+    target.id,
+  );
+  assert.deepEqual(recovered.pages, beforeImport.pages);
+  await record(
+    "named page creation, independent import and clearing, switching, restart and backup recovery",
+  );
+  await close();
   await record('normal close and full process restart retain portraits, Boards and Notes');
   assert.deepEqual(report.errors,[]);report.status='PASS';await save();
 } catch(error) {

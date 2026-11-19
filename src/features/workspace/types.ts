@@ -64,6 +64,7 @@ export const defaultFilters: Filters = {
   shortlist: false,
 };
 export interface ViewState {
+  cataloguePage?: string;
   framed?: boolean;
   page: "portraits" | "tags";
   tagId: string | null;
