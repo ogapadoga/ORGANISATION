@@ -1,3 +1,4 @@
+import { unlockDeleteWord } from "./delete-word-helper.mjs";
 import { installDeleteWordHandler } from "./delete-word-helper.mjs";
 import { chromium, expect } from "@playwright/test";
 import assert from "node:assert/strict";
@@ -66,7 +67,7 @@ async function menu(name, keyboard = false) {
   } else await button.click({ button: "right" });
 }
 const dialog = () =>
-  page.getByRole("dialog", { name: "Delete category?", exact: true });
+  page.getByRole("dialog", { name: "Delete column?", exact: true });
 async function layout(count) {
   const measurements = await page
     .locator(".catalogue-plane")
@@ -122,11 +123,12 @@ try {
   const before = await snapshot();
   await menu("Blush");
   await page
-    .getByRole("menuitem", { name: "Delete category", exact: true })
+    .getByRole("menuitem", { name: "Delete column", exact: true })
     .click();
+  await unlockDeleteWord(page);
   await expect(dialog()).toBeVisible();
   await expect(
-    dialog().getByRole("button", { name: "Delete category", exact: true }),
+    dialog().getByRole("button", { name: "Delete column", exact: true }),
   ).toBeDisabled();
   await expect(dialog().getByText(/No files will be deleted/)).toBeVisible();
   await dialog().getByRole("combobox").selectOption("powder");
@@ -135,13 +137,14 @@ try {
   assert.deepEqual(await snapshot(), before);
   await menu("Blush", true);
   await page
-    .getByRole("menuitem", { name: "Delete category", exact: true })
+    .getByRole("menuitem", { name: "Delete column", exact: true })
     .click();
+  await unlockDeleteWord(page);
   await page.keyboard.press("Escape");
   await expect(dialog()).toHaveCount(0);
   assert.deepEqual(await snapshot(), before);
   report.checks.push(
-    "Right-click and Shift+F10 expose Delete category; explicit destination is required and Cancel/Escape preserve the entire catalogue",
+    "Right-click and Shift+F10 expose Delete column; explicit destination is required and Cancel/Escape preserve the entire catalogue",
   );
   await assert.rejects(
     invoke("delete_section", {
@@ -157,11 +160,12 @@ try {
   await page.getByRole("button", { name: "Blush", exact: true }).click();
   await menu("Blush");
   await page
-    .getByRole("menuitem", { name: "Delete category", exact: true })
+    .getByRole("menuitem", { name: "Delete column", exact: true })
     .click();
+  await unlockDeleteWord(page);
   await dialog().getByRole("combobox").selectOption("powder");
   await dialog()
-    .getByRole("button", { name: "Delete category", exact: true })
+    .getByRole("button", { name: "Delete column", exact: true })
     .click();
   await expect(dialog()).toHaveCount(0);
   await expect(
@@ -189,7 +193,9 @@ try {
   report.checks.push(
     "Deleting a focused populated category removes its tab/column, appends portraits with IDs and metadata intact, returns to All and fills width with two columns",
   );
-  await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Catalogue settings", exact: true })
+    .click();
   const settings = page.getByRole("dialog", { name: "Catalogue settings" });
   await settings.getByRole("textbox").first().fill("Kept Ω");
   await settings.getByRole("button", { name: "Save settings" }).click();
@@ -202,17 +208,18 @@ try {
   await page.getByRole("button", { name: "Portraits", exact: true }).click();
   await menu("Cream");
   await page
-    .getByRole("menuitem", { name: "Delete category", exact: true })
+    .getByRole("menuitem", { name: "Delete column", exact: true })
     .click();
+  await unlockDeleteWord(page);
   await dialog().getByRole("combobox").selectOption("powder");
   await dialog()
-    .getByRole("button", { name: "Delete category", exact: true })
+    .getByRole("button", { name: "Delete column", exact: true })
     .click();
   await expect(dialog()).toHaveCount(0);
   await layout(1);
   await menu("Kept Ω");
   await expect(
-    page.getByRole("menuitem", { name: "Delete category", exact: true }),
+    page.getByRole("menuitem", { name: "Delete column", exact: true }),
   ).toBeDisabled();
   await page.keyboard.press("Escape");
   await assert.rejects(

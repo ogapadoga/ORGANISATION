@@ -128,7 +128,7 @@ async function importArrangement(file) {
   await picker(file, dialogSave);
   await page
     .getByRole("button", {
-      name: "Import three-column arrangement…",
+      name: "Import column arrangement…",
       exact: true,
     })
     .click();

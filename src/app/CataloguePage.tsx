@@ -91,6 +91,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
             active={model.currentCatalogue.active.id}
             onSwitch={model.switchCataloguePage}
             onCreate={model.createCataloguePage}
+            onAddColumn={model.addCatalogueColumn}
           />
         }
         onAdd={() => add(focus ?? sections[0].id)}

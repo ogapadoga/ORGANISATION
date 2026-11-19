@@ -309,9 +309,11 @@ try {
   await check(
     "Forty-character category names stay within compact switcher segments",
     async () => {
-      await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
       await page
-        .getByRole("textbox", { name: "Section 1", exact: true })
+        .getByRole("button", { name: "Catalogue settings", exact: true })
+        .click();
+      await page
+        .getByRole("textbox", { name: "Column 1", exact: true })
         .fill("ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMN");
       await page
         .getByRole("button", { name: "Save settings", exact: true })
@@ -338,7 +340,9 @@ try {
   await check(
     "Folder-action preference hides gallery icons and restores them",
     async () => {
-      await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Catalogue settings", exact: true })
+        .click();
       await page
         .getByRole("checkbox", { name: "Show folder actions on portraits" })
         .uncheck();
@@ -348,7 +352,9 @@ try {
       await expect(
         page.locator(".editorial-gallery .folder-action"),
       ).toHaveCount(0);
-      await page.getByRole("button", { name: "Catalogue settings", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Catalogue settings", exact: true })
+        .click();
       await page
         .getByRole("checkbox", { name: "Show folder actions on portraits" })
         .check();

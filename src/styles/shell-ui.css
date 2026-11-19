@@ -237,6 +237,19 @@
 :root .catalogue-page-tabs button {
   border-color: var(--line-soft);
 }
+.catalogue-column-fields {
+  min-width: 0;
+  margin: 0;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.catalogue-column-fields .section-edit {
+  align-items: end;
+}
+.catalogue-column-fields .section-edit label:first-child {
+  min-width: 0;
+}
 /* Catalogue workspace: compact header and one row of controls. */
 .archive-shell .editorial-gallery.app:not(.zen-mode) {
   grid-template-rows: auto minmax(0, 1fr) 24px;

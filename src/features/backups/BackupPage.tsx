@@ -139,7 +139,7 @@ export function BackupPage({
           />
           <section
             className="backup-automatic"
-            aria-label="Three-column transfer"
+            aria-label="Column arrangement transfer"
           >
             <div>
               <h2>Move your catalogue to another computer</h2>
@@ -177,7 +177,7 @@ export function BackupPage({
               Export workspace…
             </button>
             <button disabled={!!busy} onClick={() => void choose(true)}>
-              Import three-column arrangement…
+              Import column arrangement…
             </button>
           </section>
           <section
@@ -464,7 +464,7 @@ export function BackupPage({
                     setConfirmed(false);
                   }}
                 />{" "}
-                Import three-column arrangement{" "}
+                Import column arrangement{" "}
                 <small>
                   Update matching portraits by stable ID and add new ones, in
                   their exported category/order. Copy names, covers/crops and

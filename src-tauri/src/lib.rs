@@ -96,8 +96,8 @@ pub fn run() {
             let db = db.and_then(|mut db| {
                 let mut values = std::collections::HashMap::new();
                 let snapshot = db.snapshot()?;
-                for id in ["blush", "powder", "cream"] {
-                    let key = format!("portrait_columns_{id}");
+                for section in &snapshot.sections {
+                    let key = format!("portrait_columns_{}", section.id);
                     if !snapshot.settings.contains_key(&key) {
                         values.insert(key, serde_json::json!(6));
                     }
@@ -165,6 +165,7 @@ pub fn run() {
             commands::save_settings,
             sections::delete_section,
             catalogue_pages::create_catalogue_page,
+            catalogue_pages::create_catalogue_column,
             tags::load_tags,
             tags::save_tag,
             collection_folders::save_collection_folder,

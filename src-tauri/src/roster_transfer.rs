@@ -8,7 +8,6 @@ use std::{
     path::Path,
 };
 
-const SECTIONS: [&str; 3] = ["blush", "powder", "cream"];
 #[cfg(test)]
 #[path = "roster_transfer_tests.rs"]
 mod tests;
@@ -16,13 +15,6 @@ mod tests;
 pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
     let source = Repository::open(&stage.join("catalogue.sqlite3"))?;
     let snapshot = source.snapshot()?;
-    if snapshot.sections.len() != snapshot.pages.len() * 3
-        || !SECTIONS
-            .iter()
-            .all(|id| snapshot.sections.iter().any(|section| section.id == *id))
-    {
-        return Err("A three-column transfer needs Blush, Powder and Cream category slots. Rename them freely, but keep all three categories.".into());
-    }
     if snapshot.portraits.len() > 10_000 {
         return Err("A transfer supports up to 10,000 portraits.".into());
     }
@@ -94,13 +86,11 @@ pub(super) fn restore(state: &AppState, stage: &Path) -> DbResult<(i64, i64)> {
                 media.insert(path.clone(), target.to_string_lossy().into_owned());
             }
         }
-        state.with_db_label("Import three-column arrangement", |destination| {
-            let sections = destination.snapshot()?.sections;
-            if !SECTIONS.iter().all(|id| sections.iter().any(|section| section.id == *id)) { return Err("Restore all three category slots before importing this arrangement.".into()); }
+        state.with_db_label("Import column arrangement", |destination| {
             let tx = destination.conn.transaction().map_err(db_error)?;
             crate::catalogue_pages::import_missing_pages(&source.conn, &tx)?;
             for section in &snapshot.sections {
-                if !tx.query_row("SELECT EXISTS(SELECT 1 FROM sections WHERE id=?1)",[&section.id],|r|r.get::<_,bool>(0)).map_err(db_error)? {return Err("Restore the missing category before importing this arrangement.".into());}
+                if !tx.query_row("SELECT EXISTS(SELECT 1 FROM sections WHERE id=?1)",[&section.id],|r|r.get::<_,bool>(0)).map_err(db_error)? {return Err("Restore the missing starter column before importing this arrangement.".into());}
             }
             let mut added = 0;
             let mut updated = 0;

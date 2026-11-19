@@ -41,9 +41,7 @@ it("requires an explicit destination, keeps files, and cancels without deletion"
     />,
   );
   unlockDeletion();
-  expect(
-    screen.getByRole("button", { name: "Delete category" }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Delete column" })).toBeDisabled();
   expect(screen.getByText(/No files will be deleted/)).toBeTruthy();
   expect(
     screen.getByRole("combobox").querySelector('option[value="blush"]'),
@@ -71,11 +69,11 @@ it("preserves selected destination and allows retry after a failed transaction",
   fireEvent.change(screen.getByRole("combobox"), {
     target: { value: "powder" },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Delete category" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete column" }));
   await screen.findByRole("alert");
   expect(close).not.toHaveBeenCalled();
   expect(screen.getByRole("combobox")).toHaveValue("powder");
-  fireEvent.click(screen.getByRole("button", { name: "Delete category" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete column" }));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(remove).toHaveBeenLastCalledWith("powder");
 });
@@ -93,7 +91,7 @@ it("deletes an empty category without needing a destination", async () => {
   );
   unlockDeletion();
   expect(screen.queryByRole("combobox")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Delete category" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete column" }));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(remove).toHaveBeenCalledWith(null);
 });

@@ -1,3 +1,4 @@
+import { unlockDeleteWord } from "./delete-word-helper.mjs";
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { spawn, execFile } from 'node:child_process';
@@ -198,16 +199,51 @@ try {
     .click();
   const newPage = page.getByRole("dialog", { name: "New catalogue page" });
   await newPage.getByLabel("Page name").fill("Casting shortlist");
+  await newPage.getByRole("button", { name: "Remove column 3" }).click();
+  await newPage
+    .getByRole("button", { name: "+ Add colour column", exact: true })
+    .click();
+  await newPage.getByRole("textbox", { name: "Column 3 name" }).fill("Slate");
+  await newPage.getByLabel("Colour for column 3").fill("#aab8ca");
+  await newPage
+    .getByRole("button", { name: "+ Add colour column", exact: true })
+    .click();
+  await newPage.getByRole("textbox", { name: "Column 4 name" }).fill("Rose");
+  await shot("catalogue-page-column-setup", 1180, 720);
   await newPage.getByRole("button", { name: "Create page" }).click();
   const activeTab = () => pageNav().locator("[aria-current=page]");
   await expect(activeTab()).toHaveText("Casting shortlist");
   await expect(page.locator(".catalogue-title > span")).toHaveText(
     "0 portraits",
   );
+  await expect(
+    page.getByRole("region", { name: "Cream", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Rose", exact: true }),
+  ).toBeVisible();
+  await pageNav()
+    .getByRole("button", { name: "Add colour column", exact: true })
+    .click();
+  const addColumn = page.getByRole("dialog", { name: "Add colour column" });
+  await addColumn.getByRole("textbox", { name: "Column name" }).fill("Gold");
+  await addColumn.getByLabel("Colour for column 1").fill("#f1dfae");
+  await addColumn
+    .getByRole("button", { name: "Add column", exact: true })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Gold", exact: true }),
+  ).toBeVisible();
   const beforeImport = await invoke("load_catalogue");
   const pageId = beforeImport.settings.active_catalogue_page;
-  const target = beforeImport.sections.find((s) => s.id === pageId + "--blush");
-  assert.ok(target);
+  const pageSections = beforeImport.sections.filter((s) =>
+    s.id.startsWith(pageId + "--"),
+  );
+  assert.equal(pageSections.length, 5);
+  const originalColumn = pageSections.find((s) => s.name === "Slate");
+  const target = pageSections.find((s) => s.name === "Gold");
+  assert.equal(originalColumn.color.toLowerCase(), "#aab8ca");
+  assert.equal(target.color.toLowerCase(), "#f1dfae");
   const importJob = randomUUID();
   const result = await invoke("import_portrait_batch", {
     jobId: importJob,
@@ -216,7 +252,7 @@ try {
         key: randomUUID(),
         input: {
           id: null,
-          sectionId: target.id,
+          sectionId: originalColumn.id,
           displayName: "Imported on page two",
           linkedFolderPath: null,
           notes: "",
@@ -241,6 +277,34 @@ try {
   await pageNav().getByRole("button", { name: "Casting shortlist" }).click();
   await expect(activeTab()).toHaveText("Casting shortlist");
   await shot("catalogue-pages-compact", 1180, 720);
+  const sectionFocus = page.getByRole("navigation", { name: "Section focus" });
+  await sectionFocus
+    .getByRole("button", { name: "Slate", exact: true })
+    .click({ button: "right" });
+  await page
+    .getByRole("menuitem", { name: "Delete column", exact: true })
+    .click();
+  await unlockDeleteWord(page);
+  const deleteColumn = page.getByRole("dialog", { name: "Delete column?" });
+  await expect(
+    deleteColumn.getByRole("button", { name: "Delete column", exact: true }),
+  ).toBeDisabled();
+  await deleteColumn.getByLabel("Move portraits to").selectOption(target.id);
+  await deleteColumn
+    .getByRole("button", { name: "Delete column", exact: true })
+    .click();
+  await expect(deleteColumn).toBeHidden();
+  await expect(
+    page.getByRole("region", { name: "Slate", exact: true }),
+  ).toHaveCount(0);
+  const afterDelete = await invoke("load_catalogue");
+  assert.equal(
+    afterDelete.portraits.find((p) => p.id === imported).sectionId,
+    target.id,
+  );
+  await record(
+    "custom page setup, fifth column added later, and populated column removed by moving its portrait",
+  );
   await close();
   await start();
   await expect(activeTab()).toHaveText("Casting shortlist");
@@ -263,6 +327,7 @@ try {
     target.id,
   );
   assert.deepEqual(recovered.pages, beforeImport.pages);
+  assert.deepEqual(recovered.sections, afterDelete.sections);
   await record(
     "named page creation, independent import and clearing, switching, restart and backup recovery",
   );

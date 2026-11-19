@@ -18,6 +18,7 @@ it("keeps switch controls disabled until the selected page finishes saving", asy
       pages={[mainCatalogue, { id: "another", name: "Casting" }]}
       onSwitch={onSwitch}
       onCreate={vi.fn()}
+      onAddColumn={vi.fn()}
     />,
   );
   const target = screen.getByRole("button", { name: "Casting" });

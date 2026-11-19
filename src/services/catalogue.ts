@@ -9,6 +9,11 @@ export interface CataloguePageInfo {
   id: string;
   name: string;
 }
+export interface NewCatalogueColumn {
+  name: string;
+  color: string;
+  starterSlot?: string;
+}
 export interface Snapshot {
   pages?: CataloguePageInfo[];
   edition?: "desktop" | "laptop";
@@ -28,8 +33,10 @@ export interface PortraitInput {
   notes: string;
 }
 export const catalogue = {
-  createPage: (name: string) =>
-    invoke<string>("create_catalogue_page", { name }),
+  createPage: (name: string, columns: NewCatalogueColumn[]) =>
+    invoke<string>("create_catalogue_page", { name, columns }),
+  createColumn: (pageId: string, { name, color }: NewCatalogueColumn) =>
+    invoke<void>("create_catalogue_column", { pageId, name, color }),
   move: (id: string, sectionId: string, beforeId: string | null) =>
     invoke<void>("move_portrait", { id, sectionId, beforeId }),
   load: () => invoke<Snapshot>("load_catalogue"),

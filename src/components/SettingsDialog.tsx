@@ -86,10 +86,10 @@ export function SettingsDialog({
         ) : (
           <>
             <p className="muted">Your categories, made your own.</p>
-            {draft.map((s) => (
+            {draft.map((s, index) => (
               <div className="section-edit" key={s.id}>
                 <label>
-                  Section {s.position + 1}
+                  Column {index + 1}
                   <input
                     required
                     maxLength={40}
@@ -110,7 +110,7 @@ export function SettingsDialog({
                     <input
                       disabled={busy || committed}
                       type="color"
-                      aria-label={`Colour for section ${s.position + 1}`}
+                      aria-label={`Colour for section ${index + 1}`}
                       value={s.color}
                       onChange={(e) =>
                         setDraft(

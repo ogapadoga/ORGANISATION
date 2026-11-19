@@ -6,7 +6,7 @@ V3 carries forward the offline Windows catalogue, including the light grayscale 
 
 ## Catalogue pages
 
-Choose **New page** above the portrait grid, enter a name, and choose **Create page**. Your existing portraits are on **Main catalogue**. Each new page starts with empty Blush, Powder and Cream columns. You can rename and recolour its columns, import portraits, and arrange them independently. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page.
+Choose **New page** above the portrait grid and enter a name. Keep, edit or remove the suggested Blush, Powder and Cream columns, and add your own before choosing **Create page**. Use **Add colour column** above the grid to expand any page. Use a column’s **…** menu to delete it. If it contains portraits, choose another column on the same page to move them to. Each page keeps at least one column. Your existing portraits are on **Main catalogue**. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page.
 
 ## Build and launch
 

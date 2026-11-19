@@ -27,7 +27,7 @@ import { useZenMode } from "../features/zen/useZenMode";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
 import { galleryCanvasLayout } from "../state/galleryCanvasLayout";
 import { pageCatalogue } from "../state/cataloguePages";
-import { catalogue } from "../services/catalogue";
+import { catalogue, type NewCatalogueColumn } from "../services/catalogue";
 import { useCatalogue } from "../state/useCatalogue";
 import { useFolderActions } from "../state/useFolderActions";
 import type { Portrait, Section } from "../types/domain";
@@ -401,12 +401,27 @@ export function useAppModel() {
     resetPageTools();
     await flushSettings();
   }
-  async function createCataloguePage(name: string) {
+  async function createCataloguePage(
+    name: string,
+    columns: NewCatalogueColumn[],
+  ) {
     const saved = await act(async () => {
       await flushSettings();
-      await catalogue.createPage(name);
+      await catalogue.createPage(name, columns);
     });
     if (saved) resetPageTools();
+    return saved;
+  }
+  const activeCataloguePageId = currentCatalogue.active.id;
+  async function addCatalogueColumn(column: NewCatalogueColumn) {
+    const saved = await act(async () => {
+      await flushSettings();
+      await catalogue.createColumn(activeCataloguePageId, column);
+    });
+    if (saved) {
+      setFocus(null);
+      requestAnimationFrame(resetView);
+    }
     return saved;
   }
   const sideWidth = sidebar.width;
@@ -443,6 +458,7 @@ export function useAppModel() {
     currentCatalogue,
     switchCataloguePage,
     createCataloguePage,
+    addCatalogueColumn,
     setProfileId,
     keepNotes,
     setKeepNotes,

@@ -22,7 +22,7 @@ export function DeleteCategoryDialog({
   const available = sections.filter((other) => other.id !== section.id);
   async function remove() {
     if (count > 0 && !destination) {
-      setError("Choose a category to receive the portraits.");
+      setError("Choose a column to receive the portraits.");
       return;
     }
     setBusy(true);
@@ -38,7 +38,7 @@ export function DeleteCategoryDialog({
   }
   return (
     <Modal
-      title="Delete category?"
+      title="Delete column?"
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -53,8 +53,8 @@ export function DeleteCategoryDialog({
         {count > 0 ? (
           <>
             <p>
-              This category contains {count} portrait{count === 1 ? "" : "s"}.
-              Choose where to move them before deleting the category.
+              This column contains {count} portrait{count === 1 ? "" : "s"}.
+              Choose where to move them before deleting the column.
             </p>
             <label>
               Move portraits to
@@ -68,7 +68,7 @@ export function DeleteCategoryDialog({
                 }}
               >
                 <option value="" disabled>
-                  Choose a category…
+                  Choose a column…
                 </option>
                 {available.map((other) => (
                   <option key={other.id} value={other.id}>
@@ -79,7 +79,7 @@ export function DeleteCategoryDialog({
             </label>
           </>
         ) : (
-          <p>This category is empty. Its tab and column will be removed.</p>
+          <p>This column is empty.</p>
         )}
         <p className="muted">
           Portraits, photos, collections and linked folders are kept. No files
@@ -107,7 +107,7 @@ export function DeleteCategoryDialog({
               busy || available.length === 0 || (count > 0 && !destination)
             }
           >
-            {busy ? "Deleting…" : "Delete category"}
+            {busy ? "Deleting…" : "Delete column"}
           </button>
         </div>
       </form>

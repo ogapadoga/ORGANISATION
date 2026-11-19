@@ -120,7 +120,7 @@ it("previews targeted arrangement import and waits for acknowledgement before ap
     />,
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Import three-column arrangement…" }),
+    screen.getByRole("button", { name: "Import column arrangement…" }),
   );
   const apply = await screen.findByRole("button", {
     name: "Import arrangement",

@@ -158,7 +158,7 @@ try {
   const fixedGrid = await grid();
   const gridColour = await gallery().evaluate((el) => {
     const probe = document.createElement("span");
-    probe.style.color = "var(--grid)";
+    probe.style.color = "var(--catalogue-grid)";
     el.append(probe);
     const colour = getComputedStyle(probe).color;
     probe.remove();

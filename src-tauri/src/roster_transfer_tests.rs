@@ -185,7 +185,7 @@ fn missing_photo_invalid_setting_and_deleted_category_leave_destination_intact()
         .unwrap();
     assert!(restore(&destination, &stage)
         .unwrap_err()
-        .contains("three category"));
+        .contains("missing starter column"));
     assert_eq!(
         destination
             .with_db(|db| Ok(db.snapshot()?.portraits.len()))

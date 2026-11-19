@@ -486,7 +486,7 @@ pub async fn restore_backup(
 ) -> DbResult<RestoreResult> {
     tauri::async_runtime::spawn_blocking(move || {
         if !["replace", "merge", "roster"].contains(&mode.as_str()) {
-            return Err("Choose Replace, Merge or three-column arrangement.".into());
+            return Err("Choose Replace, Merge or column arrangement.".into());
         }
         let state = app.state::<AppState>();
         let files = crate::library_lock::operation()?;

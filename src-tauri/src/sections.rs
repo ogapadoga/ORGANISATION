@@ -20,7 +20,11 @@ impl Repository {
             return Err("This category no longer exists.".into());
         }
         let sections: i64 = tx
-            .query_row("SELECT count(*) FROM sections JOIN catalogue_slots ON id=section_id WHERE page_id=?1", [crate::catalogue_pages::section_page(id)], |r| r.get(0))
+            .query_row(
+                "SELECT count(*) FROM catalogue_sections WHERE page_id=?1",
+                [crate::catalogue_pages::section_page(id)],
+                |r| r.get(0),
+            )
             .map_err(db_error)?;
         if sections <= 1 {
             return Err("Keep at least one category for your portraits.".into());

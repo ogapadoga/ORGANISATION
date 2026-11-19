@@ -5,12 +5,14 @@ use crate::models::Section;
 use serde_json::Value;
 
 pub(super) fn validate_sections(sections: &[Section]) -> DbResult<()> {
-    if !sections.is_empty()
-        && (sections.len() > 3
-            || sections.iter().any(|s| {
-                s.name.trim().is_empty() || s.name.chars().count() > 40 || !is_hex_colour(&s.color)
-            }))
-    {
+    for section in sections {
+        validate_column(&section.name, &section.color)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_column(name: &str, color: &str) -> DbResult<()> {
+    if name.trim().is_empty() || name.trim().chars().count() > 40 || !is_hex_colour(color) {
         return Err("Use category names (1–40 characters) and valid colours.".into());
     }
     Ok(())
@@ -394,7 +396,7 @@ mod tests {
         }
         let mut extra = original.clone();
         extra.push(original[0].clone());
-        assert!(validate_sections(&extra).is_err());
+        assert!(db.settings(extra, Default::default()).is_err());
         let mut duplicate = original.clone();
         duplicate[1].id = duplicate[0].id.clone();
         assert_eq!(

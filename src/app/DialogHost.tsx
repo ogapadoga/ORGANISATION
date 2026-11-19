@@ -195,9 +195,9 @@ export function DialogHost({
                   run: () => setRenamingCategory(sectionMenu),
                 },
                 {
-                  label: "Delete category",
+                  label: "Delete column",
                   danger: true,
-                  disabled: laptop || sections.length <= 1,
+                  disabled: sections.length <= 1,
                   run: () => setDeletingCategory(sectionMenu),
                 },
                 {

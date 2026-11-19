@@ -1,9 +1,9 @@
-mod settings;
+pub(crate) mod settings;
 
 use crate::models::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
-pub const SCHEMA_VERSION: i64 = 11;
+pub const SCHEMA_VERSION: i64 = 12;
 pub type DbResult<T> = Result<T, String>;
 pub struct Repository {
     pub conn: Connection,
@@ -220,6 +220,14 @@ impl Repository {
                 .map_err(db_error)?;
             tx.commit().map_err(db_error)?;
         }
+        if version < 12 {
+            let tx = conn.transaction().map_err(db_error)?;
+            tx.execute_batch(include_str!(
+                "../migrations/012_flexible_catalogue_columns.sql"
+            ))
+            .map_err(db_error)?;
+            tx.commit().map_err(db_error)?;
+        }
         let expiring:bool=conn.query_row("SELECT EXISTS(SELECT 1 FROM history_batches WHERE created_at<datetime('now','-30 days') UNION ALL SELECT 1 FROM portrait_trash WHERE expires_at<=datetime('now'))",[],|r|r.get(0)).map_err(db_error)?;
         let expired_media = if expiring {
             crate::tools::recovery_paths(&conn)?
@@ -244,7 +252,7 @@ impl Repository {
         Ok(Self { conn })
     }
     pub fn snapshot(&self) -> DbResult<Snapshot> {
-        let mut sections=self.conn.prepare("SELECT id,name,color,position,is_visible,created_at,updated_at FROM sections ORDER BY position").map_err(db_error)?;
+        let mut sections=self.conn.prepare("SELECT id,name,color,position,is_visible,created_at,updated_at FROM sections ORDER BY position,id").map_err(db_error)?;
         let sections = sections
             .query_map([], |r| {
                 Ok(Section {
@@ -460,7 +468,11 @@ impl Repository {
                 return Err("Edit one catalogue page at a time.".into());
             }
             let count: i64 = tx
-                .query_row("SELECT count(*) FROM sections JOIN catalogue_slots ON section_id=id WHERE page_id=?1", [page], |r| r.get(0))
+                .query_row(
+                    "SELECT count(*) FROM catalogue_sections WHERE page_id=?1",
+                    [page],
+                    |r| r.get(0),
+                )
                 .map_err(db_error)?;
             let ids: std::collections::HashSet<_> =
                 sections.iter().map(|section| &section.id).collect();
