@@ -90,6 +90,10 @@ export function PortraitCard({
           return;
         }
         profile?.cancel();
+        // Dragging an unselected portrait moves only that portrait and drops
+        // any leftover selection, so a group never travels unnoticed.
+        if (selection?.ids.size && !selection.ids.has(p.id))
+          selection.setIds(new Set());
         drag?.start(
           p.id,
           p.sectionId,
@@ -135,15 +139,18 @@ export function PortraitCard({
       tabIndex={0}
       onClick={(e) => {
         if (selection?.ignoreClick()) return;
+        // Only Ctrl/Shift or the Select portraits tool add to a selection.
+        // A plain click clears leftovers, so later drags move one portrait.
         if (
           selection &&
-          (selection.enabled || e.ctrlKey || e.metaKey || e.shiftKey)
+          (selection.explicit || e.ctrlKey || e.metaKey || e.shiftKey)
         ) {
           profile?.cancel();
           e.currentTarget.focus({ preventScroll: true });
           selection.select(p.id, e);
           return;
         }
+        if (selection?.ids.size) selection.setIds(new Set());
         onSelect(p.id);
         if (e.detail < 2 && !e.ctrlKey && !e.shiftKey)
           profile?.request(p.id, e.currentTarget);
