@@ -27,7 +27,6 @@ export function fixedPortraitLayout(
   height: number,
   extraHeight = 0,
   preferredColumns: number | null = null,
-  spreadSparseRow = false,
 ) {
   const metrics = galleryGridMetrics;
   const available = Math.max(1, baseWidth - metrics.inset * 2);
@@ -39,20 +38,14 @@ export function fixedPortraitLayout(
     ),
   );
   const manualColumns = photoColumnCount(preferredColumns);
-  const columns =
-    manualColumns ??
-    (spreadSparseRow && count > 0
-      ? Math.min(automaticColumns, count)
-      : automaticColumns);
+  // A short row packs from the left with the normal gap in every view.
+  const columns = manualColumns ?? automaticColumns;
   const baseCardWidth = Math.max(
     1,
     (available - (automaticColumns - 1) * metrics.gap) / automaticColumns,
   );
   const cardWidth = baseCardWidth * (size / PORTRAIT_ZOOM_BASE);
-  const gap =
-    spreadSparseRow && manualColumns === null && columns > 1
-      ? Math.max(metrics.gap, (available - cardWidth * columns) / (columns - 1))
-      : metrics.gap;
+  const gap = metrics.gap;
   const filledRowHeight = Math.ceil(
     cardWidth / PORTRAIT_RATIO + metrics.labelHeight + extraHeight,
   );

@@ -213,7 +213,6 @@ export function SectionColumn({
         ? galleryGridMetrics.unavailableHeight
         : 0),
     photoColumns,
-    viewMode === "focus",
   );
   const insertion = usePortraitInsertion({
     people: portraits,

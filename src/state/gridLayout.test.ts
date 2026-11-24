@@ -28,20 +28,22 @@ it("focus fills the width with more columns at both sizes", () => {
     );
   }
 });
-it("spreads a sparse automatic focus row to the far edge without enlarging photos", () => {
-  for (const count of [3, 12, 30]) {
-    const normal = fixedPortraitLayout(3400, 72, count, 0, 900);
-    const focused = fixedPortraitLayout(3400, 72, count, 0, 900, 0, null, true);
-    expect(focused.columns).toBe(count);
-    expect(focused.rows).toBe(1);
-    expect(focused.cardWidth).toBe(normal.cardWidth);
-    expect(focused.contentWidth).toBe(3400);
-    expect(focused.gap).toBeGreaterThanOrEqual(galleryGridMetrics.gap);
+it("packs a sparse row side by side with the normal gap instead of spreading it", () => {
+  for (const count of [1, 4, 12]) {
+    const sparse = fixedPortraitLayout(3400, 72, count, 0, 900);
+    const full = fixedPortraitLayout(3400, 72, 1000, 0, 900);
+    expect(sparse.gap).toBe(galleryGridMetrics.gap);
+    expect(sparse.cardWidth).toBe(full.cardWidth);
+    expect(sparse.columns).toBe(full.columns);
+    expect(sparse.rows).toBe(1);
+    // The last card ends right after count cards and count-1 normal gaps.
+    const lastRight =
+      galleryGridMetrics.inset +
+      count * sparse.cardWidth +
+      (count - 1) * galleryGridMetrics.gap;
+    expect(lastRight).toBeLessThan(3400 / 2);
   }
-  const single = fixedPortraitLayout(3400, 72, 1, 0, 900, 0, null, true);
-  expect(single.columns).toBe(1);
-  expect(Number.isFinite(single.gap)).toBe(true);
-  expect(fixedPortraitLayout(3400, 72, 30, 0, 900, 0, 4, true).columns).toBe(4);
+  expect(fixedPortraitLayout(3400, 72, 30, 0, 900, 0, 4).columns).toBe(4);
 });
 it("matches the reference density and reserves space for names and status", () => {
   const layout = gridLayout(532, 72, 34, 0, 660);
