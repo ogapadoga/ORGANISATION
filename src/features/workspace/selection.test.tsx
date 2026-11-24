@@ -25,11 +25,18 @@ function Harness() {
     <>
       <button onClick={() => s.setEnabled(true)}>Select mode</button>
       <button onClick={() => s.select("a")}>Select A</button>
+      <button onClick={() => s.setEnabled(false)}>Done</button>
       <button onClick={() => s.select("c", { shiftKey: true })}>
         Range to C
       </button>
       <output>{[...s.ids].sort().join(",")}</output>
-      <main className="catalogue" tabIndex={0} onPointerDownCapture={s.start}>
+      <main
+        className="catalogue"
+        tabIndex={0}
+        data-enabled={s.enabled}
+        data-explicit={s.explicit}
+        onPointerDownCapture={s.start}
+      >
         {people.map((p) => (
           <article data-portrait-id={p.id} key={p.id}>
             {p.id}
@@ -146,4 +153,50 @@ it("leaves selected cards available for group dragging and excludes zoom tool/sc
   });
   fireEvent.pointerMove(window, { pointerId: 4, clientX: 100, clientY: 145 });
   expect(screen.getByRole("status")).toHaveTextContent(/^a$/);
+});
+
+it("never leaves selection on after an empty box or after the last portrait is deselected", () => {
+  render(<Harness />);
+  const gallery = layout();
+  // A short drag in a gap between cards selects nothing.
+  fireEvent.pointerDown(gallery, {
+    button: 0,
+    pointerId: 5,
+    clientX: 112,
+    clientY: 300,
+  });
+  fireEvent.pointerMove(window, { pointerId: 5, clientX: 118, clientY: 305 });
+  fireEvent.pointerUp(window, { pointerId: 5 });
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  expect(gallery.dataset.enabled).toBe("false");
+  fireEvent.click(screen.getByText("Select A"));
+  expect(gallery.dataset.enabled).toBe("true");
+  fireEvent.click(screen.getByText("Select A"));
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  expect(gallery.dataset.enabled).toBe("false");
+});
+it("lets an unselected card be dragged during a click selection but box-selects in Select mode", () => {
+  render(<Harness />);
+  const gallery = layout();
+  fireEvent.click(screen.getByText("Select A"));
+  const cardB = gallery.querySelectorAll("article")[1];
+  const pressB = (pointerId: number) => {
+    fireEvent.pointerDown(cardB, {
+      button: 0,
+      pointerId,
+      clientX: 150,
+      clientY: 60,
+    });
+    fireEvent.pointerMove(window, { pointerId, clientX: 330, clientY: 145 });
+    fireEvent.pointerUp(window, { pointerId });
+  };
+  pressB(6);
+  expect(screen.getByRole("status")).toHaveTextContent(/^a$/);
+  expect(gallery.dataset.explicit).toBe("false");
+  fireEvent.click(screen.getByText("Select mode"));
+  pressB(7);
+  expect(screen.getByRole("status")).toHaveTextContent("b,c");
+  fireEvent.click(screen.getByText("Done"));
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  expect(gallery.dataset.enabled).toBe("false");
 });

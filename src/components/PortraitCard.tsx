@@ -78,13 +78,13 @@ export function PortraitCard({
       data-drag-source={drag?.source?.ids.includes(p.id) || undefined}
       data-portrait-id={p.id}
       draggable={
-        reorderEnabled && (!selection?.enabled || selection.ids.has(p.id))
+        reorderEnabled && (!selection?.explicit || selection.ids.has(p.id))
       }
       onDragStart={(e) => {
         if (
           e.defaultPrevented ||
           !reorderEnabled ||
-          (selection?.enabled && !selection.ids.has(p.id))
+          (selection?.explicit && !selection.ids.has(p.id))
         ) {
           e.preventDefault();
           return;

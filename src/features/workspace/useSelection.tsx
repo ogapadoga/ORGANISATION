@@ -9,7 +9,10 @@ import {
 import type { Portrait } from "../../types/domain";
 import { gridSelection, type SelectionGrid } from "./selectionGeometry";
 export interface SelectionController {
+  /** True while portraits are selected or Select portraits is switched on. */
   enabled: boolean;
+  /** Select portraits was switched on; a press on any card may start a box. */
+  explicit: boolean;
   ids: Set<string>;
   setEnabled: (value: boolean) => void;
   setIds: (ids: Set<string>) => void;
@@ -42,7 +45,10 @@ export function rangeSelection(
   return result;
 }
 export function useSelection(people: Portrait[], order: string[]) {
-  const [enabled, setEnabled] = useState(false),
+  // Only the Select portraits tool keeps the mode on by itself. A Ctrl/Shift
+  // click or a box from empty canvas is active only while it selects something,
+  // so an empty or accidental box never leaves portraits undraggable.
+  const [explicit, setExplicit] = useState(false),
     [ids, setIds] = useState(new Set<string>()),
     [rectangle, setRectangle] = useState<{
       left: number;
@@ -72,16 +78,22 @@ export function useSelection(people: Portrait[], order: string[]) {
     clientY: number;
     original: Set<string>;
   } | null>(null);
+  const enabled = explicit || ids.size > 0;
+  const setEnabled = useCallback((value: boolean) => {
+    setExplicit(value);
+    if (!value) setIds((current) => (current.size ? new Set() : current));
+  }, []);
   const idsRef = useRef(ids);
   idsRef.current = ids;
   const enabledRef = useRef(enabled);
   enabledRef.current = enabled;
+  const explicitRef = useRef(explicit);
+  explicitRef.current = explicit;
   const select = useCallback(
     (
       id: string,
       mods: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean } = {},
     ) => {
-      setEnabled(true);
       setIds((current) => {
         if (mods.shiftKey)
           return rangeSelection(
@@ -194,7 +206,6 @@ export function useSelection(people: Portrait[], order: string[]) {
       e.preventDefault();
       if (!d.moved) {
         d.moved = true;
-        setEnabled(true);
         frame = requestAnimationFrame(tick);
       }
       update();
@@ -219,7 +230,7 @@ export function useSelection(people: Portrait[], order: string[]) {
         if (drag.current) cancel();
         else {
           setIds(new Set());
-          setEnabled(false);
+          setExplicit(false);
         }
       }
       if (e.key === " " && drag.current) cancel();
@@ -258,8 +269,14 @@ export function useSelection(people: Portrait[], order: string[]) {
       e.target.closest('button,input,select,textarea,[contenteditable="true"]')
     )
       return;
+    // A press on a portrait drags it, except with the Select portraits tool
+    // on, where an unselected card may start a box over a dense grid.
     const card = e.target.closest<HTMLElement>("[data-portrait-id]");
-    if (card && (!enabled || idsRef.current.has(card.dataset.portraitId ?? "")))
+    if (
+      card &&
+      (!explicitRef.current ||
+        idsRef.current.has(card.dataset.portraitId ?? ""))
+    )
       return;
     const r = e.currentTarget.getBoundingClientRect();
     if (
@@ -288,6 +305,7 @@ export function useSelection(people: Portrait[], order: string[]) {
   };
   const controller: SelectionController = {
     enabled,
+    explicit,
     ids,
     setEnabled,
     setIds,
