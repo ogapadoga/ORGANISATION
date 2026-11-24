@@ -145,7 +145,6 @@ export function CataloguePage({ model }: { model: AppModel }) {
         onRoom={() => navigate("room")}
         onBackups={() => navigate("backups")}
         onNotes={() => setKeepNotes(true)}
-        onImportImages={() => void pickImages(focus ?? sections[0].id)}
         onDeleteAll={deleteAllInFocus}
         deleteAllDisabled={
           !focus || !portraits.some((portrait) => portrait.sectionId === focus)

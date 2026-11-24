@@ -167,9 +167,6 @@ try {
   );
   await zoom();
   await page.getByRole("button", { name: "Blush", exact: true }).click();
-  await page
-    .getByRole("textbox", { name: "Search portraits" })
-    .fill("Portrait");
   await page.getByRole("button", { name: "Enter Zen Mode" }).click();
   await expect(page.locator(".app.zen-mode")).toBeVisible();
   await page.locator(".section-heading").first().click({ button: "right" });
@@ -179,14 +176,21 @@ try {
   await expect(
     page.getByRole("button", { name: "Blush", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(
-    page.getByRole("textbox", { name: "Search portraits" }),
-  ).toHaveValue("Portrait");
+  // Let the app's own Fit write land before zoom() overwrites the setting.
+  await expect
+    .poll(async () => (await snapshot()).settings.portrait_size)
+    .toBe(72);
   report.checks.push(
-    "Fit works in focused Zen and retains category, search and Zen state",
+    "Fit works in focused Zen and retains category and Zen state",
   );
   await zoom();
-  await page.getByRole("button", { name: "Add portrait", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Section actions for Blush", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^More section actions/ }).click();
+  await page
+    .getByRole("menuitem", { name: "Add Portrait", exact: true })
+    .click();
   await page.getByRole("button", { name: /^Add photo/ }).click();
   const editor = page.getByRole("dialog", {
     name: "Adjust Thumbnail Photo",
@@ -250,15 +254,6 @@ try {
     .click({ button: "right" });
   await page.keyboard.press("Escape");
   await expect(gallery()).toHaveAttribute("data-zoom-scale", String(320 / 72));
-  const input = page.getByRole("textbox", { name: "Search portraits" });
-  const intercepted = await input.evaluate(
-    (el) =>
-      !el.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, cancelable: true }),
-      ),
-  );
-  assert.equal(intercepted, false);
-  await expect(page.getByRole("menu")).toHaveCount(0);
   await page
     .getByRole("button", { name: "ALL", exact: true })
     .click({ button: "right" });
@@ -267,7 +262,7 @@ try {
   assert.deepEqual(after.portraits, before.portraits);
   assert.deepEqual(after.sections, before.sections);
   report.checks.push(
-    "Escape preserves zoom; editable text retains its native menu; portraits, photos, names, tags and folder metadata remain unchanged",
+    "Escape preserves zoom; portraits, photos, names, tags and folder metadata remain unchanged",
   );
   await shutdown();
   await launch();

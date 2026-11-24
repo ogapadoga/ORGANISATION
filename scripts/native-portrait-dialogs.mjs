@@ -68,7 +68,12 @@ try {
       await expect(pick).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("Escape");
       await page
-        .getByRole("button", { name: "Add portrait", exact: true })
+        .getByRole("button", { name: /^Section actions for / })
+        .first()
+        .click();
+      await page.getByRole("button", { name: /^More section actions/ }).click();
+      await page
+        .getByRole("menuitem", { name: "Add Portrait", exact: true })
         .click();
       const editor = page.getByRole("dialog", { name: "Add portrait" });
       await expect(

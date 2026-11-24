@@ -57,7 +57,6 @@ export interface ToolbarProps {
   onTags: () => void;
   onRoom: () => void;
   onBackups: () => void;
-  onImportImages: () => void;
   onDeleteAll: () => void;
   deleteAllDisabled: boolean;
   onZen: () => void;
@@ -153,30 +152,6 @@ export function Toolbar(p: ToolbarProps) {
               ? `${p.matchCount} matches`
               : `${p.portraitCount} ${p.portraitCount === 1 ? "portrait" : "portraits"}`}
           </span>
-        </div>
-        <label className="search">
-          <Icon name="search" size={16} />
-          <input
-            aria-label="Search portraits"
-            placeholder="Search names & notes…"
-            value={p.query}
-            onChange={(e) => p.onQuery(e.target.value)}
-          />
-          {p.query && (
-            <button aria-label="Clear search" onClick={() => p.onQuery("")}>
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </label>
-        <div className="catalogue-primary-actions">
-          <button className="v2-secondary" onClick={p.onImportImages}>
-            <Icon name="folder" size={16} />
-            Import images
-          </button>
-          <button className="v2-primary" onClick={p.onAdd}>
-            <Icon name="plus" size={16} />
-            Add portrait
-          </button>
         </div>
       </header>
       <div className="catalogue-controls">

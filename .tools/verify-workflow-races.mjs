@@ -72,7 +72,8 @@ try {
   backup=await invoke('create_backup');
   assert.ok(normalized(backup.path).startsWith(normalized(library)+'\\'),'Storage must be isolated');
   const suffix=randomUUID().slice(0,8), name='Workflow retry '+suffix;
-  await page.getByRole('button',{name:'Add portrait',exact:true}).click();
+  const addPortraitIn=async(section)=>{await page.getByRole("button",{name:"Section actions for "+section,exact:true}).click();await page.getByRole("button",{name:/^More section actions/}).click();await page.getByRole("menuitem",{name:"Add Portrait",exact:true}).click();};
+  await addPortraitIn('Blush');
   let dialog=page.getByRole('dialog',{name:'Add portrait',exact:true});
   await dialog.getByLabel('Name',{exact:true}).fill(name);
   await arm('load_catalogue','fail');
@@ -85,7 +86,7 @@ try {
   assert.equal(await page.evaluate(()=>window.__workflowAudit.events.filter(e=>e.command==='save_portrait').length),1);
   await check('Portrait save commits once; failed refresh gives Retry refresh and never creates a duplicate');
 
-  await page.getByRole('button',{name:'Add portrait',exact:true}).click();
+  await addPortraitIn('Blush');
   dialog=page.getByRole('dialog',{name:'Add portrait',exact:true});
   await dialog.getByLabel('Name',{exact:true}).fill('Before '+suffix);
   await dialog.getByRole('textbox',{name:'Search collections'}).fill('Workflow tag '+suffix);

@@ -276,7 +276,7 @@
 }
 .catalogue-header {
   display: grid;
-  grid-template-columns: minmax(190px, 1fr) minmax(140px, 1fr) auto;
+  grid-template-columns: minmax(190px, 1fr);
   gap: var(--spacing-4);
   align-items: center;
   min-height: 64px;
@@ -297,23 +297,6 @@
   font-size: var(--type-12);
   color: var(--ink-muted);
 }
-.archive-shell .catalogue-header .search {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  width: 100%;
-  height: 34px;
-  margin: 0;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-md);
-  background: var(--panel);
-}
-.archive-shell .catalogue-header .search input {
-  font: var(--type-13) var(--org-font-ui);
-  min-width: 0;
-}
-.catalogue-primary-actions,
 .catalogue-controls,
 .catalogue-view-controls,
 .catalogue-history,
@@ -322,16 +305,6 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
-}
-.catalogue-primary-actions {
-  gap: var(--spacing-2);
-}
-.catalogue-primary-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  white-space: nowrap;
 }
 .catalogue-controls {
   min-height: 48px;
@@ -468,11 +441,6 @@
 @media (max-width: 1100px) {
   .catalogue-header {
     gap: 8px;
-    grid-template-columns: minmax(180px, 1fr) minmax(120px, 1fr) auto;
-  }
-  .catalogue-primary-actions button {
-    padding: 8px;
-    font-size: var(--type-12);
   }
   .catalogue-view-controls {
     margin-left: 0;
