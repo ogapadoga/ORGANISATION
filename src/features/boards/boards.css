@@ -39,7 +39,7 @@
   grid-column: 2;
   width: 100%;
   margin: 0 0 18px;
-  border-radius: 24px;
+  border-radius: var(--radius-xs);
   background: var(--panel);
 }
 .boards-page .boards-tools {
@@ -53,7 +53,7 @@
   font-size: var(--type-11);
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 16px;
+  border-radius: var(--radius-xs);
   padding-left: var(--spacing-3);
   height: 38px;
   white-space: nowrap;
@@ -66,7 +66,7 @@
   background: transparent;
   padding: var(--spacing-2) 6px;
   max-width: 145px;
-  border-radius: 16px;
+  border-radius: var(--radius-xs);
 }
 .boards-scroll {
   flex: 1;

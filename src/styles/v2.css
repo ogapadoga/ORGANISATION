@@ -61,7 +61,7 @@
   font-size: var(--type-11);
   border: 1px solid var(--line);
   padding: 3px var(--spacing-1);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   margin-left: auto;
   color: var(--v2-accent);
 }
@@ -108,7 +108,7 @@
   min-height: 39px;
   margin: 3px 0;
   padding: 9px var(--spacing-3);
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   font-size: var(--type-11);
   text-align: left;
   color: var(--v2-muted);
@@ -482,7 +482,7 @@
 }
 .archive-shell :is(.backup-panel, .customise-panel, .tags-hub-main) {
   padding: var(--spacing-7);
-  border-radius: 9px;
+  border-radius: var(--radius-xs);
 }
 .archive-shell :is(.backup-page, .customise-page, .tags-hub) h1 {
   text-align: left;

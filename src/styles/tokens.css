@@ -33,15 +33,16 @@
   --shadow-sm: 0 2px 8px #00000008;
   --shadow-md: 0 8px 28px #0000000d;
   --shadow-lg: 0 18px 80px #00000026;
+  /* Every interface corner shares one almost-sharp 2px radius; circles use 50%. */
   --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-5: 5px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 12px;
-  --radius-14: 14px;
-  --radius-gallery: 17px;
+  --radius-sm: 2px;
+  --radius-5: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-14: 2px;
+  --radius-gallery: 2px;
   --radius-pill: 999px;
   --spacing-1: 4px;
   --spacing-2: 8px;

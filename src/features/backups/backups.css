@@ -47,7 +47,7 @@
   margin: var(--spacing-6);
   padding: var(--spacing-7) 34px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius-xs);
   background: var(--panel);
   box-shadow: var(--shadow-md);
   overflow: auto;

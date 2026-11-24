@@ -117,7 +117,7 @@ h1 {
   width: 32px;
   height: 32px;
   padding: 6px;
-  border-radius: 9px;
+  border-radius: var(--radius-xs);
 }
 .search {
   width: min(calc(100% - 8px), 470px);
@@ -131,7 +131,7 @@ h1 {
   padding: 0 var(--spacing-3);
   gap: 9px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-xs);
   color: var(--org-muted-ink);
   background: var(--panel);
 }
@@ -160,14 +160,14 @@ h1 {
   display: flex;
   padding: 2px;
   background: var(--panel);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
 }
 .toolbar nav button {
   flex: 1;
   min-width: 0;
   padding: 0 var(--spacing-2);
   font-size: var(--type-16);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   color: var(--ink);
   overflow: hidden;
   white-space: nowrap;
@@ -527,7 +527,7 @@ label.checkbox {
   justify-content: center;
   width: 19px;
   height: 19px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--line);
 }
 .folder-action {

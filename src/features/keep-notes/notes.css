@@ -314,7 +314,7 @@
   border-color: transparent;
 }
 .keep-notes-page .note-labels button {
-  border-radius: 20px;
+  border-radius: var(--radius-xs);
   background: var(--panel);
 }
 .note-list {

@@ -23,7 +23,7 @@
 .selection-actions button {
   border: 1px solid var(--line);
   padding: 7px 10px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 .selection-actions .danger {
   color: var(--danger);
