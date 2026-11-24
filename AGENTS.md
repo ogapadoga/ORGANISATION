@@ -38,3 +38,21 @@ Once the user approves a plan, continue through implementation, verification, an
 - Handoff notes: when finishing a task, tell the user what changed, which checks ran with their results (PASS/FAIL/SKIPPED, never describing a skipped check as passed), and anything left unfinished. Put the same short summary in the commit message body so the next agent can read it with `git log`.
 - No destructive git commands: never run `git reset --hard`, `git checkout -- .`, `git restore .`, `git clean`, `git stash`, `git push --force`, `git commit --amend`, or `git rebase` unless the user asks for that specific command. They can silently delete or rewrite the other agent's work, and both agents share one stash list.
 - Shared-standard change record (2026-11-13): recorded the existing tools and formatter defaults, following the Collage Atelier V3 standard. Added `.editorconfig`, `.nvmrc`, `rust-toolchain.toml`, the `packageManager` field, the `verify` npm script, and `CLAUDE.md` containing `@AGENTS.md`. Existing npm scripts, ESLint/TypeScript/Vitest/Vite configuration, dependency versions and both lockfiles are unchanged.
+
+## Personal Launcher release export
+
+On this Windows workstation the release command exports the completed package to
+C:\personal-launcher after its build and packaging steps succeed.
+
+For a disposable build using a release command, set $env:PERSONAL_LAUNCHER_SKIP = "1" first.
+
+```powershell
+npm run build:portable
+npm run build:desktop
+```
+
+If the update reports pending, close the app and retry the saved build.
+
+```powershell
+pwsh -NoProfile -File "C:\personal-launcher\Publish-Release.ps1" -App "ORGANISATION V3" -Retry
+```
