@@ -31,6 +31,7 @@ mod power;
 mod repository;
 mod restore_recovery;
 mod sections;
+mod semantic;
 #[cfg(any(feature = "stress-test", test))]
 mod stress;
 mod tags;
@@ -151,6 +152,10 @@ pub fn run() {
             tools::catalogue_tools,
             link_health::preview_folder_repair,
             duplicates::find_duplicates,
+            semantic::semantic_status,
+            semantic::semantic_index,
+            semantic::semantic_search,
+            semantic::semantic_similar,
             contact_sheet::contact_sheet_sources,
             contact_sheet::export_contact_sheet,
             keep_notes::load_project_notes,

@@ -8,6 +8,7 @@ import { BulkPanel } from "./BulkPanel";
 import { FiltersPanel } from "./FiltersPanel";
 import { FolderHealthPanel } from "./FolderHealthPanel";
 import { DuplicatesPanel } from "./DuplicatesPanel";
+import { VisualSearchPanel } from "./VisualSearchPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ExportPanel } from "./ExportPanel";
 import type {
@@ -25,6 +26,7 @@ const tabs: { id: ToolTab; name: string }[] = [
   { id: "filters", name: "Filters" },
   { id: "links", name: "Folder links" },
   { id: "duplicates", name: "Duplicates" },
+  { id: "visual", name: "Visual search" },
   { id: "views", name: "Saved views" },
   { id: "compare", name: "Compare / shortlist" },
   { id: "fields", name: "Custom fields" },
@@ -153,6 +155,12 @@ export function WorkspacePage(p: Props) {
         )}
         {p.tab === "duplicates" && (
           <DuplicatesPanel
+            people={p.people}
+            onCompare={() => p.onTab("compare")}
+          />
+        )}
+        {p.tab === "visual" && (
+          <VisualSearchPanel
             people={p.people}
             onCompare={() => p.onTab("compare")}
           />

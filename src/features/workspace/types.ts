@@ -85,6 +85,7 @@ export type ToolTab =
   | "filters"
   | "links"
   | "duplicates"
+  | "visual"
   | "views"
   | "compare"
   | "fields"
@@ -166,4 +167,20 @@ export interface DuplicateReport {
   groups: DuplicateGroup[];
   scanned: number;
   skipped: number;
+}
+export interface SemanticStatus {
+  modelAvailable: boolean;
+  modelDir: string;
+  indexed: number;
+  total: number;
+}
+export interface SemanticIndexReport {
+  added: number;
+  indexed: number;
+  skipped: number;
+  total: number;
+}
+export interface SemanticMatch {
+  id: string;
+  score: number;
 }

@@ -29,3 +29,6 @@ __pycache__/
 *.pfx
 *.p12
 *.key
+
+# Local visual search model weights (downloaded, never committed)
+/models/

@@ -36,6 +36,10 @@ image = { version = "=0.25.10", default-features = false, features = ["jpeg", "p
 sha2 = "=0.10.9"
 aho-corasick = "=1.1.5"
 base64 = "=0.22.1"
+candle-core = "=0.11.1"
+candle-nn = "=0.11.1"
+candle-transformers = "=0.11.1"
+tokenizers = { version = "=0.22.2", default-features = false, features = ["fancy-regex"] }
 
 tempfile = "=3.27.0"
 

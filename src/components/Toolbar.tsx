@@ -292,6 +292,9 @@ export function Toolbar(p: ToolbarProps) {
                 <button onClick={() => p.workspace?.onTools("compare")}>
                   Compare
                 </button>
+                <button onClick={() => p.workspace?.onTools("visual")}>
+                  Visual search
+                </button>
                 <button onClick={() => p.workspace?.onTools("history")}>
                   Catalogue tools
                 </button>

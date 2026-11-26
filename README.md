@@ -84,6 +84,16 @@ Native checks create separate disposable profiles under `test-data` and write re
 
 Deleting a card does not delete its linked folder. Image imports make app-owned copies. Keep original files in your own folders.
 
+## Visual search (prototype)
+
+**Tools → Visual search** finds portraits from a written description, such as "black and white photo", and finds portraits that look like a chosen one. Choose **Index photos** first. Indexing reads each app-managed thumbnail once. Then use **Search**, **Similar** on a result, or **Find similar to selected** with one portrait selected. Results can be selected or compared.
+
+The prototype runs Apple's MobileCLIP-S1 on the CPU through Hugging Face candle. It works offline and never changes catalogue records. Embeddings are kept in `performance-cache/semantic-mobileclip-s1.bin`, keyed by thumbnail contents. That cache is left out of backups and rebuilds when deleted or damaged.
+
+The model is not bundled. Put `open_clip_model.safetensors` (340 MB) and `tokenizer.json` from [apple/MobileCLIP-S1-OpenCLIP](https://huggingface.co/apple/MobileCLIP-S1-OpenCLIP) in the library's `models\mobileclip-s1` folder. On the owner's PC that is `Data\com.local.organisation.v3\models\mobileclip-s1`. The weights use Apple's sample-code licence. `ORGANISATION_V3_SEMANTIC_MODEL` points the app or the Rust tests at another folder. With it set, `cargo test` also runs the real-model check. The checkout's git-ignored `models\` folder holds a development copy.
+
+candle 0.11.1 gives wrong results for every image after the first in a stacked MobileCLIP batch. The code therefore embeds one image per thread, and a test checks that.
+
 ## V2 release history
 
 Version **0.3.31** introduces a light grayscale interface: white and soft-gray surfaces, charcoal controls, restrained borders, and a light Image Viewer. Photos, PSD previews, saved catalogue colours, note colours and collection artwork retain their colours. Fullscreen image viewing stays black.
