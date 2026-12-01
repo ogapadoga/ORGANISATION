@@ -6,6 +6,7 @@ import type {
 } from "../services/catalogue";
 import { Modal } from "./Modal";
 import { Icon } from "./Icon";
+import type { ThemePage } from "../features/theme-pages/types";
 
 export function CataloguePageTabs({
   pages,
@@ -16,6 +17,10 @@ export function CataloguePageTabs({
   onRename,
   onDelete,
   onAddColumn,
+  themePages,
+  activeTheme = null,
+  onOpenTheme,
+  onNewTheme,
 }: {
   pages: CataloguePageInfo[];
   active: string;
@@ -25,6 +30,11 @@ export function CataloguePageTabs({
   onRename?: (id: string, name: string) => Promise<boolean>;
   onDelete?: (id: string) => Promise<boolean>;
   onAddColumn: (column: NewCatalogueColumn) => Promise<boolean>;
+  /** Saved tag filters shown as their own group after the catalogue pages. */
+  themePages?: ThemePage[];
+  activeTheme?: string | null;
+  onOpenTheme?: (id: string) => void;
+  onNewTheme?: () => void;
 }) {
   const [adding, setAdding] = useState<"page" | "column" | null>(null);
   const [editing, setEditing] = useState(false);
@@ -44,7 +54,7 @@ export function CataloguePageTabs({
   const activePage = pages.find((page) => page.id === active);
   const canDelete = active !== "main" && activePortraitCount === 0;
   async function switchPage(id: string) {
-    if (busy || id === active) return;
+    if (busy || (id === active && !activeTheme)) return;
     setBusy(true);
     try {
       await onSwitch(id);
@@ -105,7 +115,9 @@ export function CataloguePageTabs({
             key={page.id}
             type="button"
             disabled={busy}
-            aria-current={page.id === active ? "page" : undefined}
+            aria-current={
+              page.id === active && !activeTheme ? "page" : undefined
+            }
             onClick={() => void switchPage(page.id)}
           >
             {page.name}
@@ -130,18 +142,20 @@ export function CataloguePageTabs({
           <Icon name="plus" size={16} />
           New page
         </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setColumns([draftColumn()]);
-            setAdding("column");
-          }}
-        >
-          <Icon name="plus" size={16} />
-          Add colour column
-        </button>
-        {onRename && activePage && (
+        {!activeTheme && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setColumns([draftColumn()]);
+              setAdding("column");
+            }}
+          >
+            <Icon name="plus" size={16} />
+            Add colour column
+          </button>
+        )}
+        {onRename && activePage && !activeTheme && (
           <button
             type="button"
             disabled={busy}
@@ -155,6 +169,34 @@ export function CataloguePageTabs({
             <Icon name="settings" size={16} />
             Page settings
           </button>
+        )}
+        {onOpenTheme && (
+          <span
+            className="catalogue-theme-group"
+            role="group"
+            aria-label="Theme Pages"
+          >
+            <span>THEME PAGES</span>
+            {themePages?.map((page) => (
+              <button
+                key={page.id}
+                type="button"
+                className="catalogue-theme-tab"
+                disabled={busy}
+                aria-current={page.id === activeTheme ? "page" : undefined}
+                title="Theme Page · shows people by tag"
+                onClick={() => onOpenTheme(page.id)}
+              >
+                {page.name}
+              </button>
+            ))}
+            {onNewTheme && (
+              <button type="button" disabled={busy} onClick={onNewTheme}>
+                <Icon name="plus" size={16} />
+                Theme Page
+              </button>
+            )}
+          </span>
         )}
       </nav>
       {editing && activePage && (

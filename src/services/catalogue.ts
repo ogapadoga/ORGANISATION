@@ -23,6 +23,7 @@ export interface Snapshot {
   portraits: Portrait[];
   settings: Record<string, unknown>;
   tags?: TagSnapshot;
+  themePages?: import("../features/theme-pages/types").ThemePage[];
 }
 export interface PortraitInput {
   id: string | null;

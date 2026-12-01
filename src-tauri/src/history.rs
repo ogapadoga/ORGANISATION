@@ -29,6 +29,8 @@ const TABLES: &[&str] = &[
     "smart_rooms",
     "intake_batches",
     "intake_entries",
+    "theme_pages",
+    "theme_page_tags",
 ];
 #[cfg(test)]
 #[path = "history_tests.rs"]

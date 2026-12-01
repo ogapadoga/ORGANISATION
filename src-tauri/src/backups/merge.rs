@@ -51,6 +51,7 @@ pub(super) fn merge_restore(state: &AppState, stage: &Path) -> DbResult<(i64, i6
             let section_map = map_sections(&source, &tx)?;
             let tag_map = merge_tags(&source, &tx, &path_map)?;
             merge_theme_presets(&source, &tx, &path_map)?;
+            crate::theme_pages::merge(&source, &tx, &tag_map)?;
             let portraits = merge_portraits(&source, &tx, &path_map, &section_map)?;
             merge_crops(&source, &tx, &path_map, &portraits.added_ids)?;
             merge_memberships(&source, &tx, &tag_map, &portraits.added_ids)?;

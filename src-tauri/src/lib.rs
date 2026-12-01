@@ -35,6 +35,7 @@ mod semantic;
 #[cfg(any(feature = "stress-test", test))]
 mod stress;
 mod tags;
+mod theme_pages;
 mod thumbnails;
 mod tools;
 mod v3_storage;
@@ -173,6 +174,8 @@ pub fn run() {
             catalogue_pages::create_catalogue_column,
             catalogue_pages::rename_catalogue_page,
             catalogue_pages::delete_catalogue_page,
+            theme_pages::save_theme_page,
+            theme_pages::delete_theme_page,
             tags::load_tags,
             tags::save_tag,
             collection_folders::save_collection_folder,

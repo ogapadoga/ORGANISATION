@@ -1,0 +1,120 @@
+/* Theme Pages reuse the collection world (.tag-world) and add only the page
+   tabs, the home-column filter and the editor's tag list. */
+.theme-page-tabs {
+  position: relative;
+  margin: calc(-1 * var(--spacing-3)) 0 var(--spacing-3);
+}
+.theme-page-tabs .catalogue-page-tabs {
+  display: flex;
+  gap: var(--spacing-2);
+}
+.theme-page-rule {
+  font-size: var(--type-13);
+  color: var(--tag-muted);
+}
+.theme-page-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.theme-page-columns button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--type-12);
+  border: var(--tag-borderWidth) solid var(--tag-border);
+  border-radius: var(--radius-pill);
+  background: var(--tag-surface);
+  color: var(--tag-text);
+}
+/* Inside a themed page, tabs and chips use the theme's own colours so the
+   active choice stays readable on light and dark themes. */
+.theme-page-world .catalogue-page-tabs button {
+  border-color: var(--tag-border);
+  background: var(--tag-surface);
+  color: var(--tag-text);
+}
+.theme-page-world .catalogue-page-tabs button[aria-current="page"],
+.theme-page-columns button[aria-pressed="true"] {
+  border-color: var(--tag-accent);
+  background: var(--tag-accent);
+  color: var(--tag-background);
+  font-weight: 700;
+}
+.theme-page-columns i,
+.catalogue-theme-tab i {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-soft);
+}
+
+/* The Theme Pages group in the catalogue page tabs. */
+.catalogue-theme-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding-left: var(--spacing-3);
+  border-left: 1px solid var(--line-soft);
+}
+.catalogue-theme-group > span {
+  font-size: var(--type-11);
+  letter-spacing: 2px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.catalogue-page-tabs .catalogue-theme-tab {
+  font-style: italic;
+  border-style: dashed;
+}
+
+/* Editor */
+.theme-page-editor form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+.theme-page-note {
+  font-size: var(--type-12);
+  margin: 0;
+}
+.theme-page-match {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}
+.theme-page-match label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.theme-page-match input {
+  width: auto;
+}
+.theme-page-tags ul {
+  list-style: none;
+  margin: var(--spacing-2) 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.theme-page-tags li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+}
+.theme-page-tags li[data-role] {
+  background: var(--selected);
+}
+.theme-page-tags li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.theme-page-tags select {
+  flex: none;
+  width: auto;
+}

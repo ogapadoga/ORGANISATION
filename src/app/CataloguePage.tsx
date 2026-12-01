@@ -12,6 +12,26 @@ import { COLLAPSED_RAIL_WIDTH } from "./useAppActions";
 
 import type { AppModel } from "./useAppModel";
 
+/** Catalogue page tabs plus the Theme Pages group, shared by both views. */
+export function ModelPageTabs({ model }: { model: AppModel }) {
+  return (
+    <CataloguePageTabs
+      pages={model.currentCatalogue.pages}
+      active={model.currentCatalogue.active.id}
+      onSwitch={model.switchCataloguePage}
+      onCreate={model.createCataloguePage}
+      onRename={model.renameCataloguePage}
+      onDelete={model.deleteCataloguePage}
+      activePortraitCount={model.currentCatalogue.portraits.length}
+      onAddColumn={model.addCatalogueColumn}
+      themePages={model.themePages}
+      activeTheme={model.activeThemePage?.id ?? null}
+      onOpenTheme={model.openThemePage}
+      onNewTheme={() => model.setThemeEditor({ page: null })}
+    />
+  );
+}
+
 export function CataloguePage({ model }: { model: AppModel }) {
   const {
     setCommandsOpen,
@@ -82,21 +102,10 @@ export function CataloguePage({ model }: { model: AppModel }) {
           "--sidebar-width": `${sidebarCollapsed ? COLLAPSED_RAIL_WIDTH : sideWidth}px`,
         } as import("react").CSSProperties
       }
-      hidden={page !== "portraits"}
+      hidden={page !== "portraits" || !!model.activeThemePage}
     >
       <Toolbar
-        pageTabs={
-          <CataloguePageTabs
-            pages={model.currentCatalogue.pages}
-            active={model.currentCatalogue.active.id}
-            onSwitch={model.switchCataloguePage}
-            onCreate={model.createCataloguePage}
-            onRename={model.renameCataloguePage}
-            onDelete={model.deleteCataloguePage}
-            activePortraitCount={model.currentCatalogue.portraits.length}
-            onAddColumn={model.addCatalogueColumn}
-          />
-        }
+        pageTabs={<ModelPageTabs model={model} />}
         onAdd={() => add(focus ?? sections[0].id)}
         matchCount={
           filtered.filter((p) => !focus || p.sectionId === focus).length

@@ -8,6 +8,10 @@ V3 carries forward the offline Windows catalogue, including the light grayscale 
 
 Choose **New page** above the portrait grid and enter a name. Keep, edit or remove the suggested Blush, Powder and Cream columns, and add your own before choosing **Create page**. Use **Add colour column** above the grid to expand any page. Use a column’s **…** menu to delete it. If it contains portraits or has a saved Studio import inbox, choose another column on the same page. The portraits and the inbox destination move together. Each page keeps at least one column. Your existing portraits are on **Main catalogue**. Select a page by name to return to it. The catalogue remembers the selected page when you reopen the app. Workspace search and collections can include portraits from every page. Choose **Page settings** to rename the selected page. A page other than **Main catalogue** can be deleted once its columns hold no portraits or saved Studio import inboxes; Ctrl+Z restores it.
 
+## Theme Pages
+
+Theme Pages are a separate group in the page tabs. A Theme Page shows only the people who have certain tags; it never holds portraits. Choose **+ Theme Page**, name it, and set each tag to **Show people** or **Hide people**. Choose whether people need **any** or **all** of the shown tags, and pick a theme (by default the first shown tag's theme). The page updates as soon as anyone is tagged or untagged. People appear in their home page and column order with a label naming their home column, and the column buttons narrow the view. Cards open the normal profile and menu, but nothing can be moved, imported or deleted in bulk from a Theme Page. **Theme Page settings** edits or deletes the page. Deleting a page, or a tag it uses, never changes people; Ctrl+Z restores the page. Theme Pages are included in backups and in backup merges. The session opens on the catalogue page, not the last Theme Page.
+
 ## Build and launch
 
 From this checkout, use Node.js 24, npm 11, Rust with the MSVC Windows build tools, and the Microsoft Edge WebView2 Runtime.

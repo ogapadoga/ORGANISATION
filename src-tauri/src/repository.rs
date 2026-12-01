@@ -3,7 +3,7 @@ pub(crate) mod settings;
 use crate::models::*;
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::Path;
-pub const SCHEMA_VERSION: i64 = 12;
+pub const SCHEMA_VERSION: i64 = 13;
 pub type DbResult<T> = Result<T, String>;
 pub struct Repository {
     pub conn: Connection,
@@ -228,6 +228,12 @@ impl Repository {
             .map_err(db_error)?;
             tx.commit().map_err(db_error)?;
         }
+        if version < 13 {
+            let tx = conn.transaction().map_err(db_error)?;
+            tx.execute_batch(include_str!("../migrations/013_theme_pages.sql"))
+                .map_err(db_error)?;
+            tx.commit().map_err(db_error)?;
+        }
         let expiring:bool=conn.query_row("SELECT EXISTS(SELECT 1 FROM history_batches WHERE created_at<datetime('now','-30 days') UNION ALL SELECT 1 FROM portrait_trash WHERE expires_at<=datetime('now'))",[],|r|r.get(0)).map_err(db_error)?;
         let expired_media = if expiring {
             crate::tools::recovery_paths(&conn)?
@@ -328,6 +334,7 @@ impl Repository {
             sections,
             portraits,
             tags: self.tags_snapshot()?,
+            theme_pages: self.theme_pages()?,
             settings,
         })
     }

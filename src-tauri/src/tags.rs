@@ -428,6 +428,13 @@ impl Repository {
         existing(&tx, "tags", source)?;
         existing(&tx, "tags", target)?;
         tx.execute("INSERT OR IGNORE INTO portrait_tags SELECT portrait_id,?2,sort_order+(SELECT COALESCE(MAX(sort_order)+1,0) FROM portrait_tags WHERE tag_id=?2) FROM portrait_tags WHERE tag_id=?1",params![source,target]).map_err(db_error)?;
+        // Theme Pages keep filtering by the merged tag instead of losing it.
+        tx.execute(
+            "INSERT OR IGNORE INTO theme_page_tags(page_id,tag_id,role,position)
+             SELECT page_id,?2,role,position FROM theme_page_tags WHERE tag_id=?1",
+            params![source, target],
+        )
+        .map_err(db_error)?;
         tx.execute("DELETE FROM tags WHERE id=?1", [source])
             .map_err(db_error)?;
         tx.commit().map_err(db_error)

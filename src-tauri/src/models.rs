@@ -45,5 +45,6 @@ pub struct Snapshot {
     pub sections: Vec<Section>,
     pub portraits: Vec<Portrait>,
     pub tags: crate::tags::TagSnapshot,
+    pub theme_pages: Vec<crate::theme_pages::ThemePage>,
     pub settings: std::collections::HashMap<String, serde_json::Value>,
 }

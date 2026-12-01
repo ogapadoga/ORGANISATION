@@ -14,7 +14,9 @@ import { SelectionActions } from "../features/workspace/SelectionActions";
 import { WorkspacePage } from "../features/workspace/WorkspacePage";
 import { flushWorkspaceTasks } from "../features/workspace/pending";
 
-import { CataloguePage } from "./CataloguePage";
+import { CataloguePage, ModelPageTabs } from "./CataloguePage";
+import { ThemePageEditor } from "../features/theme-pages/ThemePageEditor";
+import { ThemePageView } from "../features/theme-pages/ThemePageView";
 import { DialogHost } from "./DialogHost";
 import type { AppModel } from "./useAppModel";
 export function AppPages({ model }: { model: AppModel }) {
@@ -67,6 +69,43 @@ export function AppPages({ model }: { model: AppModel }) {
   return (
     <>
       <CataloguePage model={model} />
+      {page === "portraits" && model.activeThemePage && (
+        <ThemePageView
+          key={model.activeThemePage.id}
+          page={model.activeThemePage}
+          tags={tagData}
+          people={data.portraits}
+          sections={data.sections}
+          pages={model.currentCatalogue.pages}
+          tabs={<ModelPageTabs model={model} />}
+          selectedId={selected}
+          onBack={model.closeThemePage}
+          onSettings={() =>
+            model.setThemeEditor({ page: model.activeThemePage })
+          }
+          cardProps={{
+            profile: profileActivation,
+            onStatus: updateStatus,
+            onSelect: setSelected,
+            onMenu: openPortraitMenu,
+            onOpen: (p) => {
+              void folder.open(p);
+            },
+            showFolder: true,
+          }}
+        />
+      )}
+      {model.themeEditor && (
+        <ThemePageEditor
+          key={model.themeEditor.page?.id ?? "new"}
+          page={model.themeEditor.page}
+          tags={tagData.tags}
+          presets={tagData.presets}
+          onSave={model.saveThemePage}
+          onDelete={model.deleteThemePage}
+          onClose={() => model.setThemeEditor(null)}
+        />
+      )}
       {page === "power" && (
         <PowerPage
           key={searchTarget?.request ?? studio.tab + (studio.roomId ?? "")}
@@ -114,8 +153,16 @@ export function AppPages({ model }: { model: AppModel }) {
             : (id) =>
                 model.openSearchRecord({ page: "power", tab: "projects", id })
         }
-        sections={page === "portraits" ? sections : data.sections}
-        people={page === "portraits" ? model.portraits : data.portraits}
+        sections={
+          page === "portraits" && !model.activeThemePage
+            ? sections
+            : data.sections
+        }
+        people={
+          page === "portraits" && !model.activeThemePage
+            ? model.portraits
+            : data.portraits
+        }
         active={page === "portraits" || page === "tags"}
       />
       <DialogHost model={model} slot="portraits" />

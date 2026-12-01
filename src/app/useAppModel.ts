@@ -34,6 +34,11 @@ import type { Portrait, Section } from "../types/domain";
 import { useAppActions } from "./useAppActions";
 import { useAppDialogs } from "./useAppDialogs";
 import { useWindowWidth } from "./useWindowWidth";
+import {
+  themePagesApi,
+  type ThemePage,
+  type ThemePageInput,
+} from "../features/theme-pages/types";
 import { claimInitialFrame } from "../features/portrait-size/initialFrame";
 
 export function useAppModel() {
@@ -65,6 +70,11 @@ export function useAppModel() {
     "photo" | "names" | "folders" | null
   >(null);
   const [zoomTool, setZoomTool] = useState(false);
+  // Theme Pages are tag filters shown instead of the catalogue canvas.
+  const [themePageId, setThemePageId] = useState<string | null>(null);
+  const [themeEditor, setThemeEditor] = useState<{
+    page: ThemePage | null;
+  } | null>(null);
   const [momentumOpen, setMomentumOpen] = useState(false);
   const closeMomentum = useCallback(() => {
     setMomentumOpen(false);
@@ -391,7 +401,41 @@ export function useAppModel() {
     setEditingMode(null);
     requestAnimationFrame(resetView);
   }
+  const themePages = data.themePages ?? [];
+  const activeThemePage =
+    themePages.find((themePage) => themePage.id === themePageId) ?? null;
+  function openThemePage(id: string) {
+    dismissPageTools();
+    setQuery("");
+    setSelected(null);
+    workspace.selection.controller.setIds(new Set());
+    workspace.selection.controller.setEnabled(false);
+    setEditingMode(null);
+    setThemePageId(id);
+  }
+  function closeThemePage() {
+    setThemePageId(null);
+    requestAnimationFrame(resetView);
+  }
+  async function saveThemePage(input: ThemePageInput) {
+    let savedId: string | null = null;
+    const saved = await act(async () => {
+      await flushSettings();
+      savedId = await themePagesApi.save(input);
+    });
+    if (saved && savedId) openThemePage(savedId);
+    return saved;
+  }
+  async function deleteThemePage(id: string) {
+    const saved = await act(async () => {
+      await flushSettings();
+      await themePagesApi.delete(id);
+    });
+    if (saved) closeThemePage();
+    return saved;
+  }
   async function switchCataloguePage(id: string) {
+    setThemePageId(null);
     await flushSettings();
     persist({
       active_catalogue_page: id,
@@ -409,7 +453,10 @@ export function useAppModel() {
       await flushSettings();
       await catalogue.createPage(name, columns);
     });
-    if (saved) resetPageTools();
+    if (saved) {
+      setThemePageId(null);
+      resetPageTools();
+    }
     return saved;
   }
   async function renameCataloguePage(id: string, name: string) {
@@ -470,6 +517,14 @@ export function useAppModel() {
   return {
     loading: false as const,
     currentCatalogue,
+    themePages,
+    activeThemePage,
+    openThemePage,
+    closeThemePage,
+    themeEditor,
+    setThemeEditor,
+    saveThemePage,
+    deleteThemePage,
     switchCataloguePage,
     createCataloguePage,
     renameCataloguePage,
