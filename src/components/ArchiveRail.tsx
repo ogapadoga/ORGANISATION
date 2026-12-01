@@ -57,16 +57,6 @@ export function ArchiveRail({
       className={`archive-rail${sidebar.collapsed ? " is-collapsed" : ""}`}
       aria-label="Main navigation"
     >
-      <div className="archive-brand">
-        <div className="archive-monogram" aria-hidden="true">
-          O<span>·</span>
-        </div>
-        <div>
-          <strong>ORGANISATION</strong>
-          <span>A personal visual archive</span>
-        </div>
-        <b>V3</b>
-      </div>
       <button
         className="archive-command"
         onClick={onCommands}
