@@ -36,6 +36,8 @@ export interface CardProps {
   insertionShift?: number;
   insertionAnimated?: boolean;
   profile?: ProfileActivation;
+  /** The Gallery Wall leaves the no-folder frame off; the folder button remains. */
+  folderCue?: boolean;
 }
 export function PortraitCard({
   onStatus,
@@ -54,6 +56,7 @@ export function PortraitCard({
   insertionShift = 0,
   insertionAnimated = false,
   profile,
+  folderCue = true,
 }: CardProps) {
   const selection = useContext(SelectionContext);
   const drag = useContext(PortraitDragContext);
@@ -67,6 +70,7 @@ export function PortraitCard({
     .join("");
   const missing = hasUnavailableFolder(p);
   const unlinked = !useHasFolderLink(p);
+  const cue = unlinked && folderCue;
   return (
     <article
       className="portrait"
@@ -204,7 +208,7 @@ export function PortraitCard({
         title={unlinked ? "No linked folder" : undefined}
         style={{
           aspectRatio: photoRatio ?? PORTRAIT_RATIO,
-          ...(unlinked ? unlinkedFolderBorder : {}),
+          ...(cue ? unlinkedFolderBorder : {}),
         }}
       >
         {p.thumbnailPath && broken !== p.thumbnailPath ? (
@@ -225,7 +229,7 @@ export function PortraitCard({
             {initial}
           </span>
         )}
-        {unlinked && <FolderLinkCue />}
+        {cue && <FolderLinkCue />}
         {showFolder && (
           <button
             className={`folder-action ${missing ? "unavailable" : ""}`}

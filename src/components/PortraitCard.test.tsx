@@ -159,3 +159,25 @@ it("passes viewport coordinates for right click and anchors keyboard menus to th
   fireEvent.keyDown(card, { key: "F10", shiftKey: true });
   expect(onMenu).toHaveBeenLastCalledWith(person, { x: 324, y: 224 });
 });
+
+it("leaves the no-folder frame off Gallery Wall cards but keeps the folder button", () => {
+  const portrait = { ...makeFixtures(1)[0], linkedFolderPath: null };
+  const { container } = render(
+    <PortraitCard
+      portrait={portrait}
+      selected={false}
+      showFolder
+      onSelect={vi.fn()}
+      onOpen={vi.fn()}
+      onMenu={vi.fn()}
+      folderCue={false}
+    />,
+  );
+  const photo = container.querySelector(".portrait-photo");
+  expect(photo).toHaveAttribute("data-folder-unlinked", "true");
+  expect(photo?.getAttribute("style")).not.toContain("border-color");
+  expect(container.querySelector(".folder-link-cue")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: /Link folder for/ }),
+  ).toBeInTheDocument();
+});

@@ -449,6 +449,7 @@ export function SectionColumn({
                         selected={selectedId === p.id}
                         gridColumn={columnStart + index + 1}
                         insertionAnimated={insertion.animated}
+                        folderCue={!wall}
                         insertionShift={insertion.shift(
                           row * g.columns + columnStart + index,
                         )}
