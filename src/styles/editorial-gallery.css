@@ -483,6 +483,19 @@
   width: 10px;
   height: 10px;
 }
+/* Keep the folder button small on screen when the canvas is zoomed in. */
+.editorial-gallery .catalogue.zoom-canvas .folder-action {
+  --folder-action-size: min(14px, calc(10px / var(--canvas-scale, 1)));
+  width: var(--folder-action-size);
+  height: var(--folder-action-size);
+  bottom: calc(var(--folder-action-size) / 7);
+  right: calc(var(--folder-action-size) / 7);
+  padding: 0;
+}
+.editorial-gallery .catalogue.zoom-canvas .folder-action svg {
+  width: 70%;
+  height: 70%;
+}
 .editorial-gallery .folder-action.unavailable {
   color: var(--section-edit-ink, var(--danger));
 }
