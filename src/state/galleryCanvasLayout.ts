@@ -1,4 +1,9 @@
-import { fixedPortraitLayout, PORTRAIT_ZOOM_BASE } from "./gridLayout";
+import {
+  fixedPortraitLayout,
+  PORTRAIT_ZOOM_BASE,
+  type GalleryDisplay,
+  wallFillsWidth,
+} from "./gridLayout";
 import { RESET_FRAME_PADDING } from "../features/portrait-size/canvasFrame";
 
 const MIN_EXPANDED_COLUMN_WIDTH = 176;
@@ -9,6 +14,7 @@ export function galleryCanvasLayout(
   categories: { id: string; columns: number | null }[],
   focus: string | null,
   gap: number,
+  display: GalleryDisplay = "cards",
 ) {
   const visible = categories.filter(
     (category) => !focus || category.id === focus,
@@ -20,6 +26,7 @@ export function galleryCanvasLayout(
     (layoutWidth - gap * (count - 1)) / count,
   );
   const baseWidth = Math.max(1, normalWidth - 2);
+  const fill = wallFillsWidth(display, focus);
   let left = 0;
   const tracks = visible.map((category) => {
     const grid = fixedPortraitLayout(
@@ -30,11 +37,14 @@ export function galleryCanvasLayout(
       0,
       0,
       category.columns,
+      display,
+      fill,
     );
     // Keep equal photo insets even when a manually chosen row is narrower.
     // The reference baseWidth stays independent of the resulting track width.
+    // A filling wall always spans the focused width.
     const width =
-      category.columns === null ? normalWidth : grid.contentWidth + 2;
+      category.columns === null || fill ? normalWidth : grid.contentWidth + 2;
     const track = { id: category.id, width, left };
     left += width + gap;
     return track;

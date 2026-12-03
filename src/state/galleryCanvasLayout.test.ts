@@ -118,3 +118,38 @@ it("gives wider rows their own canvas space and shifts following categories with
     expanded.tracks[2].left + expanded.tracks[2].width,
   );
 });
+
+it("sizes manual Gallery Wall columns from the wall spacing", () => {
+  const categories = [
+    { id: "a", columns: 4 },
+    { id: "b", columns: null },
+  ];
+  const cards = galleryCanvasLayout(1180, categories, null, 8);
+  const wall = galleryCanvasLayout(1180, categories, null, 8, "wall");
+  expect(wall.baseWidth).toBe(cards.baseWidth);
+  const grid = fixedPortraitLayout(
+    wall.baseWidth,
+    PORTRAIT_ZOOM_BASE,
+    0,
+    0,
+    0,
+    0,
+    4,
+    "wall",
+  );
+  expect(wall.tracks[0].width).toBe(grid.contentWidth + 2);
+  expect(wall.tracks[1].width).toBe(cards.tracks[1].width);
+});
+
+it("spans the focused width with a chosen row only in the Gallery Wall", () => {
+  const categories = [
+    { id: "a", columns: 5 },
+    { id: "b", columns: null },
+  ];
+  const cards = galleryCanvasLayout(1520, categories, "a", 8);
+  const wall = galleryCanvasLayout(1520, categories, "a", 8, "wall");
+  expect(wall.tracks[0].width + RESET_FRAME_PADDING * 2).toBeCloseTo(1520);
+  expect(cards.tracks[0].width).toBeLessThan(wall.tracks[0].width / 2);
+  const overview = galleryCanvasLayout(1520, categories, null, 8, "wall");
+  expect(overview.tracks[0].width).toBeLessThan(overview.tracks[1].width);
+});

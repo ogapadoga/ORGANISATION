@@ -1,6 +1,10 @@
 import { useContext, type CSSProperties, type ReactNode } from "react";
 import { SelectionContext } from "../workspace/useSelection";
-import { galleryGridMetrics, PORTRAIT_ZOOM_BASE } from "../../state/gridLayout";
+import {
+  galleryMetrics,
+  PORTRAIT_ZOOM_BASE,
+  type GalleryDisplay,
+} from "../../state/gridLayout";
 import type { PortraitCanvasController } from "./usePortraitCanvas";
 import {
   CANVAS_GRID_SIZE,
@@ -16,6 +20,7 @@ interface Props {
   onDropImages: (files: FileList, target: EventTarget) => void;
   children: ReactNode;
   sectionWidths?: number[];
+  display?: GalleryDisplay;
 }
 
 /** The viewport and scaled plane; section data and actions belong to the caller. */
@@ -27,8 +32,10 @@ export function PortraitCanvas({
   onDropImages,
   children,
   sectionWidths,
+  display = "cards",
 }: Props) {
   const selection = useContext(SelectionContext);
+  const metrics = galleryMetrics(display);
   const {
     galleryRef,
     planeRef,
@@ -59,7 +66,7 @@ export function PortraitCanvas({
       ref={galleryRef}
       aria-label="Portrait canvas"
       tabIndex={0}
-      className={`catalogue zoom-canvas ${focused ? "focus" : ""} ${zoomTool ? "is-zoom-tool" : ""} ${selection?.enabled ? "is-selecting" : ""}`}
+      className={`catalogue zoom-canvas ${focused ? "focus" : ""} ${zoomTool ? "is-zoom-tool" : ""} ${selection?.enabled ? "is-selecting" : ""} display-${display}`}
       onPointerDownCapture={(event) => {
         // WebView retains :focus-visible when clicking an already focused canvas.
         if (document.activeElement === event.currentTarget)
@@ -73,6 +80,7 @@ export function PortraitCanvas({
         if (event.target === event.currentTarget)
           delete event.currentTarget.dataset.pointerFocus;
       }}
+      data-display={display}
       data-zoom-scale={scale}
       data-pan-origin-x={runway.x}
       data-pan-origin-y={runway.y}
@@ -98,8 +106,8 @@ export function PortraitCanvas({
           "--canvas-scale": scale,
           "--card-size": `${PORTRAIT_ZOOM_BASE}px`,
           "--category-count": sectionCount,
-          "--gallery-grid-inset": `${galleryGridMetrics.inset}px`,
-          "--gallery-card-gap": `${galleryGridMetrics.gap}px`,
+          "--gallery-grid-inset": `${metrics.inset}px`,
+          "--gallery-card-gap": `${metrics.gap}px`,
           "--zoom-corner-radius": `${2 / scale}px`,
           "--pan-origin-x": `${runway.x}px`,
           "--pan-origin-y": `${runway.y}px`,

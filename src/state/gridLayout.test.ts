@@ -3,7 +3,11 @@ import {
   gridLayout,
   galleryGridMetrics,
   fixedPortraitLayout,
+  galleryDisplay,
+  wallFillsWidth,
+  wallGridMetrics,
 } from "./gridLayout";
+import { PORTRAIT_RATIO } from "../features/thumbnail/geometry";
 it("bounds the mounted rows for 10,000 cards", () => {
   const g = gridLayout(480, 96, 10000, 0, 600);
   expect((g.end - g.start) * g.columns).toBeLessThan(60);
@@ -139,4 +143,41 @@ it("changes only wrapping and content extents when the row count changes, keepin
       expect(layout.rows).toBe(Math.ceil(10000 / columns));
     }
   }
+});
+
+it("packs the Gallery Wall edge to edge without label rows", () => {
+  const cards = fixedPortraitLayout(450, 72, 34, 0, 780, 52, null);
+  const wall = fixedPortraitLayout(450, 72, 34, 0, 780, 0, null, "wall");
+  expect(wall.gap).toBe(wallGridMetrics.gap);
+  expect(wall.columns).toBe(cards.columns);
+  expect(wall.cardWidth).toBeGreaterThan(cards.cardWidth);
+  const photoHeight = Math.ceil(wall.cardWidth / PORTRAIT_RATIO);
+  // Rows hold only the photo plus the 2px gap; selection covers the photo.
+  expect(wall.rowHeight).toBe(photoHeight + wallGridMetrics.rowGap);
+  expect(wall.cardHeight).toBe(photoHeight);
+  expect(wall.contentWidth).toBeLessThanOrEqual(450 + 1);
+  // A chosen photos-per-row count still wins.
+  expect(fixedPortraitLayout(450, 72, 34, 0, 780, 0, 5, "wall").columns).toBe(
+    5,
+  );
+});
+
+it("reads unknown display settings as cards", () => {
+  expect(galleryDisplay("wall")).toBe("wall");
+  for (const value of ["cards", undefined, null, "Wall", 1])
+    expect(galleryDisplay(value)).toBe("cards");
+});
+
+it("lets a focused Gallery Wall divide the full width between the chosen photos", () => {
+  const reference = fixedPortraitLayout(1400, 72, 30, 0, 900, 0, 5, "wall");
+  const filled = fixedPortraitLayout(1400, 72, 30, 0, 900, 0, 5, "wall", true);
+  expect(filled.columns).toBe(5);
+  expect(filled.cardWidth).toBeCloseTo(
+    (1400 - wallGridMetrics.inset * 2 - 4 * wallGridMetrics.gap) / 5,
+  );
+  expect(filled.cardWidth).toBeGreaterThan(reference.cardWidth * 3);
+  expect(Math.abs(filled.contentWidth - 1400)).toBeLessThanOrEqual(1);
+  expect(wallFillsWidth("wall", "a")).toBe(true);
+  expect(wallFillsWidth("wall", null)).toBe(false);
+  expect(wallFillsWidth("cards", "a")).toBe(false);
 });

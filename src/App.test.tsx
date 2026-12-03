@@ -375,6 +375,42 @@ it("enters and leaves Zen Mode with F11, the exit control, and Escape", async ()
   fireEvent.keyDown(document, { key: "Escape" });
   await waitFor(() => expect(setZenFullscreen).toHaveBeenLastCalledWith(false));
 });
+it("switches the catalogue to the Gallery Wall, saves it, and restores it", async () => {
+  const view = render(<App />);
+  await screen.findByRole("heading", { name: "Portrait catalogue." });
+  const gallery = screen.getByRole("main");
+  const rowHeight = () =>
+    Number(
+      gallery.querySelector<HTMLElement>(".virtual-grid")?.dataset.rowHeight,
+    );
+  const cardsRow = rowHeight();
+  expect(gallery).toHaveClass("display-cards");
+  fireEvent.click(screen.getByRole("button", { name: "Gallery Wall" }));
+  expect(gallery).toHaveClass("display-wall");
+  expect(screen.getByRole("button", { name: "Gallery Wall" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // Names move over the photo, so each row is shorter than a card row.
+  expect(rowHeight()).toBeLessThan(cardsRow);
+  await waitFor(() =>
+    expect(catalogue.settings).toHaveBeenCalledWith(
+      expect.objectContaining({ catalogue_display: "wall" }),
+      [],
+    ),
+  );
+  view.unmount();
+  vi.mocked(catalogue.load).mockResolvedValueOnce({
+    sections: defaultSections,
+    portraits: makeFixtures(90),
+    settings: { catalogue_display: "wall" },
+  });
+  render(<App />);
+  await screen.findByRole("heading", { name: "Portrait catalogue." });
+  expect(screen.getByRole("main")).toHaveClass("display-wall");
+  fireEvent.click(screen.getByRole("button", { name: "Gallery Wall" }));
+  expect(screen.getByRole("main")).toHaveClass("display-cards");
+});
 it("expands each focused section and restores all three", async () => {
   render(<App />);
   await screen.findByRole("heading", { name: "Portrait catalogue." });

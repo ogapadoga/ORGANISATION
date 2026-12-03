@@ -75,6 +75,7 @@
 
   /* Fixed media and saved-content palettes are independent of interface themes. */
   --media-black: #000;
+  --media-name-scrim: #000000b3;
   --crop-edge-shadow: #1115;
   --content-board-ink: #141414;
   --crop-backdrop: #202023bb;

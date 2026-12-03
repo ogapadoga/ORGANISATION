@@ -12,7 +12,11 @@ import { useSelectionGrid } from "../features/workspace/useSelectionGrid";
 import { TagContext } from "../features/tags/TagContext";
 import type { Portrait, Section } from "../types/domain";
 import { PortraitCard, type CardProps } from "./PortraitCard";
-import { fixedPortraitLayout, galleryGridMetrics } from "../state/gridLayout";
+import {
+  fixedPortraitLayout,
+  galleryMetrics,
+  type GalleryDisplay,
+} from "../state/gridLayout";
 import { hasUnavailableFolder } from "../state/folderStatus";
 import { sectionStyle } from "../features/customise/appearance";
 import { ColumnMenu } from "./ColumnMenu";
@@ -46,6 +50,8 @@ interface Props extends Omit<CardProps, "portrait" | "selected"> {
   onColourChange: (colour: string) => void;
   photoColumns: number | null;
   onPhotoColumnsChange: (value: number | null) => void;
+  display?: GalleryDisplay;
+  fillWidth?: boolean;
 }
 export function SectionColumn({
   section: s,
@@ -75,8 +81,12 @@ export function SectionColumn({
   onColourChange,
   photoColumns,
   onPhotoColumnsChange,
+  display = "cards",
+  fillWidth = false,
   ...cardProps
 }: Props) {
+  const metrics = galleryMetrics(display);
+  const wall = display === "wall";
   const tags = useContext(TagContext);
   const drag = useContext(PortraitDragContext);
   const scroll = useRef<HTMLDivElement>(null);
@@ -136,6 +146,8 @@ export function SectionColumn({
     query,
     s.name,
     canvasSectionLeft,
+    display,
+    fillWidth,
   ]);
   const positions = useRef({
     overview: { top: 0, left: 0 },
@@ -206,13 +218,18 @@ export function SectionColumn({
     portraits.length,
     canvas ? Math.max(0, canvasTop - sectionOffset.top) : viewport.top,
     canvas ? canvasHeight : viewport.height,
-    (tags && portraits.some((p) => p.tagIds?.length)
-      ? { hide: 0, first: 18, three: 52, all: 52 }[tags.visibility]
-      : 0) +
-      (portraits.some(hasUnavailableFolder)
-        ? galleryGridMetrics.unavailableHeight
-        : 0),
+    // The wall shows names over the photo and leaves tag chips off the card.
+    wall
+      ? 0
+      : (tags && portraits.some((p) => p.tagIds?.length)
+          ? { hide: 0, first: 18, three: 52, all: 52 }[tags.visibility]
+          : 0) +
+          (portraits.some(hasUnavailableFolder)
+            ? metrics.unavailableHeight
+            : 0),
     photoColumns,
+    display,
+    fillWidth,
   );
   const insertion = usePortraitInsertion({
     people: portraits,
@@ -395,7 +412,7 @@ export function SectionColumn({
             data-columns={g.columns}
             style={{
               height: g.totalHeight,
-              width: g.contentWidth - galleryGridMetrics.inset * 2,
+              width: g.contentWidth - metrics.inset * 2,
             }}
           >
             {insertion.preview && (

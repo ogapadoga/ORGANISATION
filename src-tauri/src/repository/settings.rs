@@ -34,6 +34,7 @@ pub(super) fn validate_value(key: &str, value: &Value) -> DbResult<()> {
         "navigator_width" => value.as_i64().is_some_and(|v| (180..=360).contains(&v)),
         "ui_theme" => matches!(value.as_str(), Some("light" | "dark")),
         "show_folder_action" => value.is_boolean(),
+        "catalogue_display" => value == "cards" || value == "wall",
         "momentum_enabled" => value.is_boolean(),
         "momentum_speed" | "momentum_max_speed" => {
             value.as_i64().is_some_and(|v| (25..=300).contains(&v))
@@ -272,6 +273,7 @@ mod tests {
             ("appearance_font_pairing", &["spartan-manrope", "custom"]),
             ("ui_palette", &["minimal"]),
             ("ui_theme", &["light", "dark"]),
+            ("catalogue_display", &["cards", "wall"]),
             ("tag_chip_visibility", &["hide", "first", "three", "all"]),
             ("tags_hub_sort", &["manual", "name", "count", "updated"]),
             (

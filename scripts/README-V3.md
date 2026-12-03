@@ -20,9 +20,10 @@ node scripts/native-pan-momentum.mjs
 node scripts/native-momentum-panel.mjs
 node scripts/native-fit-screen.mjs
 node scripts/native-zen-mode.mjs
+node scripts/native-gallery-wall.mjs
 ```
 
-These suites write their named `*-native.json` reports and screenshots under `evidence`. Restart tests reuse their disposable WebView profile, matching a normal V3 restart. Reset view uses a compact 16px home inset and fits the roster subject to the minimum zoom of 44. Fit on Screen retains its original 100% zoom behaviour. A presentation-only flag in the profile's WebView storage fits the inherited default once on first open; later saved zoom values, including 96, remain persistent.
+These suites write their named `*-native.json` reports and screenshots under `evidence`. Restart tests reuse their disposable WebView profile, matching a normal V3 restart. Reset view uses a compact 16px home inset and fits the roster subject to the minimum zoom of 44. Fit on Screen retains its original 100% zoom behaviour. `native-gallery-wall.mjs` (2026-12-03) switches the catalogue to the Gallery Wall display, checks the 2px photo gap, hidden names that appear on hover, that five photos per row in a focused Zen wall span the window width (a focused wall's Reset view is Fit on Screen at 100%, scrolling vertically), and that the native settings allowlist accepts and restores `catalogue_display` after a restart. It writes `evidence/stabilization/gallery-wall-*.png` and `gallery-wall-native.json`. A presentation-only flag in the profile's WebView storage fits the inherited default once on first open; later saved zoom values, including 96, remain persistent.
 
 `node scripts/native-catalogue-workspace.mjs src-tauri/target/release/organisation-v3.exe` additionally checks the compact header, toolbar, section framing, readable name sizes, removal of Navigator and Review controls, and keyboard popovers at 1520, 1180 and 1000px widths. It captures the catalogue in both themes under `evidence/stabilization`.
 

@@ -11,6 +11,7 @@ export function Icon({
     | "folder"
     | "sliders"
     | "zen"
+    | "wall"
     | "catalogue"
     | "collections"
     | "boards"
@@ -118,6 +119,16 @@ export function Icon({
           <circle cx="5" cy="12" r="1" fill="currentColor" />
           <circle cx="12" cy="12" r="1" fill="currentColor" />
           <circle cx="19" cy="12" r="1" fill="currentColor" />
+        </>
+      )}
+      {name === "wall" && (
+        <>
+          <rect x="3" y="4" width="5.3" height="7" />
+          <rect x="9.35" y="4" width="5.3" height="7" />
+          <rect x="15.7" y="4" width="5.3" height="7" />
+          <rect x="3" y="13" width="5.3" height="7" />
+          <rect x="9.35" y="13" width="5.3" height="7" />
+          <rect x="15.7" y="13" width="5.3" height="7" />
         </>
       )}
       {name === "zen" && (

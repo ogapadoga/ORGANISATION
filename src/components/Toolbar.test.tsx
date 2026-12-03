@@ -65,3 +65,12 @@ it("keeps history visible and disables unavailable Undo and Redo", () => {
   expect(onUndo).toHaveBeenCalledOnce();
   expect(onRedo).not.toHaveBeenCalled();
 });
+it("shows the Gallery Wall toggle with its pressed state", () => {
+  const onDisplay = vi.fn();
+  const { disclosure } = show({ display: "wall", onDisplay });
+  disclosure.open = false;
+  const button = screen.getByRole("button", { name: "Gallery Wall" });
+  expect(button).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(button);
+  expect(onDisplay).toHaveBeenCalledOnce();
+});

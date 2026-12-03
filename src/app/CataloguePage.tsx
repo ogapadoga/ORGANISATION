@@ -7,7 +7,7 @@ import { PortraitCanvas } from "../features/portrait-size/PortraitCanvas";
 import { filtersActive } from "../features/workspace/filters";
 import { catalogue } from "../services/catalogue";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
-import { PORTRAIT_ZOOM_BASE } from "../state/gridLayout";
+import { PORTRAIT_ZOOM_BASE, wallFillsWidth } from "../state/gridLayout";
 import { COLLAPSED_RAIL_WIDTH } from "./useAppActions";
 
 import type { AppModel } from "./useAppModel";
@@ -72,7 +72,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
     canvasViewport,
     canvasScale,
     resetViewToken,
-    resetView,
+    catalogueHomeView,
     workspace,
     showTools,
     changeMomentum,
@@ -90,6 +90,8 @@ export function CataloguePage({ model }: { model: AppModel }) {
     sidebarCollapsed,
     showFolder,
     galleryLayout,
+    catalogueDisplay,
+    toggleCatalogueDisplay,
     setFocus,
     add,
     filtered,
@@ -159,7 +161,9 @@ export function CataloguePage({ model }: { model: AppModel }) {
           !focus || !portraits.some((portrait) => portrait.sectionId === focus)
         }
         onZen={() => void changeZenMode(true)}
-        onResetView={resetView}
+        display={catalogueDisplay}
+        onDisplay={toggleCatalogueDisplay}
+        onResetView={() => catalogueHomeView()}
         zoomTool={zoomTool}
         onZoomTool={toggleZoomTool}
         momentumOpen={momentumOpen}
@@ -190,8 +194,17 @@ export function CataloguePage({ model }: { model: AppModel }) {
           </button>
           <button
             type="button"
+            className="reset-view-button gallery-wall-button"
+            aria-label="Gallery Wall"
+            aria-pressed={catalogueDisplay === "wall"}
+            onClick={toggleCatalogueDisplay}
+          >
+            <Icon name="wall" size={16} /> Wall
+          </button>
+          <button
+            type="button"
             className="reset-view-button"
-            onClick={resetView}
+            onClick={() => catalogueHomeView()}
           >
             Reset view
           </button>
@@ -230,6 +243,7 @@ export function CataloguePage({ model }: { model: AppModel }) {
         zoomTool={zoomTool}
         sectionCount={sections.length}
         sectionWidths={galleryLayout.tracks.map((track) => track.width)}
+        display={catalogueDisplay}
         onDropImages={droppedImages}
       >
         {sections.map((s) => (
@@ -258,6 +272,8 @@ export function CataloguePage({ model }: { model: AppModel }) {
               )
             }
             size={PORTRAIT_ZOOM_BASE}
+            display={catalogueDisplay}
+            fillWidth={wallFillsWidth(catalogueDisplay, focus)}
             baseWidth={galleryLayout.baseWidth}
             canvasSectionLeft={
               galleryLayout.tracks.find((track) => track.id === s.id)?.left ?? 0

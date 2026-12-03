@@ -60,6 +60,8 @@ export interface ToolbarProps {
   onDeleteAll: () => void;
   deleteAllDisabled: boolean;
   onZen: () => void;
+  display?: import("../state/gridLayout").GalleryDisplay;
+  onDisplay?: () => void;
   onResetView: () => void;
   zoomTool: boolean;
   onZoomTool: () => void;
@@ -207,6 +209,20 @@ export function Toolbar(p: ToolbarProps) {
           >
             <Icon name="home" size={18} />
           </button>
+          {p.onDisplay && (
+            <button
+              title={
+                p.display === "wall"
+                  ? "Gallery Wall · show portrait cards with names"
+                  : "Gallery Wall · edge-to-edge photos, names on hover"
+              }
+              aria-label="Gallery Wall"
+              aria-pressed={p.display === "wall"}
+              onClick={p.onDisplay}
+            >
+              <Icon name="wall" size={18} />
+            </button>
+          )}
           <button
             title="Enter Zen Mode"
             aria-label="Enter Zen Mode"

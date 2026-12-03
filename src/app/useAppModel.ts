@@ -26,6 +26,7 @@ import { useWorkspace } from "../features/workspace/useWorkspace";
 import { useZenMode } from "../features/zen/useZenMode";
 import { photoColumnCount, photoColumnKey } from "../state/columnPreferences";
 import { galleryCanvasLayout } from "../state/galleryCanvasLayout";
+import { galleryDisplay, wallFillsWidth } from "../state/gridLayout";
 import { pageCatalogue } from "../state/cataloguePages";
 import { catalogue, type NewCatalogueColumn } from "../services/catalogue";
 import { useCatalogue } from "../state/useCatalogue";
@@ -489,6 +490,7 @@ export function useAppModel() {
   const sidebarCollapsed = data.settings.sidebar_collapsed === true;
   const profilePortrait = data.portraits.find((p) => p.id === profileId);
   const showFolder = data.settings.show_folder_action !== false;
+  const catalogueDisplay = galleryDisplay(data.settings.catalogue_display);
   const galleryLayout = galleryCanvasLayout(
     canvasViewport.width,
     sections.map((section) => ({
@@ -499,7 +501,20 @@ export function useAppModel() {
     })),
     focus,
     canvasViewport.gap,
+    catalogueDisplay,
   );
+  /** A filling wall is taller than the window, so its home view is 100% width. */
+  function catalogueHomeView(display = catalogueDisplay) {
+    if (wallFillsWidth(display, focus)) canvas.fitOnScreen();
+    else resetView();
+  }
+  function toggleCatalogueDisplay() {
+    const next = catalogueDisplay === "wall" ? "cards" : "wall";
+    canvas.stopMotion();
+    persist({ catalogue_display: next });
+    // Row heights change with the display, so return to its home view.
+    requestAnimationFrame(() => catalogueHomeView(next));
+  }
   function setFocus(id: string | null) {
     if (laptop) return;
     setColourSection(null);
@@ -612,6 +627,9 @@ export function useAppModel() {
     deleteAllInFocus,
     showFolder,
     galleryLayout,
+    catalogueDisplay,
+    toggleCatalogueDisplay,
+    catalogueHomeView,
     setFocus,
     add,
     tagging,
