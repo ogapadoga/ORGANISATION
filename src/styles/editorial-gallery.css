@@ -545,6 +545,33 @@
   outline: 2px solid var(--section-ring, var(--org-gold));
   outline-offset: -2px;
 }
+/* A compact one-line section header leaves more room for the wall. */
+.editorial-gallery .catalogue.display-wall .section-heading {
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--gallery-grid-inset) 6px;
+  grid-template-columns: 16px minmax(0, 1fr) 24px;
+}
+.editorial-gallery .catalogue.display-wall .section-colour-marker {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+}
+.editorial-gallery .catalogue.display-wall .section-heading-copy {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+.editorial-gallery .catalogue.display-wall .section-heading h2 {
+  font-size: var(--type-16);
+}
+.editorial-gallery .catalogue.display-wall .section-heading small {
+  margin-top: 0;
+  white-space: nowrap;
+}
+.editorial-gallery .catalogue.display-wall .section-menu-button {
+  height: 24px;
+}
 .gallery-wall-button {
   display: inline-flex;
   align-items: center;
