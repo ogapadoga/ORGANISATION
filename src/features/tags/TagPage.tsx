@@ -3,9 +3,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useCtrlWheelSize } from "../portrait-size/useCtrlWheelSize";
 import { WorkspaceContext } from "../workspace/WorkspaceContext";
 import { SelectionContext } from "../workspace/useSelection";
 import type { ViewState } from "../workspace/types";
@@ -23,6 +25,8 @@ import type { TagView } from "./viewPreferences";
 import { ThemeMotif } from "./ThemeMotif";
 import { RoomBackdrop } from "./RoomBackdrop";
 import { tagsApi } from "./service";
+/** Matches the saved tag view size accepted by the settings validator. */
+const TAG_SIZE_LIMITS = { min: 72, max: 240 };
 export function TagPage({
   tag,
   data,
@@ -72,6 +76,13 @@ export function TagPage({
   const [orderError, setOrderError] = useState("");
   const workspace = useContext(WorkspaceContext),
     selection = useContext(SelectionContext);
+  const worldRef = useRef<HTMLElement>(null);
+  useCtrlWheelSize(
+    worldRef,
+    size ?? v.cardSize,
+    (next) => onView({ ...view, size: next }),
+    TAG_SIZE_LIMITS,
+  );
   useEffect(() => {
     if (!restored || restored.tagId !== tag.id) return;
     setQuery(restored.query);
@@ -131,6 +142,7 @@ export function TagPage({
   return (
     <>
       <main
+        ref={worldRef}
         className="tag-world"
         data-theme={theme.id}
         data-header={v.header}
@@ -259,8 +271,8 @@ export function TagPage({
             <input
               aria-label="Collection portrait size"
               type="range"
-              min="72"
-              max="240"
+              min={TAG_SIZE_LIMITS.min}
+              max={TAG_SIZE_LIMITS.max}
               value={size ?? v.cardSize}
               onChange={(e) =>
                 onView({ ...view, size: Number(e.target.value) })

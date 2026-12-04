@@ -8,18 +8,31 @@ export const clampPortraitSize = (size: number) =>
 const WHEEL_UNIT = 100;
 
 /** Small changes at catalogue density, progressively larger changes when zoomed in. */
-export function nextPortraitSize(size: number, wheelUnits: number): number {
-  let next = clampPortraitSize(size);
+export interface SizeLimits {
+  min: number;
+  max: number;
+}
+const PORTRAIT_LIMITS: SizeLimits = {
+  min: MIN_PORTRAIT_SIZE,
+  max: MAX_PORTRAIT_SIZE,
+};
+
+/** Small changes at catalogue density, progressively larger changes when zoomed in. */
+export function nextPortraitSize(
+  size: number,
+  wheelUnits: number,
+  limits: SizeLimits = PORTRAIT_LIMITS,
+): number {
+  const clamp = (value: number) =>
+    Math.max(limits.min, Math.min(limits.max, value));
+  let next = clamp(clampPortraitSize(size));
   for (let i = 0; i < Math.abs(wheelUnits); i += 1) {
     const base = wheelUnits < 0 ? next : next / 1.1;
     const step =
       base < 72
         ? Math.max(1, Math.round(base * 0.1))
         : Math.max(4, Math.round((base * 0.1) / 4) * 4);
-    next = Math.max(
-      MIN_PORTRAIT_SIZE,
-      Math.min(MAX_PORTRAIT_SIZE, next - Math.sign(wheelUnits) * step),
-    );
+    next = clamp(next - Math.sign(wheelUnits) * step);
   }
   return next;
 }
@@ -28,6 +41,7 @@ export function startPortraitWheelSize(
   element: HTMLElement,
   currentSize: () => number,
   changeSize: (next: number, event: WheelEvent) => void,
+  limits: SizeLimits = PORTRAIT_LIMITS,
 ) {
   let carry = 0;
   const onWheel = (event: WheelEvent) => {
@@ -51,7 +65,7 @@ export function startPortraitWheelSize(
     const units = Math.trunc(carry / WHEEL_UNIT);
     if (!units) return;
     carry -= units * WHEEL_UNIT;
-    const next = nextPortraitSize(currentSize(), units);
+    const next = nextPortraitSize(currentSize(), units, limits);
     if (next !== currentSize()) changeSize(next, event);
     else carry = 0;
   };

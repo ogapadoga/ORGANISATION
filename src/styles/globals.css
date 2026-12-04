@@ -349,10 +349,6 @@ h1 {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-.portrait:not([aria-selected="true"], .drop-target, :focus-visible):hover
-  .portrait-photo {
-  outline: 1px solid var(--media-white);
-}
 .portrait[aria-selected="true"] .portrait-name {
   text-decoration: underline;
   text-underline-offset: 0.18em;

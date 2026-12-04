@@ -76,3 +76,9 @@ it("can reach screen-scale portraits quickly and zooms out to a fitted overview"
   expect(size).toBe(44);
   expect(nextPortraitSize(40, -1)).toBe(48);
 });
+
+it("keeps Ctrl+wheel sizes inside a page's own limits", () => {
+  expect(nextPortraitSize(236, -1, { min: 72, max: 240 })).toBe(240);
+  expect(nextPortraitSize(76, 3, { min: 72, max: 240 })).toBe(72);
+  expect(nextPortraitSize(300, 1, { min: 72, max: 240 })).toBe(220);
+});

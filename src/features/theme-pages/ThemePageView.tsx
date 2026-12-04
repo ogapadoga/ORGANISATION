@@ -1,4 +1,5 @@
-import { useContext, useMemo, useState, type ReactNode } from "react";
+import { useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCtrlWheelSize } from "../portrait-size/useCtrlWheelSize";
 import type { CardProps } from "../../components/PortraitCard";
 import type { CataloguePageInfo } from "../../services/catalogue";
 import type { Portrait, Section } from "../../types/domain";
@@ -11,6 +12,8 @@ import { VirtualPeople } from "../tags/VirtualPeople";
 import { themePagePeople } from "./filter";
 import type { ThemePage } from "./types";
 import "./themePages.css";
+
+const THEME_PAGE_SIZE_LIMITS = { min: 72, max: 240 };
 
 function listNames(names: string[], joiner: "or" | "and") {
   if (names.length < 2) return names[0] ?? "";
@@ -55,6 +58,11 @@ export function ThemePageView({
     tags.presets,
   );
   const v = theme.values;
+  // Ctrl + wheel zoom lasts while this page is open; the theme keeps its size.
+  const worldRef = useRef<HTMLElement>(null);
+  const [zoomSize, setZoomSize] = useState<number | null>(null);
+  const cardSize = zoomSize ?? v.cardSize;
+  useCtrlWheelSize(worldRef, cardSize, setZoomSize, THEME_PAGE_SIZE_LIMITS);
   const { people: members, columns } = useMemo(
     () => themePagePeople(page, people, sections, pages),
     [page, people, sections, pages],
@@ -80,6 +88,7 @@ export function ThemePageView({
     .filter((name): name is string => !!name);
   return (
     <main
+      ref={worldRef}
       className="tag-world theme-page-world"
       data-theme={theme.id}
       data-header={v.header}
@@ -151,7 +160,7 @@ export function ThemePageView({
         <VirtualPeople
           key={`${page.id}-${query}-${activeColumn}`}
           people={shown}
-          size={v.cardSize}
+          size={cardSize}
           gap={
             v.gap *
             (v.density === "compact" ? 0.8 : v.density === "spacious" ? 1.2 : 1)
