@@ -17,6 +17,7 @@ import {
 } from "./themes";
 import { ThemeMotif } from "./ThemeMotif";
 import { RoomBackdrop } from "./RoomBackdrop";
+import { PHOTO_FILTER, PHOTO_FORMATS } from "../../services/photoFormats";
 
 export function ThemeEditor({
   tag,
@@ -58,9 +59,7 @@ export function ThemeEditor({
         multiple: false,
         directory: false,
         title: "Choose a Room background",
-        filters: [
-          { name: "Images", extensions: ["jpg", "jpeg", "png", "webp"] },
-        ],
+        filters: [PHOTO_FILTER],
       });
       if (!path) return;
       setBusy(true);
@@ -278,7 +277,8 @@ export function ThemeEditor({
                 </div>
               )}
               <small>
-                JPG, PNG or WebP · up to 32 MB. The app keeps its own copy.
+                {PHOTO_FORMATS} · up to 32 MB (RAW 128 MB). The app keeps its
+                own copy.
               </small>
             </div>
           )}

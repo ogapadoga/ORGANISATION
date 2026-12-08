@@ -64,18 +64,18 @@ pub fn pixels(image: &image::DynamicImage) -> String {
 pub fn fingerprint(root: &Path, path: &Path) -> DbResult<String> {
     let metadata =
         std::fs::symlink_metadata(path).map_err(|e| format!("Image unavailable: {e}"))?;
-    if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.len() > 32 * 1024 * 1024
-    {
-        return Err("Use a regular JPG, PNG or WebP image up to 32 MB.".into());
+    let limit = crate::photo_formats::max_bytes(path);
+    if !metadata.is_file() || metadata.file_type().is_symlink() || metadata.len() > limit {
+        return Err("Use a regular photo up to 32 MB (camera RAW up to 128 MB).".into());
     }
     let _memory = crate::compute::file_memory(path)?;
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .map_err(|e| e.to_string())?
-        .take(32 * 1024 * 1024 + 1)
+        .take(limit + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
-    if bytes.len() > 32 * 1024 * 1024 {
+    if bytes.len() as u64 > limit {
         return Err("Image grew beyond the size limit.".into());
     }
     let key = format!("{:x}", Sha256::digest(&bytes));

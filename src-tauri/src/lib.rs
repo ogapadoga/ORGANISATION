@@ -16,6 +16,7 @@ mod demo;
 #[cfg(any(debug_assertions, feature = "stress-test"))]
 mod devtools;
 mod diagnostics;
+mod drag_out;
 mod duplicates;
 mod fingerprints;
 mod folders;
@@ -27,8 +28,10 @@ mod link_health;
 mod models;
 mod names;
 mod ordering;
+mod photo_formats;
 mod power;
 mod repository;
+mod resize;
 mod restore_recovery;
 mod sections;
 mod semantic;
@@ -153,6 +156,7 @@ pub fn run() {
             tools::catalogue_tools,
             link_health::preview_folder_repair,
             duplicates::find_duplicates,
+            drag_out::drag_out_portraits,
             semantic::semantic_status,
             semantic::semantic_index,
             semantic::semantic_search,

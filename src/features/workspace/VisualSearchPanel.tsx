@@ -98,13 +98,14 @@ export function VisualSearchPanel({
       </p>
       {status && !ready && (
         <p role="alert">
-          The visual search model is not installed. Put the MobileCLIP-S1 files
-          in <code>{status.modelDir}</code> and reopen this tab.
+          The visual search model is not installed. Put the {status.modelName}{" "}
+          files in <code>{status.modelDir}</code> and reopen this tab.
         </p>
       )}
       {status && ready && (
         <p role="status">
-          {status.indexed} of {status.total} portrait photos indexed.
+          {status.indexed} of {status.total} portrait photos indexed with{" "}
+          {status.modelName}.
           {status.indexed < status.total &&
             " Index new photos to include them in results."}
         </p>

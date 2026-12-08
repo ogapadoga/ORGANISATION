@@ -208,15 +208,26 @@ pub fn file_memory(path: &std::path::Path) -> DbResult<MemoryPermit> {
     let size = std::fs::metadata(path)
         .map_err(|e| format!("Image unavailable: {e}"))?
         .len();
-    if size > 32 * 1024 * 1024 {
-        return Err("Use images up to 32 MB.".into());
+    if size > crate::photo_formats::max_bytes(path) {
+        return Err(
+            if crate::photo_formats::max_bytes(path) > crate::photo_formats::MAX_BYTES {
+                "Use camera RAW files up to 128 MB."
+            } else {
+                "Use images up to 32 MB."
+            }
+            .into(),
+        );
     }
-    let (w, h) = image::ImageReader::open(path)
-        .map_err(|e| e.to_string())?
-        .with_guessed_format()
-        .map_err(|e| e.to_string())?
-        .into_dimensions()
-        .map_err(|e| e.to_string())?;
+    let (w, h) = if crate::photo_formats::uses_windows(path) {
+        crate::photo_formats::file_dimensions(path)?
+    } else {
+        image::ImageReader::open(path)
+            .map_err(|e| e.to_string())?
+            .with_guessed_format()
+            .map_err(|e| e.to_string())?
+            .into_dimensions()
+            .map_err(|e| e.to_string())?
+    };
     image_memory(w, h, size as usize)
 }
 pub fn elapsed(start: Instant) -> u128 {

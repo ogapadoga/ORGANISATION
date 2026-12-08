@@ -15,7 +15,7 @@ use std::{
 use tauri::Manager;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
-const INVALID: &str = "Choose a valid JPG, PNG or WebP image, up to 32 MB and 8192 × 8192 pixels.";
+const INVALID: &str = "Choose a valid JPG, PNG, WebP, HEIC, AVIF, JPEG XL or camera RAW photo, up to 32 MB (RAW 128 MB).";
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -97,7 +97,8 @@ pub(crate) fn decode(bytes: &[u8]) -> DbResult<DynamicImage> {
         reader.format(),
         Some(ImageFormat::Png | ImageFormat::Jpeg | ImageFormat::WebP)
     ) {
-        return Err(INVALID.into());
+        // HEIC, AVIF, JPEG XL and camera RAW come from the codecs Windows provides.
+        return crate::photo_formats::decode(bytes).map_err(|_| INVALID.into());
     }
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(8192);
@@ -179,7 +180,7 @@ pub async fn crop_import(
                 let rgba=image::RgbaImage::from_raw(image.width(),image.height(),image.rgba().to_vec()).ok_or(INVALID)?;
                 DynamicImage::ImageRgba8(rgba)
             },
-            "file" => read(Path::new(path.as_deref().ok_or("Choose an image first.")?),32*1024*1024)?,
+            "file" => {let path=Path::new(path.as_deref().ok_or("Choose an image first.")?);read(path,crate::photo_formats::max_bytes(path))?},
             "bytes" => {
                 let bytes=bytes.ok_or("No image data was supplied.")?;
                 if bytes.len()>32*1024*1024 {return Err(INVALID.into());}
@@ -208,7 +209,7 @@ pub async fn crop_import(
         };
         let source=write(&state.root,&image)?;
         let working = if image.width()>1600 || image.height()>1600 {
-            image.resize(1600,1600,image::imageops::FilterType::Triangle)
+            crate::resize::fit(&image,1600,1600,crate::resize::Filter::Sharp)
         } else {image.clone()};
         let preview=match write(&state.root,&working) {
             Ok(path)=>path,
@@ -250,7 +251,10 @@ pub async fn install_board_photo(app: tauri::AppHandle, id: String, token: Strin
             .cloned()
             .ok_or("This photo has expired. Paste it again.")?;
         let image = read(&draft.source, 256 * 1024 * 1024)?;
-        let cover = write(&state.root, &image.thumbnail(1600, 1000))?;
+        let cover = write(
+            &state.root,
+            &crate::resize::fit(&image, 1600, 1000, crate::resize::Filter::Sharp),
+        )?;
         let result = state.with_db(|db| db.replace_board_thumbnail(&id, &cover.to_string_lossy()));
         match result {
             Ok(old) => {

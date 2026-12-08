@@ -14,6 +14,7 @@ import { catalogue, type PortraitInput } from "../services/catalogue";
 import { Modal } from "./Modal";
 import { TagPicker } from "../features/tags/TagAssignment";
 import type { Tag } from "../features/tags/types";
+import { PHOTO_FORMATS } from "../services/photoFormats";
 interface Props {
   portrait: Portrait | null;
   sectionId: string;
@@ -161,7 +162,7 @@ export function PortraitDialog({
               ? "Adjusted photo · saved with this portrait"
               : thumbnail
                 ? thumbnail.split(/[\\\\/]/).pop()
-                : "JPG, PNG or WebP · optional"}
+                : `${PHOTO_FORMATS} · optional`}
           </span>
         </div>
         <label>

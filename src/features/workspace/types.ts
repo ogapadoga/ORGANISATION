@@ -171,6 +171,8 @@ export interface DuplicateReport {
 export interface SemanticStatus {
   modelAvailable: boolean;
   modelDir: string;
+  /** The model in use, e.g. MobileCLIP2-S2. */
+  modelName: string;
   indexed: number;
   total: number;
 }

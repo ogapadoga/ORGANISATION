@@ -5,6 +5,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import type { Snapshot } from "../services/catalogue";
 import type { Portrait } from "../types/domain";
 import type { ImageSource } from "../features/jpg-import/ImageImportDialog";
+import { PHOTO_FILTER } from "../services/photoFormats";
 
 interface ImportRequest {
   sources: ImageSource[];
@@ -53,12 +54,7 @@ export function useImageImport({
         title: portrait ? "Replace portrait photo" : "Import portrait images",
         directory: false,
         multiple: !portrait,
-        filters: [
-          {
-            name: "JPG, PNG and WebP photos",
-            extensions: ["jpg", "jpeg", "png", "webp"],
-          },
-        ],
+        filters: [PHOTO_FILTER],
       });
       if (!chosen || !mounted.current) return;
       const sources = Array.isArray(chosen) ? chosen : [chosen];

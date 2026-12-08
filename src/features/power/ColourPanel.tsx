@@ -7,6 +7,7 @@ import { powerApi } from "./service";
 import { colourDistance } from "./rules";
 import { PowerRoster } from "./PowerRoster";
 import { invoke } from "@tauri-apps/api/core";
+import { PHOTO_FILTER } from "../../services/photoFormats";
 export function ColourPanel({
   onProfile,
   tags,
@@ -81,12 +82,7 @@ export function ColourPanel({
     try {
       const path = await open({
         multiple: false,
-        filters: [
-          {
-            name: "Reference image",
-            extensions: ["jpg", "jpeg", "png", "webp"],
-          },
-        ],
+        filters: [{ ...PHOTO_FILTER, name: "Reference image" }],
       });
       if (typeof path !== "string") return;
       const image = await importPhoto({ kind: "file", path });

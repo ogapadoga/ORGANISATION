@@ -59,9 +59,7 @@ pub fn scan(
         let item = item.map_err(|e| e.to_string())?;
         let path = item.path();
         if item.file_type().map_err(|e| e.to_string())?.is_file()
-            && path.extension().and_then(|s| s.to_str()).is_some_and(|s| {
-                ["jpg", "jpeg", "png", "webp"].contains(&s.to_ascii_lowercase().as_str())
-            })
+            && crate::photo_formats::supported(&path)
         {
             if candidates.len() >= 10000 {
                 return Err("Use intake folders with at most 10,000 images.".into());
@@ -143,7 +141,10 @@ pub fn process(state: &AppState, id: &str, skip: bool, allow_duplicate: bool) ->
             false
         };
         let _memory = crate::compute::file_memory(Path::new(&path))?;
-        let image = crate::crops::read(Path::new(&path), 32 * 1024 * 1024)?;
+        let image = crate::crops::read(
+            Path::new(&path),
+            crate::photo_formats::max_bytes(Path::new(&path)),
+        )?;
         if crate::fingerprints::pixels(&image) != hash {
             return Err("Image changed after scan. Rescan this folder before importing.".into());
         }
@@ -153,10 +154,11 @@ pub fn process(state: &AppState, id: &str, skip: bool, allow_duplicate: bool) ->
         let source = crate::crops::write(&state.root, &image)?;
         let thumb = match crate::crops::write(
             &state.root,
-            &fill_source(&image, 620, 800).resize_to_fill(
+            &crate::resize::fill(
+                &fill_source(&image, 620, 800),
                 620,
                 800,
-                image::imageops::FilterType::Triangle,
+                crate::resize::Filter::Sharp,
             ),
         ) {
             Ok(p) => p,

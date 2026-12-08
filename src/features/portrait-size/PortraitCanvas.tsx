@@ -12,6 +12,7 @@ import {
   resetFrameInsets,
   RESET_FRAME_PADDING,
 } from "./canvasFrame";
+import { draggingOut } from "../portrait-drag/dragOut";
 interface Props {
   controller: PortraitCanvasController;
   focused: boolean;
@@ -90,13 +91,14 @@ export function PortraitCanvas({
       data-frame-inset-y={inset.y}
       onScroll={onScroll}
       onDragOver={(event) => {
-        if (event.dataTransfer.types.includes("Files")) {
+        // Copies dragged out of this window are not new imports.
+        if (event.dataTransfer.types.includes("Files") && !draggingOut()) {
           event.preventDefault();
           event.dataTransfer.dropEffect = "copy";
         }
       }}
       onDrop={(event) => {
-        if (!event.dataTransfer.files.length) return;
+        if (!event.dataTransfer.files.length || draggingOut()) return;
         event.preventDefault();
         event.stopPropagation();
         onDropImages(event.dataTransfer.files, event.target);

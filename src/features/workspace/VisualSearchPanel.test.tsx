@@ -12,7 +12,8 @@ vi.mock("./service", () => ({
   workspaceApi: {
     semanticStatus: vi.fn(async () => ({
       modelAvailable: true,
-      modelDir: "C:\\lib\\models\\mobileclip-s1",
+      modelDir: "C:\\lib\\models\\mobileclip2-s2",
+      modelName: "MobileCLIP2-S2",
       indexed: 2,
       total: 3,
     })),
@@ -45,7 +46,9 @@ function setup(ids = new Set<string>()) {
 it("searches by description, hides removed portraits and selects the results", async () => {
   const setIds = setup();
   expect(
-    await screen.findByText(/2 of 3 portrait photos indexed/),
+    await screen.findByText(
+      /2 of 3 portrait photos indexed with MobileCLIP2-S2/,
+    ),
   ).toBeInTheDocument();
   expect(
     screen.getByRole("button", { name: "Find similar to selected" }),
@@ -78,14 +81,15 @@ it("searches by description, hides removed portraits and selects the results", a
 it("explains where to install the model when it is missing", async () => {
   vi.mocked(workspaceApi.semanticStatus).mockResolvedValueOnce({
     modelAvailable: false,
-    modelDir: "C:\\lib\\models\\mobileclip-s1",
+    modelDir: "C:\\lib\\models\\mobileclip2-s2",
+    modelName: "MobileCLIP2-S2",
     indexed: 0,
     total: 3,
   });
   setup(new Set(["a"]));
-  expect(await screen.findByRole("alert")).toHaveTextContent(
-    "C:\\lib\\models\\mobileclip-s1",
-  );
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("Put the MobileCLIP2-S2 files");
+  expect(alert).toHaveTextContent("C:\\lib\\models\\mobileclip2-s2");
   expect(screen.getByRole("button", { name: "Index photos" })).toBeDisabled();
   expect(
     screen.getByRole("button", { name: "Find similar to selected" }),

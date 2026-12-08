@@ -13,6 +13,7 @@ import { installClipboardPhoto } from "../photo-installation/service";
 import "./profile.css";
 import { PortraitDialog } from "../../components/PortraitDialog";
 import { ProfileFields } from "../workspace/ProfileFields";
+import { dragOut } from "../portrait-drag/dragOut";
 
 export function PortraitProfile({
   portrait,
@@ -207,7 +208,12 @@ export function PortraitProfile({
               <img
                 src={convertFileSrc(photo)}
                 alt={`Portrait of ${portrait.displayName}`}
-                draggable={false}
+                title="Drag to copy this photo into Explorer or another app"
+                draggable
+                onDragStart={(event) => {
+                  event.preventDefault();
+                  void dragOut([{ id: portrait.id, path: photo }]);
+                }}
                 onError={() => setBroken(photo)}
               />
             ) : (

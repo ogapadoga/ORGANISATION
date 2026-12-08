@@ -153,9 +153,12 @@ fn repair(state: &AppState, input: Repair) -> DbResult<()> {
             img
         }
         (Some(file), None, false) => {
-            let img = crate::crops::read(Path::new(file), 32 * 1024 * 1024)?;
+            let img = crate::crops::read(
+                Path::new(file),
+                crate::photo_formats::max_bytes(Path::new(file)),
+            )?;
             if input.part == "thumbnail" {
-                img.thumbnail(1600, 1000)
+                crate::resize::fit(&img, 1600, 1000, crate::resize::Filter::Sharp)
             } else {
                 img
             }

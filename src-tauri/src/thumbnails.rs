@@ -12,22 +12,23 @@ pub fn import_cover(root: &Path, source: &Path) -> Result<PathBuf, String> {
 pub fn import_background(root: &Path, source: &Path) -> Result<PathBuf, String> {
     import_sized(root, source, 3840, 2160)
 }
+const INVALID: &str = "Choose a valid JPG, PNG, WebP, HEIC, AVIF, JPEG XL or camera RAW photo (up to 32 MB, RAW 128 MB, and 8192 × 8192 pixels).";
 fn import_sized(root: &Path, source: &Path, width: u32, height: u32) -> Result<PathBuf, String> {
-    let invalid = || {
-        "Choose a valid JPG, PNG or WebP image (up to 32 MB and 8192 × 8192 pixels).".to_string()
-    };
-    let ext = source
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    if !["jpg", "jpeg", "png", "webp"].contains(&ext.as_str()) {
+    let invalid = || INVALID.to_string();
+    if !crate::photo_formats::supported(source) {
         return Err(invalid());
     }
     let meta = std::fs::metadata(source)
         .map_err(|_| "The selected image is unavailable. Choose it again.".to_string())?;
-    if !meta.is_file() || meta.len() > 32 * 1024 * 1024 {
+    if !meta.is_file() || meta.len() > crate::photo_formats::max_bytes(source) {
         return Err(invalid());
+    }
+    if crate::photo_formats::uses_windows(source) {
+        let bytes = std::fs::read(source)
+            .map_err(|_| "The selected image is unavailable. Choose it again.".to_string())?;
+        let image = crate::photo_formats::decode(&bytes)?;
+        let alpha = image.color().has_alpha();
+        return store_resized(root, image, width, height, alpha);
     }
     let mut reader = image::ImageReader::open(source)
         .map_err(|_| invalid())?
@@ -47,10 +48,8 @@ fn import_sized(root: &Path, source: &Path, width: u32, height: u32) -> Result<P
     store_resized(root, image, width, height, preserve_alpha)
 }
 pub fn import_image_bytes(root: &Path, bytes: &[u8]) -> Result<PathBuf, String> {
-    let invalid = || {
-        "Choose a valid JPG, PNG or WebP image (up to 32 MB and 8192 × 8192 pixels).".to_string()
-    };
-    if bytes.is_empty() || bytes.len() > 32 * 1024 * 1024 {
+    let invalid = || INVALID.to_string();
+    if bytes.is_empty() || bytes.len() as u64 > crate::photo_formats::MAX_BYTES {
         return Err(invalid());
     }
     let mut reader = image::ImageReader::new(Cursor::new(bytes))
@@ -61,7 +60,10 @@ pub fn import_image_bytes(root: &Path, bytes: &[u8]) -> Result<PathBuf, String> 
         format,
         Some(image::ImageFormat::Jpeg | image::ImageFormat::Png | image::ImageFormat::WebP)
     ) {
-        return Err(invalid());
+        // Dropped HEIC, AVIF, JPEG XL and small RAW files decode through Windows.
+        let image = crate::photo_formats::decode(bytes).map_err(|_| invalid())?;
+        let alpha = image.color().has_alpha();
+        return store_resized(root, image, 320, 400, alpha);
     }
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(8192);
@@ -86,7 +88,7 @@ fn store_resized(
     height: u32,
     preserve_alpha: bool,
 ) -> Result<PathBuf, String> {
-    let resized = image.thumbnail(width, height);
+    let resized = crate::resize::fit(&image, width, height, crate::resize::Filter::Sharp);
     let directory = root.join("thumbnails");
     std::fs::create_dir_all(&directory).map_err(|_| {
         "Unable to create thumbnail storage. Check available disk space.".to_string()

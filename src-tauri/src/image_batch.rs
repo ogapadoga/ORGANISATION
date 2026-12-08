@@ -102,11 +102,15 @@ fn prepare(root: PathBuf, source: Source, job: &Job) -> DbResult<Prepared> {
             if bytes.len() > 32 * 1024 * 1024 {
                 return Err("Use images up to 32 MB.".into());
             }
-            let (w, h) = image::ImageReader::new(std::io::Cursor::new(&bytes))
+            let (w, h) = match image::ImageReader::new(std::io::Cursor::new(&bytes))
                 .with_guessed_format()
                 .map_err(|e| e.to_string())?
                 .into_dimensions()
-                .map_err(|e| e.to_string())?;
+            {
+                Ok(size) => size,
+                // HEIC, AVIF, JPEG XL and RAW are measured by the Windows codec.
+                Err(_) => crate::photo_formats::dimensions(&bytes)?,
+            };
             let _memory = crate::compute::image_memory(w, h, bytes.len())?;
             crate::thumbnails::import_image_bytes(&root, &bytes)?
         }

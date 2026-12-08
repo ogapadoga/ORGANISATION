@@ -19,10 +19,12 @@ use std::{
 use tauri::{Emitter, Manager};
 
 const MODEL_ENV: &str = "ORGANISATION_V3_SEMANTIC_MODEL";
-const MODEL_DIR: &str = "mobileclip-s1";
+/// Model folders under `<library>/models`, best first. Libraries that only have MobileCLIP-S1
+/// keep using it and its existing index.
+const MODELS: [&str; 2] = ["mobileclip2-s2", "mobileclip-s1"];
 const WEIGHTS: &str = "open_clip_model.safetensors";
 const TOKENIZER: &str = "tokenizer.json";
-const CACHE_FILE: &str = "semantic-mobileclip-s1.bin";
+const CONFIG: &str = "open_clip_config.json";
 /// Version 02 drops caches written by the batched prototype, whose later rows were wrong.
 const MAGIC: &[u8; 8] = b"OV3SEM02";
 const DIM: usize = 512;
@@ -41,11 +43,56 @@ fn ml<T>(result: candle_core::Result<T>) -> DbResult<T> {
     result.map_err(|e| format!("Visual search model error: {e}"))
 }
 
-/// The model folder: `ORGANISATION_V3_SEMANTIC_MODEL`, else `<library>/models/mobileclip-s1`.
+/// The model folder: `ORGANISATION_V3_SEMANTIC_MODEL`, else the best installed one under
+/// `<library>/models`, else where MobileCLIP2-S2 belongs.
 pub fn model_dir(root: &Path) -> PathBuf {
-    std::env::var_os(MODEL_ENV)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("models").join(MODEL_DIR))
+    if let Some(dir) = std::env::var_os(MODEL_ENV) {
+        return PathBuf::from(dir);
+    }
+    let models = root.join("models");
+    MODELS
+        .iter()
+        .map(|name| models.join(name))
+        .find(|dir| model_present(dir))
+        .unwrap_or_else(|| models.join(MODELS[0]))
+}
+/// Names the index file, so embeddings from different models never mix.
+fn model_id(dir: &Path) -> String {
+    let id: String = dir
+        .file_name()
+        .map(|name| name.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+        .collect();
+    if id.is_empty() {
+        "model".into()
+    } else {
+        id
+    }
+}
+fn model_name(dir: &Path) -> String {
+    match model_id(dir).as_str() {
+        "mobileclip2-s2" => "MobileCLIP2-S2".into(),
+        "mobileclip-s1" => "MobileCLIP-S1".into(),
+        other => other.into(),
+    }
+}
+/// MobileCLIP-S1 uses the MCi1 image tower; MobileCLIP-S2 and MobileCLIP2-S2 use MCi2.
+fn model_config(dir: &Path) -> MobileClipConfig {
+    let tower = std::fs::read_to_string(dir.join(CONFIG))
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
+        .and_then(|config| {
+            config["model_cfg"]["vision_cfg"]["timm_model_name"]
+                .as_str()
+                .map(str::to_owned)
+        });
+    if tower.as_deref() == Some("fastvit_mci2") {
+        MobileClipConfig::s2()
+    } else {
+        MobileClipConfig::s1()
+    }
 }
 fn model_present(dir: &Path) -> bool {
     dir.join(WEIGHTS).is_file() && dir.join(TOKENIZER).is_file()
@@ -78,7 +125,7 @@ fn engine(dir: &Path) -> DbResult<Arc<Engine>> {
         &Device::Cpu,
     ))?;
     let vb = VarBuilder::from_tensors(tensors, DType::F32, &Device::Cpu);
-    let model = ml(MobileClipModel::new(vb, &MobileClipConfig::s1()))?;
+    let model = ml(MobileClipModel::new(vb, &model_config(dir)))?;
     let tokenizer = tokenizers::Tokenizer::from_file(dir.join(TOKENIZER))
         .map_err(|e| format!("Visual search tokenizer cannot be loaded: {e}"))?;
     let engine = Arc::new(Engine { model, tokenizer });
@@ -88,13 +135,13 @@ fn engine(dir: &Path) -> DbResult<Arc<Engine>> {
 
 /// Shortest side to 256, centre crop, RGB in 0..1 (MobileCLIP uses no mean/std normalisation).
 fn pixels(bytes: &[u8]) -> DbResult<Tensor> {
-    let image = crate::crops::decode(bytes)?
-        .resize_to_fill(
-            SIZE as u32,
-            SIZE as u32,
-            image::imageops::FilterType::Triangle,
-        )
-        .to_rgb8();
+    let image = crate::resize::fill(
+        &crate::crops::decode(bytes)?,
+        SIZE as u32,
+        SIZE as u32,
+        crate::resize::Filter::Bilinear,
+    )
+    .to_rgb8();
     ml(
         Tensor::from_vec(image.into_raw(), (SIZE, SIZE, 3), &Device::Cpu)
             .and_then(|t| t.permute((2, 0, 1)))
@@ -191,14 +238,18 @@ fn encode_cache(entries: &HashMap<Key, Vec<f32>>) -> Vec<u8> {
     }
     bytes
 }
-fn cache(root: &Path) -> DbResult<Arc<Mutex<Cache>>> {
+fn cache_path(root: &Path, model: &str) -> PathBuf {
+    root.join("performance-cache")
+        .join(format!("semantic-{model}.bin"))
+}
+fn cache(root: &Path, model: &str) -> DbResult<Arc<Mutex<Cache>>> {
     let mut caches = CACHES
         .lock()
         .map_err(|_| "Visual search cache unavailable.")?;
-    if let Some(cache) = caches.get(root) {
+    let path = cache_path(root, model);
+    if let Some(cache) = caches.get(&path) {
         return Ok(cache.clone());
     }
-    let path = root.join("performance-cache").join(CACHE_FILE);
     let mut value = Cache::default();
     let limit = (12 + LIMIT * (32 + DIM * 4)) as u64;
     if crate::restore_recovery::kind(&path, false)
@@ -212,12 +263,12 @@ fn cache(root: &Path) -> DbResult<Arc<Mutex<Cache>>> {
         caches.clear();
     }
     let value = Arc::new(Mutex::new(value));
-    caches.insert(root.to_path_buf(), value.clone());
+    caches.insert(path, value.clone());
     Ok(value)
 }
-fn persist(root: &Path) -> DbResult<()> {
+fn persist(root: &Path, model: &str) -> DbResult<()> {
     let _files = crate::library_lock::operation()?;
-    let cache = cache(root)?;
+    let cache = cache(root, model)?;
     let mut state = cache
         .lock()
         .map_err(|_| "Visual search cache unavailable.")?;
@@ -227,7 +278,7 @@ fn persist(root: &Path) -> DbResult<()> {
     let directory = root.join("performance-cache");
     crate::restore_recovery::kind(&directory, true)?;
     std::fs::create_dir_all(&directory).map_err(|e| e.to_string())?;
-    let path = directory.join(CACHE_FILE);
+    let path = cache_path(root, model);
     crate::restore_recovery::kind(&path, false)?;
     let temp = directory.join(format!("{}.tmp", uuid::Uuid::new_v4()));
     let bytes = encode_cache(&state.entries);
@@ -279,10 +330,10 @@ fn portrait_images(state: &AppState) -> DbResult<Vec<(String, String)>> {
 /// A portrait id with the embedding of its current thumbnail.
 type Embedded = Vec<(String, Vec<f32>)>;
 /// Portraits whose thumbnails are already indexed, and the number of portraits with photos.
-fn indexed(state: &AppState) -> DbResult<(Embedded, usize)> {
+fn indexed(state: &AppState, model: &str) -> DbResult<(Embedded, usize)> {
     let images = portrait_images(state)?;
     let total = images.len();
-    let cache = cache(&state.root)?;
+    let cache = cache(&state.root, model)?;
     let mut found = Vec::new();
     for (id, path) in images {
         if let Ok((key, _)) = read_owned(&state.root, &path) {
@@ -314,6 +365,7 @@ fn rank(query: &[f32], items: Embedded, limit: usize) -> Vec<SemanticMatch> {
 pub struct SemanticStatus {
     pub model_available: bool,
     pub model_dir: String,
+    pub model_name: String,
     pub indexed: usize,
     pub total: usize,
 }
@@ -353,10 +405,11 @@ pub async fn semantic_status(app: tauri::AppHandle) -> DbResult<SemanticStatus> 
     blocking(move || {
         let state = app.state::<AppState>();
         let dir = model_dir(&state.root);
-        let (found, total) = indexed(&state)?;
+        let (found, total) = indexed(&state, &model_id(&dir))?;
         Ok(SemanticStatus {
             model_available: model_present(&dir),
             model_dir: dir.display().to_string(),
+            model_name: model_name(&dir),
             indexed: found.len(),
             total,
         })
@@ -373,10 +426,12 @@ pub async fn semantic_index(app: tauri::AppHandle) -> DbResult<SemanticIndexRepo
     blocking(move || {
         let _permit = permit;
         let state = app.state::<AppState>();
-        let engine = engine(&model_dir(&state.root))?;
+        let dir = model_dir(&state.root);
+        let model = model_id(&dir);
+        let engine = engine(&dir)?;
         let images = portrait_images(&state)?;
         let total = images.len();
-        let cache = cache(&state.root)?;
+        let cache = cache(&state.root, &model)?;
         let (mut added, mut skipped, mut done) = (0, 0, 0);
         let mut pending: Vec<(Key, Tensor)> = Vec::new();
         let flush = |pending: &mut Vec<(Key, Tensor)>| -> DbResult<usize> {
@@ -423,11 +478,11 @@ pub async fn semantic_index(app: tauri::AppHandle) -> DbResult<SemanticIndexRepo
             }
         }
         added += flush(&mut pending)?;
-        persist(&state.root)?;
+        persist(&state.root, &model)?;
         let _ = app.emit("semantic-index-progress", SemanticProgress { done, total });
         Ok(SemanticIndexReport {
             added,
-            indexed: indexed(&state)?.0.len(),
+            indexed: indexed(&state, &model)?.0.len(),
             skipped,
             total,
         })
@@ -447,9 +502,10 @@ pub async fn semantic_search(
     }
     blocking(move || {
         let state = app.state::<AppState>();
-        let engine = engine(&model_dir(&state.root))?;
+        let dir = model_dir(&state.root);
+        let engine = engine(&dir)?;
         let vector = embed_text(&engine, &query)?;
-        Ok(rank(&vector, indexed(&state)?.0, limit))
+        Ok(rank(&vector, indexed(&state, &model_id(&dir))?.0, limit))
     })
     .await
 }
@@ -462,7 +518,7 @@ pub async fn semantic_similar(
 ) -> DbResult<Vec<SemanticMatch>> {
     blocking(move || {
         let state = app.state::<AppState>();
-        let items = indexed(&state)?.0;
+        let items = indexed(&state, &model_id(&model_dir(&state.root)))?.0;
         let vector = items
             .iter()
             .find(|(item, _)| *item == id)
@@ -502,27 +558,37 @@ mod tests {
     #[test]
     fn cache_survives_restart_and_ignores_corruption() {
         let temp = tempfile::tempdir().unwrap();
+        let forget = || CACHES.lock().unwrap().clear();
         {
-            let cache = cache(temp.path()).unwrap();
+            let cache = cache(temp.path(), "mobileclip-s1").unwrap();
             let mut state = cache.lock().unwrap();
             state.entries.insert([1u8; 32], vector(0.25));
             state.dirty = true;
         }
-        persist(temp.path()).unwrap();
-        CACHES.lock().unwrap().remove(temp.path());
-        assert!(cache(temp.path())
+        persist(temp.path(), "mobileclip-s1").unwrap();
+        forget();
+        assert!(cache(temp.path(), "mobileclip-s1")
             .unwrap()
             .lock()
             .unwrap()
             .entries
             .contains_key(&[1u8; 32]));
-        CACHES.lock().unwrap().remove(temp.path());
+        // Another model starts with its own, empty index.
+        assert!(cache(temp.path(), "mobileclip2-s2")
+            .unwrap()
+            .lock()
+            .unwrap()
+            .entries
+            .is_empty());
+        forget();
         std::fs::write(
-            temp.path().join("performance-cache").join(CACHE_FILE),
+            temp.path()
+                .join("performance-cache")
+                .join("semantic-mobileclip-s1.bin"),
             b"invalid",
         )
         .unwrap();
-        assert!(cache(temp.path())
+        assert!(cache(temp.path(), "mobileclip-s1")
             .unwrap()
             .lock()
             .unwrap()
@@ -547,15 +613,44 @@ mod tests {
     }
 
     #[test]
-    fn model_folder_defaults_inside_the_library() {
-        if std::env::var_os(MODEL_ENV).is_none() {
-            let root = Path::new("library");
-            assert_eq!(model_dir(root), root.join("models").join(MODEL_DIR));
-            assert!(!model_present(&model_dir(root)));
+    fn prefers_mobileclip2_and_falls_back_to_s1() {
+        if std::env::var_os(MODEL_ENV).is_some() {
+            return;
         }
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let models = root.join("models");
+        assert_eq!(model_dir(root), models.join("mobileclip2-s2"));
+        assert!(!model_present(&model_dir(root)));
+        let install = |name: &str, tower: &str| {
+            let dir = models.join(name);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join(WEIGHTS), b"").unwrap();
+            std::fs::write(dir.join(TOKENIZER), b"").unwrap();
+            let config =
+                format!(r#"{{"model_cfg":{{"vision_cfg":{{"timm_model_name":"{tower}"}}}}}}"#);
+            std::fs::write(dir.join(CONFIG), config).unwrap();
+            dir
+        };
+        let s1 = install("mobileclip-s1", "fastvit_mci1");
+        assert_eq!(model_dir(root), s1);
+        assert_eq!(model_name(&s1), "MobileCLIP-S1");
+        assert_eq!(model_id(&s1), "mobileclip-s1");
+        let s2 = install("mobileclip2-s2", "fastvit_mci2");
+        assert_eq!(model_dir(root), s2);
+        assert_eq!(model_name(&s2), "MobileCLIP2-S2");
+        assert_eq!(
+            format!("{:?}", model_config(&s2)),
+            format!("{:?}", MobileClipConfig::s2())
+        );
+        assert_eq!(
+            format!("{:?}", model_config(&s1)),
+            format!("{:?}", MobileClipConfig::s1())
+        );
+        assert_eq!(model_id(Path::new("C:/x/My Model!")), "mymodel");
     }
 
-    /// Runs the real model when `ORGANISATION_V3_SEMANTIC_MODEL` points at MobileCLIP-S1:
+    /// Runs the real model when `ORGANISATION_V3_SEMANTIC_MODEL` points at a MobileCLIP folder:
     /// a red square must match "a red square" better than "a green square", and vice versa.
     #[test]
     fn real_model_matches_colours_to_text_when_installed() {

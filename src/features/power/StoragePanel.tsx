@@ -7,6 +7,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { renderCropPng } from "../thumbnail/service";
 import { freshTransform } from "../thumbnail/geometry";
 import type { MissingImage, StorageReport } from "./types";
+import { PHOTO_FILTER } from "../../services/photoFormats";
 const size = (value: number) => `${(value / 1024 / 1024).toFixed(2)} MB`;
 export function StoragePanel() {
   const power = usePowerContext()!,
@@ -52,9 +53,7 @@ export function StoragePanel() {
           const path = await open({
             title: "Locate replacement image",
             multiple: false,
-            filters: [
-              { name: "Pictures", extensions: ["jpg", "jpeg", "png", "webp"] },
-            ],
+            filters: [PHOTO_FILTER],
           });
           if (typeof path !== "string") return false;
           await powerApi.repairImage(row, path, null);

@@ -1,0 +1,29 @@
+{
+  "builtIn": ["jpg", "jpeg", "png", "webp"],
+  "photo": ["heic", "heif", "hif", "avif", "jxl"],
+  "raw": [
+    "dng",
+    "cr2",
+    "cr3",
+    "crw",
+    "nef",
+    "nrw",
+    "arw",
+    "srf",
+    "sr2",
+    "raf",
+    "orf",
+    "rw2",
+    "rwl",
+    "pef",
+    "srw",
+    "3fr",
+    "iiq",
+    "erf",
+    "kdc",
+    "mrw",
+    "x3f"
+  ],
+  "maxBytes": 33554432,
+  "maxRawBytes": 134217728
+}

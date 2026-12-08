@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { ImageImportDialog } from "./ImageImportDialog";
+import { ImageImportDialog, imageName } from "./ImageImportDialog";
 import { imageBatch, type BatchItem, type BatchResult } from "./batch";
 import { defaultSections, makeFixtures } from "../../services/fixtures";
 import { flushWorkspaceTasks } from "../workspace/pending";
@@ -163,4 +163,16 @@ it("retries only the missing album photo and releases every prepared draft", asy
   expect(targets[1]).toEqual(targets[2]);
   expect(targets[0]).not.toEqual(targets[1]);
   expect(releasePhoto).toHaveBeenCalledTimes(3);
+});
+
+it("names portraits from HEIC, AVIF, JPEG XL and camera RAW files", () => {
+  expect(imageName(String.raw`C:\Phone\IMG_0042.HEIC`)).toBe("IMG_0042");
+  expect(imageName("Sky.avif")).toBe("Sky");
+  expect(imageName("Anna Novak.jxl")).toBe("Anna Novak");
+  expect(imageName("D:/Shoot/_DSC1234.ARW")).toBe("_DSC1234");
+  expect(imageName("scan.cr3")).toBe("scan");
+  expect(imageName("Portrait.jpeg")).toBe("Portrait");
+  expect(imageName("animation.gif")).toBeNull();
+  expect(imageName("notes.txt")).toBeNull();
+  expect(imageName(".heic")).toBeNull();
 });

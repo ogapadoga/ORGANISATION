@@ -29,6 +29,8 @@ import {
 } from "./service";
 import "./thumbnail.css";
 import { ZoomPercentage } from "./ZoomPercentage";
+import { PHOTO_FORMATS } from "../../services/photoFormats";
+import { draggingOut } from "../portrait-drag/dragOut";
 
 interface Props {
   portraitId?: string;
@@ -276,7 +278,7 @@ export function ThumbnailAdjuster({
   }
   async function importFile(file: File | undefined) {
     if (!file) {
-      setError("Drop a JPG, PNG or WebP image here.");
+      setError(`Drop a ${PHOTO_FORMATS} photo here.`);
       return;
     }
     if (file.size > 32 * 1024 * 1024) {
@@ -429,7 +431,8 @@ export function ThumbnailAdjuster({
             onDrop={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              void importFile(e.dataTransfer.files[0]);
+              // Copies dragged out of this window are not replacement photos.
+              if (!draggingOut()) void importFile(e.dataTransfer.files[0]);
             }}
             onPointerDown={(e) => {
               if (

@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import type { Section } from "../../types/domain";
 import { usePowerContext } from "./PowerContext";
 import { powerApi } from "./service";
+import { PHOTO_FORMATS } from "../../services/photoFormats";
 export function ImportPanel({ sections }: { sections: Section[] }) {
   const power = usePowerContext()!,
     [batchId, setBatchId] = useState(""),
@@ -70,10 +71,10 @@ export function ImportPanel({ sections }: { sections: Section[] }) {
     <section className="power-panel">
       <h2>Photo import inbox</h2>
       <p>
-        Scan a chosen folder for JPG, PNG and WebP files, then approve
-        individual photos or the pending batch. Only this folder is scanned;
-        subfolders and linked folders are not scanned automatically. Completed
-        entries survive restart.
+        Scan a chosen folder for {PHOTO_FORMATS} files, then approve individual
+        photos or the pending batch. Only this folder is scanned; subfolders and
+        linked folders are not scanned automatically. Completed entries survive
+        restart.
       </p>
       <div className="power-row">
         <label>

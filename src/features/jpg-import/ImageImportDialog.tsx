@@ -9,14 +9,19 @@ import { catalogue, type PortraitInput } from "../../services/catalogue";
 import { importPhoto, releasePhoto, commitCrop } from "../thumbnail/service";
 import { freshTransform } from "../thumbnail/geometry";
 import { Modal } from "../../components/Modal";
+import {
+  MAX_PHOTO_BYTES,
+  PHOTO_FORMATS,
+  photoStem,
+} from "../../services/photoFormats";
 export type ImageSource = string | File;
 export function imageName(source: ImageSource) {
   const file =
     typeof source === "string"
       ? (source.split(/[\\/]/).pop() ?? "")
       : source.name;
-  if (!/\.(?:jpe?g|png|webp)$/i.test(file)) return null;
-  const name = file.replace(/\.(?:jpe?g|png|webp)$/i, "").trim();
+  const name = photoStem(file)?.trim();
+  if (name === undefined) return null;
   return name.length && name.length <= 300 ? name : null;
 }
 export function ImageImportDialog({
@@ -68,7 +73,7 @@ export function ImageImportDialog({
   const invalid = sources.findIndex(
     (source, index) =>
       !names[index] ||
-      (source instanceof File && source.size > 32 * 1024 * 1024),
+      (source instanceof File && source.size > MAX_PHOTO_BYTES),
   );
   async function save() {
     if (invalid >= 0 || job.current) return;
@@ -270,7 +275,7 @@ export function ImageImportDialog({
           ? `Add these photos to the album for ${portrait.displayName}.`
           : portrait
             ? `Replace the photo for ${portrait.displayName}. The original image stays where it is.`
-            : "Each JPG, PNG or WebP creates a portrait named after its file. Originals stay where they are."}
+            : `Each ${PHOTO_FORMATS} photo creates a portrait named after its file. Originals stay where they are.`}
       </p>
       <ul className="jpg-import-list">
         {remaining.map((source, index) => (
@@ -313,8 +318,8 @@ export function ImageImportDialog({
       )}
       {invalid >= 0 && (
         <p className="error" role="alert">
-          Choose JPG, PNG or WebP files up to 32 MB, with names of 1–300
-          characters.
+          Choose {PHOTO_FORMATS} files with names of 1–300 characters. Dropped
+          photos can be up to 32 MB; choose larger camera RAW files with Import.
         </p>
       )}
       {error && (

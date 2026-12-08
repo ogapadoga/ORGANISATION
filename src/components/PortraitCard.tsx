@@ -15,6 +15,7 @@ import {
 import { SelectionContext } from "../features/workspace/useSelection";
 import { useHasFolderLink } from "../features/power/PowerContext";
 import { FolderLinkCue, unlinkedFolderBorder } from "./FolderLinkCue";
+import { dragOut, useAltKey } from "../features/portrait-drag/dragOut";
 export interface CardProps {
   onStatus?: (id: string, path: string, status: FolderStatus) => void;
   onMove?: (id: string, sectionId: string, beforeId: string | null) => void;
@@ -60,6 +61,7 @@ export function PortraitCard({
 }: CardProps) {
   const selection = useContext(SelectionContext);
   const drag = useContext(PortraitDragContext);
+  const alt = useAltKey();
   useVisibleFolderStatus(p, onStatus);
   const [broken, setBroken] = useState<string | null>(null);
   const initial = p.displayName
@@ -82,9 +84,21 @@ export function PortraitCard({
       data-drag-source={drag?.source?.ids.includes(p.id) || undefined}
       data-portrait-id={p.id}
       draggable={
-        reorderEnabled && (!selection?.explicit || selection.ids.has(p.id))
+        (alt && !!p.thumbnailPath) ||
+        (reorderEnabled && (!selection?.explicit || selection.ids.has(p.id)))
       }
       onDragStart={(e) => {
+        // Alt+drag copies the photos out to Explorer or another app.
+        if (e.altKey && p.thumbnailPath) {
+          e.preventDefault();
+          profile?.cancel();
+          selection?.suppressClick();
+          const ids = selection?.ids.has(p.id)
+            ? selection.dragIds(p.id)
+            : [p.id];
+          void dragOut(ids.map((id) => ({ id })));
+          return;
+        }
         if (
           e.defaultPrevented ||
           !reorderEnabled ||
