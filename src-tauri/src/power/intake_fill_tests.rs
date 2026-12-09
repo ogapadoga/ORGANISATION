@@ -269,3 +269,50 @@ fn failed_journal_commit_rolls_back_record_and_media_then_retries() {
     assert_eq!(count(&s), 1);
     assert_eq!(fs::read(&path).unwrap(), before);
 }
+#[test]
+fn face_keeps_the_crop_around_the_person() {
+    let face = |x: f32, y: f32, width: f32, height: f32| crate::faces::FaceBox {
+        x,
+        y,
+        width,
+        height,
+    };
+    // Each pixel records its own column (wide photo) or row (tall photo), divided by 8.
+    let wide = image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(2000, 800, |x, _| {
+        image::Rgb([(x / 8) as u8, 0, 0])
+    }));
+    let tall = image::DynamicImage::ImageRgb8(image::RgbImage::from_fn(620, 3000, |_, y| {
+        image::Rgb([(y / 12) as u8, 0, 0])
+    }));
+    let first = |crop: image::DynamicImage| {
+        assert_eq!((crop.width(), crop.height()), (W, H));
+        crop.to_rgb8().get_pixel(0, 0).0[0]
+    };
+    // Without a face the crop stays centred: columns 690 to 1310.
+    assert_eq!(first(fill_source(&wide, W, H)), (690 / 8) as u8);
+    // A face centred on column 900 is centred in the crop, which starts at column 590.
+    assert_eq!(
+        first(fill_source_at(&wide, W, H, Some(face(0.4, 0.2, 0.1, 0.25)))),
+        (590 / 8) as u8
+    );
+    // A face near the left edge never pushes the crop outside the photo.
+    assert_eq!(
+        first(fill_source_at(&wide, W, H, Some(face(0.0, 0.2, 0.05, 0.2)))),
+        0
+    );
+    // In a tall photo the face centre (row 2460) sits 40% down: the crop starts at row 2140.
+    assert_eq!(
+        first(fill_source_at(&tall, W, H, Some(face(0.4, 0.8, 0.2, 0.04)))),
+        (2140 / 12) as u8
+    );
+    // A face at the bottom edge keeps the crop inside the photo (rows 2200 to 3000).
+    assert_eq!(
+        first(fill_source_at(
+            &tall,
+            W,
+            H,
+            Some(face(0.9, 0.97, 0.05, 0.03))
+        )),
+        (2200 / 12) as u8
+    );
+}

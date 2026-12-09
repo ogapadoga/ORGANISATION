@@ -50,6 +50,32 @@ export function composition(
   const scale = base * t.zoom;
   return { scale, width: iw * scale, height: ih * scale };
 }
+/** Where the main face is, as fractions of the photo's width and height. */
+export interface FaceBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+/**
+ * A new crop that starts around the face: centred across, a little above the middle as in a
+ * portrait, and zoomed in only when the face would otherwise look small.
+ */
+export function faceTransform(size: Dimensions, face: FaceBox): Transform {
+  const start = freshTransform();
+  const whole = composition(size, start, PORTRAIT_RATIO, 1);
+  const shown = face.height * whole.height;
+  const zoom = Math.max(1, Math.min(2.5, 0.3 / Math.max(shown, 0.001)));
+  const c = composition(size, { ...start, zoom }, PORTRAIT_RATIO, 1);
+  const centreX = face.x + face.width / 2,
+    centreY = face.y + face.height / 2;
+  return clampTransform(size, {
+    ...start,
+    zoom,
+    x: (-(centreX - 0.5) * c.width) / PORTRAIT_RATIO,
+    y: -0.1 - (centreY - 0.5) * c.height,
+  });
+}
 export function clampTransform(size: Dimensions, t: Transform): Transform {
   const next = {
     ...t,

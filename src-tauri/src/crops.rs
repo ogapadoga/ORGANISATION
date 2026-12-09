@@ -85,6 +85,8 @@ pub struct Imported {
     width: u32,
     height: u32,
     transform: Option<Transform>,
+    /// Where the main face is, so a new crop can start around it.
+    face: Option<crate::faces::FaceBox>,
 }
 pub(crate) fn decode(bytes: &[u8]) -> DbResult<DynamicImage> {
     if bytes.len() > 256 * 1024 * 1024 {
@@ -217,7 +219,9 @@ pub async fn crop_import(
         };
         let draft=Arc::new(Draft{root:state.root.clone(), source,preview,width:image.width(),height:image.height()});
         let token=uuid::Uuid::new_v4().to_string();
-        let result=Imported{token:token.clone(),source:draft.source.to_string_lossy().into_owned(),preview:draft.preview.to_string_lossy().into_owned(),width:draft.width,height:draft.height,transform};
+        // Saved crops keep their framing; only new ones start around the face.
+        let face=if transform.is_none() {crate::faces::focus(&working)} else {None};
+        let result=Imported{token:token.clone(),source:draft.source.to_string_lossy().into_owned(),preview:draft.preview.to_string_lossy().into_owned(),width:draft.width,height:draft.height,transform,face};
         state.crops.lock().map_err(|_|"The image editor is busy.")?.insert(token,draft);
         Ok(Some(result))
     }).await.map_err(|_|"Image import was interrupted. Please retry.".to_string())?

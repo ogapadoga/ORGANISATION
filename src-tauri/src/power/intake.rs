@@ -5,7 +5,18 @@ const DUPLICATE_MESSAGE: &str =
 fn source_paths(conn: &Connection) -> DbResult<Vec<String>> {
     conn.prepare("SELECT COALESCE(c.source_path,p.thumbnail_path) FROM portraits p LEFT JOIN portrait_crops c ON c.portrait_id=p.id WHERE COALESCE(c.source_path,p.thumbnail_path) IS NOT NULL UNION SELECT source_path FROM portrait_photos ORDER BY 1").map_err(db_error)?.query_map([],|r|r.get(0)).map_err(db_error)?.collect::<Result<Vec<_>,_>>().map_err(db_error)
 }
+#[cfg(test)]
 fn fill_source(image: &image::DynamicImage, width: u32, height: u32) -> image::DynamicImage {
+    fill_source_at(image, width, height, None)
+}
+/// Like `fill_source`, but keeps the face in frame: centred across, and a little above the
+/// middle, as in a portrait. Without a face the crop stays centred.
+fn fill_source_at(
+    image: &image::DynamicImage,
+    width: u32,
+    height: u32,
+    face: Option<crate::faces::FaceBox>,
+) -> image::DynamicImage {
     let (source_width, source_height) = (image.width(), image.height());
     // resize_to_fill first allocates the entire scaled image, including discarded
     // sides. Crop to the enclosing integer source region first: a thin accepted
@@ -28,12 +39,21 @@ fn fill_source(image: &image::DynamicImage, width: u32, height: u32) -> image::D
                 .clamp(1, u64::from(source_height)) as u32,
         )
     };
-    image.crop_imm(
-        (source_width - crop_width) / 2,
-        (source_height - crop_height) / 2,
-        crop_width,
-        crop_height,
-    )
+    let place = |centre: f32, source: u32, crop: u32, anchor: f32| -> u32 {
+        let start = centre * source as f32 - anchor * crop as f32;
+        start.round().clamp(0.0, (source - crop) as f32) as u32
+    };
+    let (x, y) = match face {
+        Some(f) => (
+            place(f.x + f.width / 2.0, source_width, crop_width, 0.5),
+            place(f.y + f.height / 2.0, source_height, crop_height, 0.4),
+        ),
+        None => (
+            (source_width - crop_width) / 2,
+            (source_height - crop_height) / 2,
+        ),
+    };
+    image.crop_imm(x, y, crop_width, crop_height)
 }
 pub fn scan(
     state: &AppState,
@@ -155,7 +175,7 @@ pub fn process(state: &AppState, id: &str, skip: bool, allow_duplicate: bool) ->
         let thumb = match crate::crops::write(
             &state.root,
             &crate::resize::fill(
-                &fill_source(&image, 620, 800),
+                &fill_source_at(&image, 620, 800, crate::faces::focus(&image)),
                 620,
                 800,
                 crate::resize::Filter::Sharp,

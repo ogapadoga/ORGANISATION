@@ -11,6 +11,7 @@ import { pickThumbnail } from "../../services/thumbnails";
 import {
   clampTransform,
   drawPhoto,
+  faceTransform,
   drawThumbnail,
   freshTransform,
   OUTPUT,
@@ -114,7 +115,11 @@ export function ThumbnailAdjuster({
       setTransform(
         clampTransform(
           imported,
-          previous ?? imported.transform ?? freshTransform(),
+          previous ??
+            imported.transform ??
+            (imported.face
+              ? faceTransform(imported, imported.face)
+              : freshTransform()),
         ),
       );
     } catch (e) {

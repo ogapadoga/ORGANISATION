@@ -17,6 +17,7 @@ export function DuplicatesPanel({
   const ws = useContext(WorkspaceContext)!,
     selection = useContext(SelectionContext)!;
   const [similar, setSimilar] = useState(false),
+    [samePerson, setSamePerson] = useState(false),
     [scanning, setScanning] = useState(false),
     [report, setReport] = useState<DuplicateReport | null>(null),
     [error, setError] = useState(""),
@@ -43,7 +44,9 @@ export function DuplicatesPanel({
       ? "Identical image bytes"
       : g.kind === "folder"
         ? "Same folder link"
-        : "Visually similar — review carefully";
+        : g.kind === "person"
+          ? "Possibly the same person — review carefully"
+          : "Visually similar — review carefully";
   }
   return (
     <section aria-label="Duplicate finder">
@@ -62,13 +65,23 @@ export function DuplicatesPanel({
           />
           Also find visually similar images
         </label>
+        <label className="tools-check">
+          <input
+            type="checkbox"
+            checked={samePerson}
+            disabled={scanning}
+            onChange={(e) => setSamePerson(e.target.checked)}
+          />
+          Also find possibly the same person (uses faces indexed in Visual
+          search)
+        </label>
         <button
           disabled={scanning}
           onClick={() => {
             setScanning(true);
             setError("");
             void workspaceApi
-              .duplicates(similar)
+              .duplicates(similar, samePerson)
               .then((r) => {
                 setReport(r);
                 setPage(0);
@@ -87,6 +100,10 @@ export function DuplicatesPanel({
           {report.scanned} photos scanned · {report.skipped}{" "}
           unavailable/unsupported photos skipped · {groups.length} groups to
           review. Similarity is a visual hint, not identity recognition.
+          {report.faces != null &&
+            (report.faces
+              ? ` ${report.faces} faces compared for the same person.`
+              : " No faces are indexed yet: use Index photos in Visual search first.")}
         </p>
       )}
       {groups.slice(current * 10, current * 10 + 10).map((g) => {

@@ -1,6 +1,11 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type { PortraitInput } from "../../services/catalogue";
-import { drawThumbnail, OUTPUT, type Transform } from "./geometry";
+import {
+  drawThumbnail,
+  OUTPUT,
+  type FaceBox,
+  type Transform,
+} from "./geometry";
 export interface Imported {
   token: string;
   source: string;
@@ -8,6 +13,8 @@ export interface Imported {
   width: number;
   height: number;
   transform: Transform | null;
+  /** The main face in a new photo, so its crop can start around it. */
+  face?: FaceBox | null;
 }
 export interface CropSave {
   token: string;

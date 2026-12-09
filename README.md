@@ -102,6 +102,17 @@ The models are not bundled. Put `open_clip_model.safetensors` (398 MB), `open_cl
 
 candle 0.11.1 gives wrong results for every image after the first in a stacked MobileCLIP batch. The code therefore embeds one image per thread, and a test checks that.
 
+### Faces
+
+New crops start around the face. When the crop editor opens a new photo it centres the main face across the frame, a little above the middle, and zooms in only when the face would look small; adjust it as usual. Studio inbox imports crop their 620 x 800 thumbnail around the face the same way. Saved crops and batch imports are unchanged. Faces are found by [YuNet](https://huggingface.co/opencv/face_detection_yunet) (OpenCV Zoo, MIT licence), which is built into the app; without a face the crop stays centred.
+
+**Index photos** in Visual search also looks for a face in each portrait photo when the [SFace](https://huggingface.co/opencv/face_recognition_sface) recognition model is installed. Put `face_recognition_sface_2021dec.onnx` (39 MB, Apache-2.0) in the library's `models\sface` folder; on the owner's PC that is `Data\com.local.organisation.v3\models\sface`. Then:
+
+- **Find this person** with one portrait selected lists portraits whose faces probably show the same person (SFace's published similarity threshold, 0.363), most alike first.
+- The duplicate finder's **Also find possibly the same person** groups portraits with a stricter similarity of 0.55, to catch someone entered twice. Review each group; nothing is merged automatically.
+
+Face descriptions are kept in `performance-cache/faces-sface.bin`, keyed by thumbnail contents, left out of backups and rebuilt when deleted. Both face models run on the CPU through [tract](https://github.com/sonos/tract). `ORGANISATION_V3_FACE_MODEL` points the app or the Rust tests at another SFace folder; with `ORGANISATION_V3_FACE_FIXTURES` pointing at a folder holding OpenCV Zoo's SFace `example_outputs/demo.jpg` saved as `sface_demo.jpg`, `cargo test` also checks real faces against OpenCV's reference result.
+
 ## V2 release history
 
 Version **0.3.31** introduces a light grayscale interface: white and soft-gray surfaces, charcoal controls, restrained borders, and a light Image Viewer. Photos, PSD previews, saved catalogue colours, note colours and collection artwork retain their colours. Fullscreen image viewing stays black.

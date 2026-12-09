@@ -160,13 +160,15 @@ export type ToolsAction =
       choices?: MergeChoices;
     };
 export interface DuplicateGroup {
-  kind: "exact" | "folder" | "similar";
+  kind: "exact" | "folder" | "similar" | "person";
   ids: string[];
 }
 export interface DuplicateReport {
   groups: DuplicateGroup[];
   scanned: number;
   skipped: number;
+  /** Portraits with an indexed face compared for "same person", when requested. */
+  faces?: number | null;
 }
 export interface SemanticStatus {
   modelAvailable: boolean;
@@ -174,6 +176,20 @@ export interface SemanticStatus {
   /** The model in use, e.g. MobileCLIP2-S2. */
   modelName: string;
   indexed: number;
+  total: number;
+}
+export interface FaceStatus {
+  modelAvailable: boolean;
+  modelPath: string;
+  /** Portraits whose current photo has been checked for a face. */
+  checked: number;
+  faces: number;
+  total: number;
+}
+export interface FaceIndexReport {
+  added: number;
+  faces: number;
+  skipped: number;
   total: number;
 }
 export interface SemanticIndexReport {

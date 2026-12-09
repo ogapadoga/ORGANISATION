@@ -21,6 +21,8 @@ pub struct DuplicateReport {
     pub groups: Vec<DuplicateGroup>,
     pub scanned: usize,
     pub skipped: usize,
+    /// Portraits with an indexed face that were compared for "same person", when requested.
+    pub faces: Option<usize>,
 }
 /// Two perceptual hashes of one photo: a DCT hash of its overall light pattern and a gradient
 /// hash of left-to-right brightness changes.
@@ -120,7 +122,11 @@ fn fingerprint(root: &Path, id: String, path: &str, similar: bool) -> DbResult<F
     Ok(Fingerprint { id, hash, visual })
 }
 #[tauri::command]
-pub async fn find_duplicates(app: tauri::AppHandle, similar: bool) -> DbResult<DuplicateReport> {
+pub async fn find_duplicates(
+    app: tauri::AppHandle,
+    similar: bool,
+    people: Option<bool>,
+) -> DbResult<DuplicateReport> {
     static LIMIT: std::sync::LazyLock<std::sync::Arc<tokio::sync::Semaphore>> =
         std::sync::LazyLock::new(|| std::sync::Arc::new(tokio::sync::Semaphore::new(1)));
     let permit = LIMIT.clone().try_acquire_owned().map_err(|_| {
@@ -230,10 +236,20 @@ pub async fn find_duplicates(app: tauri::AppHandle, similar: bool) -> DbResult<D
                 }
             }
         }
+        let mut faces = None;
+        if people == Some(true) {
+            let (found, compared) = crate::faces::same_person_groups(&state)?;
+            faces = Some(compared);
+            groups.extend(found.into_iter().map(|ids| DuplicateGroup {
+                kind: "person".into(),
+                ids,
+            }));
+        }
         Ok(DuplicateReport {
             groups,
             scanned: fingerprints.len(),
             skipped,
+            faces,
         })
     })
     .await

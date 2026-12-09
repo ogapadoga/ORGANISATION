@@ -24,8 +24,65 @@ vi.mock("./service", () => ({
       { id: "a", score: 0.2 },
     ]),
     semanticSimilar: vi.fn(async () => [{ id: "b", score: 0.9 }]),
+    faceStatus: vi.fn(async () => ({
+      modelAvailable: true,
+      modelPath: "C:\\lib\\models\\sface\\face_recognition_sface_2021dec.onnx",
+      checked: 2,
+      faces: 2,
+      total: 3,
+    })),
+    faceIndex: vi.fn(async () => ({
+      added: 1,
+      faces: 3,
+      skipped: 0,
+      total: 3,
+    })),
+    faceSimilar: vi.fn(async () => [{ id: "b", score: 0.7 }]),
   },
 }));
+
+it("indexes faces after photos and finds the same person", async () => {
+  vi.mocked(workspaceApi.semanticIndex).mockResolvedValueOnce({
+    added: 1,
+    indexed: 3,
+    skipped: 0,
+    total: 3,
+  });
+  setup(new Set(["a"]));
+  expect(
+    await screen.findByText(/Faces found in 2 of 3 portrait photos/),
+  ).toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Index photos" }));
+  });
+  expect(workspaceApi.semanticIndex).toHaveBeenCalled();
+  expect(workspaceApi.faceIndex).toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Find this person" }));
+  });
+  expect(workspaceApi.faceSimilar).toHaveBeenCalledWith("a", 40);
+  expect(screen.getByText(/Likely the same person as Ada · 1 portraits/));
+});
+
+it("keeps visual search working without the face model", async () => {
+  vi.mocked(workspaceApi.faceStatus).mockResolvedValueOnce({
+    modelAvailable: false,
+    modelPath: "C:\\lib\\models\\sface\\face_recognition_sface_2021dec.onnx",
+    checked: 0,
+    faces: 0,
+    total: 3,
+  });
+  setup(new Set(["a"]));
+  expect(
+    await screen.findByText(/put the SFace face model in/),
+  ).toHaveTextContent("C:\\lib\\models\\sface");
+  expect(
+    screen.getByRole("button", { name: "Find this person" }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Find similar to selected" }),
+  ).toBeEnabled();
+});
 
 const person = (id: string, displayName: string) =>
   ({ id, displayName, thumbnailPath: null }) as never;
@@ -79,6 +136,14 @@ it("searches by description, hides removed portraits and selects the results", a
 });
 
 it("explains where to install the model when it is missing", async () => {
+  // Neither model is installed, so there is nothing to index.
+  vi.mocked(workspaceApi.faceStatus).mockResolvedValueOnce({
+    modelAvailable: false,
+    modelPath: "C:\\lib\\models\\sface\\face_recognition_sface_2021dec.onnx",
+    checked: 0,
+    faces: 0,
+    total: 3,
+  });
   vi.mocked(workspaceApi.semanticStatus).mockResolvedValueOnce({
     modelAvailable: false,
     modelDir: "C:\\lib\\models\\mobileclip2-s2",

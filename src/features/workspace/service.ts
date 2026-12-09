@@ -3,6 +3,8 @@ import type {
   ToolsAction,
   LinkChange,
   DuplicateReport,
+  FaceIndexReport,
+  FaceStatus,
   SemanticIndexReport,
   SemanticMatch,
   SemanticStatus,
@@ -11,8 +13,12 @@ export const workspaceApi = {
   run: (action: ToolsAction) => invoke<string>("catalogue_tools", { action }),
   repairPreview: (oldRoot: string, newRoot: string) =>
     invoke<LinkChange[]>("preview_folder_repair", { oldRoot, newRoot }),
-  duplicates: (similar: boolean) =>
-    invoke<DuplicateReport>("find_duplicates", { similar }),
+  duplicates: (similar: boolean, people = false) =>
+    invoke<DuplicateReport>("find_duplicates", { similar, people }),
+  faceStatus: () => invoke<FaceStatus>("face_status"),
+  faceIndex: () => invoke<FaceIndexReport>("face_index"),
+  faceSimilar: (id: string, limit: number) =>
+    invoke<SemanticMatch[]>("face_similar", { id, limit }),
   semanticStatus: () => invoke<SemanticStatus>("semantic_status"),
   semanticIndex: () => invoke<SemanticIndexReport>("semantic_index"),
   semanticSearch: (query: string, limit: number) =>

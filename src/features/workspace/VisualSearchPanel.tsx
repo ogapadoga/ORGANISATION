@@ -4,7 +4,7 @@ import { userMessage } from "../../services/errors";
 import type { Portrait } from "../../types/domain";
 import { Picture } from "./common";
 import { workspaceApi } from "./service";
-import type { SemanticMatch, SemanticStatus } from "./types";
+import type { FaceStatus, SemanticMatch, SemanticStatus } from "./types";
 import { SelectionContext } from "./useSelection";
 
 const LIMIT = 40;
@@ -18,6 +18,8 @@ export function VisualSearchPanel({
 }) {
   const selection = useContext(SelectionContext)!;
   const [status, setStatus] = useState<SemanticStatus | null>(null),
+    [faces, setFaces] = useState<FaceStatus | null>(null),
+    [phase, setPhase] = useState<"photos" | "faces">("photos"),
     [query, setQuery] = useState(""),
     [busy, setBusy] = useState<"index" | "search" | null>(null),
     [progress, setProgress] = useState<{ done: number; total: number } | null>(
@@ -29,10 +31,16 @@ export function VisualSearchPanel({
   const map = new Map(people.map((p) => [p.id, p]));
   const shown = (results ?? []).filter((r) => map.has(r.id));
   const ready = !!status?.modelAvailable;
+  const faceReady = !!faces?.modelAvailable;
   const single =
     selection.ids.size === 1 ? [...selection.ids][0] : (null as string | null);
 
   function refresh() {
+    // Faces are optional: without the face model the rest of visual search still works.
+    void Promise.resolve()
+      .then(() => workspaceApi.faceStatus())
+      .then(setFaces)
+      .catch(() => setFaces(null));
     return workspaceApi
       .semanticStatus()
       .then(setStatus)
@@ -40,20 +48,20 @@ export function VisualSearchPanel({
   }
   useEffect(() => {
     void refresh();
-    let stop: (() => void) | undefined,
-      live = true;
-    void listen<{ done: number; total: number }>(
-      "semantic-index-progress",
-      (e) => setProgress(e.payload),
-    )
-      .then((unlisten) => {
-        if (live) stop = unlisten;
-        else unlisten();
-      })
-      .catch(() => {});
+    const stops: (() => void)[] = [];
+    let live = true;
+    for (const event of ["semantic-index-progress", "face-index-progress"])
+      void listen<{ done: number; total: number }>(event, (e) =>
+        setProgress(e.payload),
+      )
+        .then((unlisten) => {
+          if (live) stops.push(unlisten);
+          else unlisten();
+        })
+        .catch(() => {});
     return () => {
       live = false;
-      stop?.();
+      stops.forEach((stop) => stop());
     };
   }, []);
 
@@ -61,8 +69,14 @@ export function VisualSearchPanel({
     setBusy("index");
     setError("");
     setProgress(null);
-    void workspaceApi
-      .semanticIndex()
+    setPhase("photos");
+    void (ready ? workspaceApi.semanticIndex() : Promise.resolve(null))
+      .then(() => {
+        if (!faceReady) return;
+        setPhase("faces");
+        setProgress(null);
+        return workspaceApi.faceIndex();
+      })
       .then(() => refresh())
       .catch((e) => setError(userMessage(e)))
       .finally(() => {
@@ -85,6 +99,12 @@ export function VisualSearchPanel({
     show(
       `Most similar to ${map.get(id)?.displayName ?? "this portrait"}`,
       workspaceApi.semanticSimilar(id, LIMIT),
+    );
+  }
+  function samePerson(id: string) {
+    show(
+      `Likely the same person as ${map.get(id)?.displayName ?? "this portrait"}`,
+      workspaceApi.faceSimilar(id, LIMIT),
     );
   }
 
@@ -110,11 +130,25 @@ export function VisualSearchPanel({
             " Index new photos to include them in results."}
         </p>
       )}
+      {faces && faceReady && (
+        <p role="status">
+          Faces found in {faces.faces} of {faces.total} portrait photos (
+          {faces.checked} checked).
+          {faces.checked < faces.total &&
+            " Index photos to look for faces in the rest."}
+        </p>
+      )}
+      {faces && !faceReady && (
+        <p>
+          To find the same person, put the SFace face model in{" "}
+          <code>{faces.modelPath}</code> and reopen this tab.
+        </p>
+      )}
       <div className="tools-actions">
-        <button disabled={!ready || !!busy} onClick={index}>
+        <button disabled={!(ready || faceReady) || !!busy} onClick={index}>
           {busy === "index"
             ? progress
-              ? `Indexing ${progress.done} of ${progress.total}…`
+              ? `${phase === "faces" ? "Finding faces" : "Indexing"} ${progress.done} of ${progress.total}…`
               : "Loading the model…"
             : "Index photos"}
         </button>
@@ -124,6 +158,13 @@ export function VisualSearchPanel({
           onClick={() => single && similar(single)}
         >
           Find similar to selected
+        </button>
+        <button
+          disabled={!faceReady || !!busy || !single}
+          title={single ? undefined : "Select exactly one portrait"}
+          onClick={() => single && samePerson(single)}
+        >
+          Find this person
         </button>
       </div>
       <form
@@ -162,7 +203,7 @@ export function VisualSearchPanel({
             {heading} · {shown.length} portraits
           </h3>
           {!shown.length && (
-            <p>No indexed portraits yet. Index photos, then search again.</p>
+            <p>No matching indexed portraits. Index photos, then try again.</p>
           )}
           <div className="tools-mini-grid">
             {shown.map((r) => {

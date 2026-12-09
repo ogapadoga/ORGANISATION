@@ -18,6 +18,7 @@ mod devtools;
 mod diagnostics;
 mod drag_out;
 mod duplicates;
+mod faces;
 mod fingerprints;
 mod folders;
 mod history;
@@ -162,6 +163,9 @@ pub fn run() {
             semantic::semantic_search,
             semantic::semantic_similar,
             semantic::suggest_collections,
+            faces::face_status,
+            faces::face_index,
+            faces::face_similar,
             contact_sheet::contact_sheet_sources,
             contact_sheet::export_contact_sheet,
             keep_notes::load_project_notes,

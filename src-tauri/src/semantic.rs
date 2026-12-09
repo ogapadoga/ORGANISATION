@@ -40,7 +40,7 @@ const LIMIT: usize = 50_000;
 const BATCH: usize = 8;
 const MAX_FILE: u64 = 32 * 1024 * 1024;
 
-type Key = [u8; 32];
+pub(crate) type Key = [u8; 32];
 
 fn ml<T>(result: candle_core::Result<T>) -> DbResult<T> {
     result.map_err(|e| format!("Visual search model error: {e}"))
@@ -308,7 +308,7 @@ fn persist(root: &Path, model: &str) -> DbResult<()> {
 }
 
 /// Reads one app-managed thumbnail and its content key.
-fn read_owned(root: &Path, path: &str) -> DbResult<(Key, Vec<u8>)> {
+pub(crate) fn read_owned(root: &Path, path: &str) -> DbResult<(Key, Vec<u8>)> {
     let _files = crate::library_lock::operation()?;
     let path = crate::thumbnails::safe_owned_path(root, path)
         .ok_or("Photo is outside managed storage or unavailable.")?;
@@ -326,7 +326,7 @@ fn read_owned(root: &Path, path: &str) -> DbResult<(Key, Vec<u8>)> {
 /// Content keys of thumbnails already read, so repeated lookups skip unchanged files.
 type KeyMemo = HashMap<PathBuf, (u64, std::time::SystemTime, Key)>;
 static KEYS: LazyLock<Mutex<KeyMemo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
-fn content_key(root: &Path, path: &str) -> DbResult<Key> {
+pub(crate) fn content_key(root: &Path, path: &str) -> DbResult<Key> {
     let owned = crate::thumbnails::safe_owned_path(root, path)
         .ok_or("Photo is outside managed storage or unavailable.")?;
     let stamp = std::fs::metadata(&owned)
@@ -343,7 +343,7 @@ fn content_key(root: &Path, path: &str) -> DbResult<Key> {
     }
     Ok(key)
 }
-fn portrait_images(state: &AppState) -> DbResult<Vec<(String, String)>> {
+pub(crate) fn portrait_images(state: &AppState) -> DbResult<Vec<(String, String)>> {
     let portraits = state.with_db_label("Visual search", |db| Ok(db.snapshot()?.portraits))?;
     Ok(portraits
         .into_iter()
