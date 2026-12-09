@@ -41,6 +41,9 @@ pub enum ToolsAction {
     RepairLinks {
         changes: Vec<crate::link_health::LinkChange>,
     },
+    LinkByName {
+        changes: Vec<crate::link_health::LinkChange>,
+    },
     Undo,
     Redo,
     Restore {
@@ -92,6 +95,7 @@ impl ToolsAction {
             Self::Move { .. } => "Move selected portraits",
             Self::ReorderTag { .. } => "Reorder selected collection portraits",
             Self::RepairLinks { .. } => "Repair folder links",
+            Self::LinkByName { .. } => "Link folders by name",
             Self::SaveField { .. } => "Save custom field definition",
             Self::DeleteField { .. } => "Remove custom field definition",
             Self::SaveView { .. } => "Save view / filter",
@@ -133,6 +137,20 @@ pub fn execute(db: &mut Repository, action: ToolsAction) -> DbResult<String> {
         ToolsAction::RepairLinks { changes } => {
             crate::link_health::repair(db, changes)?;
             Ok("Folder links repaired. Ctrl+Z undoes the entire repair.".into())
+        }
+        ToolsAction::LinkByName { changes } => {
+            if changes
+                .iter()
+                .any(|c| c.kind != crate::link_health::LinkKind::Portrait)
+            {
+                return Err("Review a valid selection of proposed folder links.".into());
+            }
+            let count = changes.len();
+            crate::link_health::repair(db, changes)?;
+            Ok(format!(
+                "{count} {} linked by name. Ctrl+Z undoes them all.",
+                if count == 1 { "folder" } else { "folders" }
+            ))
         }
         ToolsAction::Undo => history::travel(db, false),
         ToolsAction::Redo => history::travel(db, true),

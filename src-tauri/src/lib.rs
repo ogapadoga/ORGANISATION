@@ -156,6 +156,7 @@ pub fn run() {
             commands::load_catalogue,
             tools::catalogue_tools,
             link_health::preview_folder_repair,
+            link_health::preview_folder_names,
             duplicates::find_duplicates,
             drag_out::drag_out_portraits,
             semantic::semantic_status,

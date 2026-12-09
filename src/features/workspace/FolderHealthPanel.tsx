@@ -7,6 +7,7 @@ import { WorkspaceContext } from "./WorkspaceContext";
 import { workspaceApi } from "./service";
 import { ConfirmAction, Pages } from "./common";
 import type { LinkChange } from "./types";
+import { LinkByNamePanel } from "./LinkByNamePanel";
 export const folderLabels: Record<string, string> = {
   available: "Available",
   missing: "Missing folder",
@@ -191,6 +192,7 @@ export function FolderHealthPanel({
         </table>
       </div>
       <Pages total={shown.length} page={current} onPage={setPage} />
+      <LinkByNamePanel busy={checking} />
       <h3>Repair a moved parent folder or drive</h3>
       <p>
         Enter the old root and choose its replacement. Preview and select the

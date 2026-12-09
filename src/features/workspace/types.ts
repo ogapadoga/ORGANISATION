@@ -104,8 +104,16 @@ export interface LinkChange {
   kind: "portrait" | "secondary" | "board";
   id: string;
   name: string;
-  previous: string;
+  /** Null only for a portrait or Board item that has no folder yet. */
+  previous: string | null;
   path: string;
+}
+export interface NameMatchReport {
+  changes: LinkChange[];
+  already: number;
+  unmatched: string[];
+  unused: string[];
+  ambiguous: string[];
 }
 export interface MergeCandidate {
   name: string;
@@ -153,6 +161,7 @@ export type ToolsAction =
     }
   | { kind: "deleteView"; id: string }
   | { kind: "repairLinks"; changes: LinkChange[] }
+  | { kind: "linkByName"; changes: LinkChange[] }
   | {
       kind: "merge";
       keepId: string;

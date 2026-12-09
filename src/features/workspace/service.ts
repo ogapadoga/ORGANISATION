@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import type {
   ToolsAction,
   LinkChange,
+  NameMatchReport,
   DuplicateReport,
   FaceIndexReport,
   FaceStatus,
@@ -13,6 +14,8 @@ export const workspaceApi = {
   run: (action: ToolsAction) => invoke<string>("catalogue_tools", { action }),
   repairPreview: (oldRoot: string, newRoot: string) =>
     invoke<LinkChange[]>("preview_folder_repair", { oldRoot, newRoot }),
+  folderNames: (parent: string) =>
+    invoke<NameMatchReport>("preview_folder_names", { parent }),
   duplicates: (similar: boolean, people = false) =>
     invoke<DuplicateReport>("find_duplicates", { similar, people }),
   faceStatus: () => invoke<FaceStatus>("face_status"),
