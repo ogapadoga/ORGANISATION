@@ -52,3 +52,9 @@ export const basicPresets = [
   ["earth", "Earth Archive"],
   ["minimal", "Minimal Monochrome"],
 ] as const;
+/** A collection that several of a portrait's closest look-alikes belong to. */
+export interface CollectionSuggestion {
+  id: string;
+  votes: number;
+  neighbours: number;
+}

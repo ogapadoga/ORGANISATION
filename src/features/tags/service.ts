@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { TagInput, TagSnapshot, Tag } from "./types";
+import type { CollectionSuggestion, TagInput, TagSnapshot, Tag } from "./types";
 export const tagsApi = {
   load: () => invoke<TagSnapshot>("load_tags"),
   save: (input: TagInput, folderId?: string) =>
@@ -26,6 +26,9 @@ export const tagsApi = {
     tagIds: string[],
     mode: "add" | "remove" | "replace",
   ) => invoke<void>("assign_tags", { portraitIds, tagIds, mode }),
+  /** Collections shared by the portrait's indexed look-alikes; empty without an index. */
+  suggest: (id: string) =>
+    invoke<CollectionSuggestion[]>("suggest_collections", { id }),
   delete: (id: string) => invoke<void>("delete_tag", { id }),
   merge: (source: string, target: string) =>
     invoke<void>("merge_tags", { source, target }),

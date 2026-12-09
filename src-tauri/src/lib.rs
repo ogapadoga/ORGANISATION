@@ -161,6 +161,7 @@ pub fn run() {
             semantic::semantic_index,
             semantic::semantic_search,
             semantic::semantic_similar,
+            semantic::suggest_collections,
             contact_sheet::contact_sheet_sources,
             contact_sheet::export_contact_sheet,
             keep_notes::load_project_notes,

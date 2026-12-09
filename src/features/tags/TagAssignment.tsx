@@ -1,8 +1,8 @@
 import { userMessage } from "../../services/errors";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { runWorkspaceTask } from "../workspace/pending";
 import { Modal } from "../../components/Modal";
-import type { Tag } from "./types";
+import type { CollectionSuggestion, Tag } from "./types";
 import { tagsApi } from "./service";
 export function TagPicker({
   tags,
@@ -161,6 +161,24 @@ export function TagAssignment({
     creatingRef = useRef(false),
     committed = useRef(false);
   const [error, setError] = useState("");
+  const [suggested, setSuggested] = useState<CollectionSuggestion[]>([]);
+  const single = portraitIds.length === 1 ? portraitIds[0] : null;
+  useEffect(() => {
+    if (!single) return;
+    let live = true;
+    // Suggestions are a hint: without a visual search index there are none to show.
+    Promise.resolve()
+      .then(() => tagsApi.suggest(single))
+      .then((found) => live && setSuggested(found))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [single]);
+  const names = new Map(tags.map((t) => [t.id, t.name]));
+  const offers = suggested.filter(
+    (s) => names.has(s.id) && !selected.includes(s.id),
+  );
   return (
     <Modal
       title={
@@ -187,6 +205,27 @@ export function TagAssignment({
             <option value="remove">Remove selected collections</option>
           </select>
         </label>
+      )}
+      {offers.length > 0 && (
+        <div
+          className="tag-suggestions"
+          role="group"
+          aria-label="Suggested collections"
+        >
+          <span>Suggested from look-alike photos</span>
+          {offers.map((s) => (
+            <button
+              type="button"
+              className="tag-chip"
+              key={s.id}
+              disabled={busy || creating || saved}
+              title={`${s.votes} of the ${s.neighbours} closest look-alikes are in this collection`}
+              onClick={() => setSelected((v) => [...v, s.id])}
+            >
+              + {names.get(s.id)}
+            </button>
+          ))}
+        </div>
       )}
       <TagPicker
         tags={tags}

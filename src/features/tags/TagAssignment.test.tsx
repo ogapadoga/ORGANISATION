@@ -8,11 +8,68 @@ import {
 import { beforeEach, expect, it, vi } from "vitest";
 import { TagAssignment, TagPicker } from "./TagAssignment";
 import { tagsApi } from "./service";
-vi.mock("./service", () => ({ tagsApi: { save: vi.fn(), assign: vi.fn() } }));
+vi.mock("./service", () => ({
+  tagsApi: { save: vi.fn(), assign: vi.fn(), suggest: vi.fn() },
+}));
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(tagsApi.save).mockResolvedValue("new-tag");
   vi.mocked(tagsApi.assign).mockResolvedValue();
+  vi.mocked(tagsApi.suggest).mockResolvedValue([]);
+});
+const tag = (id: string, name: string) =>
+  ({ id, name, description: "" }) as never;
+it("offers collections shared by look-alike photos and adds them on click", async () => {
+  vi.mocked(tagsApi.suggest).mockResolvedValue([
+    { id: "red", votes: 3, neighbours: 12 },
+    { id: "mine", votes: 2, neighbours: 12 },
+    { id: "gone", votes: 2, neighbours: 12 },
+  ]);
+  render(
+    <TagAssignment
+      portraitIds={["p"]}
+      initial={["mine"]}
+      tags={[tag("red", "Red dresses"), tag("mine", "Mine")]}
+      onClose={vi.fn()}
+      onSaved={vi.fn(async () => undefined)}
+    />,
+  );
+  const offer = await screen.findByRole("button", { name: "+ Red dresses" });
+  expect(
+    screen.getByRole("group", { name: "Suggested collections" }),
+  ).toBeInTheDocument();
+  expect(tagsApi.suggest).toHaveBeenCalledWith("p");
+  expect(offer).toHaveAttribute(
+    "title",
+    "3 of the 12 closest look-alikes are in this collection",
+  );
+  // Already chosen and deleted collections are not offered.
+  expect(screen.queryByRole("button", { name: "+ Mine" })).toBeNull();
+  fireEvent.click(offer);
+  expect(
+    screen.queryByRole("group", { name: "Suggested collections" }),
+  ).toBeNull();
+  expect(screen.getByRole("checkbox", { name: "Red dresses" })).toBeChecked();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+  });
+  expect(tagsApi.assign).toHaveBeenCalledWith(
+    ["p"],
+    ["mine", "red"],
+    "replace",
+  );
+});
+it("asks for no suggestions when several portraits are edited", () => {
+  render(
+    <TagAssignment
+      portraitIds={["p", "q"]}
+      initial={[]}
+      tags={[tag("red", "Red dresses")]}
+      onClose={vi.fn()}
+      onSaved={vi.fn(async () => undefined)}
+    />,
+  );
+  expect(tagsApi.suggest).not.toHaveBeenCalled();
 });
 it("does not reapply a completed tag assignment when refreshing it fails", async () => {
   const refresh = vi

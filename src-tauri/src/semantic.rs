@@ -4,14 +4,17 @@
 //! text query into a 512-number embedding. Embeddings live in a rebuildable cache keyed by the
 //! SHA-256 of the thumbnail bytes under `performance-cache`, so the catalogue database, history,
 //! backups and restore are untouched. Deleting the cache only means indexing again.
-use crate::{commands::AppState, repository::DbResult};
+use crate::{
+    commands::AppState,
+    repository::{db_error, DbResult},
+};
 use candle_core::{DType, Device, Tensor};
 use candle_nn::VarBuilder;
 use candle_transformers::models::mobileclip::{div_l2_norm, MobileClipConfig, MobileClipModel};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     io::{Read, Write},
     path::{Path, PathBuf},
     sync::{Arc, LazyLock, Mutex},
@@ -320,6 +323,26 @@ fn read_owned(root: &Path, path: &str) -> DbResult<(Key, Vec<u8>)> {
     }
     Ok((Sha256::digest(&bytes).into(), bytes))
 }
+/// Content keys of thumbnails already read, so repeated lookups skip unchanged files.
+type KeyMemo = HashMap<PathBuf, (u64, std::time::SystemTime, Key)>;
+static KEYS: LazyLock<Mutex<KeyMemo>> = LazyLock::new(|| Mutex::new(HashMap::new()));
+fn content_key(root: &Path, path: &str) -> DbResult<Key> {
+    let owned = crate::thumbnails::safe_owned_path(root, path)
+        .ok_or("Photo is outside managed storage or unavailable.")?;
+    let stamp = std::fs::metadata(&owned)
+        .and_then(|meta| Ok((meta.len(), meta.modified()?)))
+        .map_err(|_| "Photo is unavailable.")?;
+    if let Some((len, modified, key)) = KEYS.lock().ok().and_then(|m| m.get(&owned).copied()) {
+        if (len, modified) == stamp {
+            return Ok(key);
+        }
+    }
+    let (key, _) = read_owned(root, path)?;
+    if let Ok(mut memo) = KEYS.lock() {
+        memo.insert(owned, (stamp.0, stamp.1, key));
+    }
+    Ok(key)
+}
 fn portrait_images(state: &AppState) -> DbResult<Vec<(String, String)>> {
     let portraits = state.with_db_label("Visual search", |db| Ok(db.snapshot()?.portraits))?;
     Ok(portraits
@@ -336,7 +359,7 @@ fn indexed(state: &AppState, model: &str) -> DbResult<(Embedded, usize)> {
     let cache = cache(&state.root, model)?;
     let mut found = Vec::new();
     for (id, path) in images {
-        if let Ok((key, _)) = read_owned(&state.root, &path) {
+        if let Ok(key) = content_key(&state.root, &path) {
             let entries = cache
                 .lock()
                 .map_err(|_| "Visual search cache unavailable.")?;
@@ -358,6 +381,60 @@ fn rank(query: &[f32], items: Embedded, limit: usize) -> Vec<SemanticMatch> {
     scored.sort_by(|a, b| b.score.total_cmp(&a.score));
     scored.truncate(limit.clamp(1, 500));
     scored
+}
+
+/// Look-alike portraits closer than this many count as neighbours for suggestions.
+const NEIGHBOURS: usize = 12;
+/// A collection is suggested when at least this many neighbours belong to it.
+const MIN_VOTES: usize = 2;
+/// Neighbours must be at least this similar, and no further than `WINDOW` below the closest.
+const FLOOR: f32 = 0.5;
+const WINDOW: f32 = 0.2;
+
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionSuggestion {
+    pub id: String,
+    /// How many of the closest look-alikes are in this collection.
+    pub votes: usize,
+    pub neighbours: usize,
+}
+
+/// Collections that the portrait's closest look-alikes belong to, most shared first. The
+/// portrait's own collections are left out.
+fn suggest(
+    own: &[f32],
+    others: Embedded,
+    memberships: &HashMap<String, Vec<String>>,
+    current: &HashSet<String>,
+) -> Vec<CollectionSuggestion> {
+    let mut near = rank(own, others, NEIGHBOURS);
+    let closest = near.first().map_or(0.0, |m| m.score);
+    near.retain(|m| m.score >= FLOOR && m.score >= closest - WINDOW);
+    let mut tally: HashMap<&str, (usize, f32)> = HashMap::new();
+    for found in &near {
+        for tag in memberships.get(&found.id).into_iter().flatten() {
+            if !current.contains(tag) {
+                let entry = tally.entry(tag).or_default();
+                entry.0 += 1;
+                entry.1 += found.score;
+            }
+        }
+    }
+    let mut suggestions = tally
+        .into_iter()
+        .filter(|(_, (votes, _))| *votes >= MIN_VOTES)
+        .collect::<Vec<_>>();
+    suggestions.sort_by(|a, b| b.1 .0.cmp(&a.1 .0).then(b.1 .1.total_cmp(&a.1 .1)));
+    suggestions
+        .into_iter()
+        .take(5)
+        .map(|(id, (votes, _))| CollectionSuggestion {
+            id: id.to_string(),
+            votes,
+            neighbours: near.len(),
+        })
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -530,6 +607,50 @@ pub async fn semantic_similar(
     .await
 }
 
+/// Suggests collections for one portrait from its indexed look-alikes. Without a model, an
+/// index or an indexed photo for this portrait there is nothing to suggest.
+#[tauri::command]
+pub async fn suggest_collections(
+    app: tauri::AppHandle,
+    id: String,
+) -> DbResult<Vec<CollectionSuggestion>> {
+    blocking(move || {
+        let state = app.state::<AppState>();
+        let items = indexed(&state, &model_id(&model_dir(&state.root)))?.0;
+        let Some(own) = items
+            .iter()
+            .find(|(item, _)| *item == id)
+            .map(|(_, v)| v.clone())
+        else {
+            return Ok(Vec::new());
+        };
+        let pairs = state.with_db_label("Visual search", |db| {
+            let mut st = db
+                .conn
+                .prepare("SELECT portrait_id,tag_id FROM portrait_tags")
+                .map_err(db_error)?;
+            let rows = st
+                .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+                .map_err(db_error)?
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(db_error);
+            rows
+        })?;
+        let mut memberships: HashMap<String, Vec<String>> = HashMap::new();
+        let mut current = HashSet::new();
+        for (portrait, tag) in pairs {
+            if portrait == id {
+                current.insert(tag);
+            } else {
+                memberships.entry(portrait).or_default().push(tag);
+            }
+        }
+        let others = items.into_iter().filter(|(item, _)| *item != id).collect();
+        Ok(suggest(&own, others, &memberships, &current))
+    })
+    .await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -594,6 +715,39 @@ mod tests {
             .unwrap()
             .entries
             .is_empty());
+    }
+
+    #[test]
+    fn suggests_collections_shared_by_the_closest_look_alikes() {
+        let unit = |angle: f32| {
+            let mut v = vec![0.0; DIM];
+            v[0] = angle.cos();
+            v[1] = angle.sin();
+            v
+        };
+        // Five close look-alikes and many distant portraits.
+        let mut others: Embedded = (0..5)
+            .map(|i| (format!("near{i}"), unit(0.01 * i as f32)))
+            .collect();
+        others.extend((0..20).map(|i| (format!("far{i}"), unit(2.0 + 0.01 * i as f32))));
+        let tags = |list: &[&str]| list.iter().map(|t| t.to_string()).collect::<Vec<_>>();
+        let mut memberships = HashMap::new();
+        memberships.insert("near0".into(), tags(&["red", "mine"]));
+        memberships.insert("near1".into(), tags(&["red", "blue"]));
+        memberships.insert("near2".into(), tags(&["red", "mine"]));
+        memberships.insert("near3".into(), tags(&["blue"]));
+        memberships.insert("near4".into(), tags(&["solo"]));
+        for i in 0..20 {
+            memberships.insert(format!("far{i}"), tags(&["distant"]));
+        }
+        let current = HashSet::from(["mine".to_string()]);
+        let found = suggest(&unit(0.0), others, &memberships, &current);
+        let ids: Vec<_> = found.iter().map(|s| s.id.as_str()).collect();
+        // Distant portraits do not vote, "solo" has one vote and "mine" is already assigned.
+        assert_eq!(ids, ["red", "blue"]);
+        assert_eq!(found[0].votes, 3);
+        assert_eq!(found[0].neighbours, 5);
+        assert!(suggest(&unit(0.0), Vec::new(), &memberships, &current).is_empty());
     }
 
     #[test]

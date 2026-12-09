@@ -202,6 +202,19 @@ dialog form label.tag-check,
 .tag-picker {
   margin: var(--spacing-4) 0;
 }
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+.tag-suggestions > span {
+  color: var(--ink-muted);
+}
+.tag-suggestions .tag-chip {
+  cursor: pointer;
+}
 .tag-picker > input {
   width: 100%;
 }
