@@ -114,6 +114,7 @@ export interface NameMatchReport {
   unmatched: string[];
   unused: string[];
   ambiguous: string[];
+  unreadable: string[];
 }
 export interface MergeCandidate {
   name: string;

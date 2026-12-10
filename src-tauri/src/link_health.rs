@@ -83,7 +83,33 @@ pub fn preview(db: &Repository, old_root: &str, new_root: &str) -> DbResult<Vec<
     }
     Ok(result)
 }
+const INVALID_SELECTION: &str = "Review a valid selection of proposed folder links.";
+
+/// Moves existing links to new paths. Every change must name the link it replaces.
 pub fn repair(db: &mut Repository, changes: Vec<LinkChange>) -> DbResult<()> {
+    if changes.iter().any(|c| c.previous.is_none()) {
+        return Err(INVALID_SELECTION.into());
+    }
+    apply(
+        db,
+        changes,
+        "A folder link changed since preview. Preview the repair again; nothing was changed.",
+    )
+}
+
+/// Links portraits to the folders matched by name. A portrait may have no folder yet.
+pub fn link_by_name(db: &mut Repository, changes: Vec<LinkChange>) -> DbResult<()> {
+    if changes.iter().any(|c| c.kind != LinkKind::Portrait) {
+        return Err(INVALID_SELECTION.into());
+    }
+    apply(
+        db,
+        changes,
+        "A portrait or its folder link changed since the preview. Choose the parent folder again; nothing was changed.",
+    )
+}
+
+fn apply(db: &mut Repository, changes: Vec<LinkChange>, stale: &str) -> DbResult<()> {
     if changes.is_empty()
         || changes.len() > 10000
         || changes
@@ -98,7 +124,7 @@ pub fn repair(db: &mut Repository, changes: Vec<LinkChange>) -> DbResult<()> {
                 || (c.kind == LinkKind::Secondary && c.previous.is_none())
         })
     {
-        return Err("Review a valid selection of proposed folder links.".into());
+        return Err(INVALID_SELECTION.into());
     }
     let tx = db.conn.transaction().map_err(db_error)?;
     for c in changes {
@@ -111,7 +137,7 @@ pub fn repair(db: &mut Repository, changes: Vec<LinkChange>) -> DbResult<()> {
             .execute(sql, params![c.id, c.previous, c.path])
             .map_err(db_error)?;
         if changed != 1 {
-            return Err("A folder link changed since preview. Preview the repair again; nothing was changed.".into());
+            return Err(stale.into());
         }
     }
     tx.commit().map_err(db_error)
@@ -131,7 +157,7 @@ pub struct ChildFolder {
     pub path: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct NameMatchReport {
     /// Portraits whose name matches exactly one subfolder, and that are not
@@ -146,6 +172,17 @@ pub struct NameMatchReport {
     /// Portraits skipped because their name matches more than one folder, or
     /// another portrait has the same name.
     pub ambiguous: Vec<String>,
+    /// Subfolders skipped because Windows reports a name that is not valid
+    /// Unicode; a stored path for them would not open the folder.
+    pub unreadable: Vec<String>,
+}
+
+/// The direct subfolders of a parent folder.
+#[derive(Default)]
+pub struct FolderScan {
+    pub folders: Vec<ChildFolder>,
+    /// Display names (with replacement characters) of skipped subfolders.
+    pub unreadable: Vec<String>,
 }
 
 /// Names match when they are equal after ignoring letter case and repeated or
@@ -163,27 +200,33 @@ fn same_path(a: &str, b: &str) -> bool {
 }
 
 /// Lists the direct subfolders of `parent`. Reading never changes the folders.
-pub fn child_folders(parent: &str) -> DbResult<Vec<ChildFolder>> {
+pub fn child_folders(parent: &str) -> DbResult<FolderScan> {
     let root = Path::new(parent);
-    if parent.trim().is_empty() || !root.is_absolute() {
+    if !root.is_absolute() {
         return Err("Choose an absolute parent folder.".into());
     }
     let entries = std::fs::read_dir(root).map_err(|_| {
         "This folder could not be read. Check that the drive is connected and that you can open it."
             .to_string()
     })?;
-    let mut result = Vec::new();
+    let mut scan = FolderScan::default();
     for entry in entries.flatten() {
         let path = entry.path();
         if !path.is_dir() {
             continue;
         }
-        result.push(ChildFolder {
-            name: entry.file_name().to_string_lossy().into_owned(),
-            path: path.to_string_lossy().into_owned(),
-        });
+        match (entry.file_name().into_string(), path.to_str()) {
+            (Ok(name), Some(path)) => scan.folders.push(ChildFolder {
+                name,
+                path: path.to_owned(),
+            }),
+            _ => scan
+                .unreadable
+                .push(entry.file_name().to_string_lossy().into_owned()),
+        }
     }
-    Ok(result)
+    scan.unreadable.sort_by_key(|n| n.to_lowercase());
+    Ok(scan)
 }
 
 /// Pairs portraits with subfolders of the same name. Preview only.
@@ -210,17 +253,11 @@ pub fn match_by_name(db: &Repository, folders: Vec<ChildFolder>) -> DbResult<Nam
         .map_err(db_error)?
         .collect::<Result<Vec<_>, _>>()
         .map_err(db_error)?;
-    let mut names: HashMap<String, usize> = HashMap::new();
+    let mut name_counts: HashMap<String, usize> = HashMap::new();
     for (_, name, _) in &portraits {
-        *names.entry(name_key(name)).or_default() += 1;
+        *name_counts.entry(name_key(name)).or_default() += 1;
     }
-    let mut report = NameMatchReport {
-        changes: Vec::new(),
-        already: 0,
-        unmatched: Vec::new(),
-        unused: Vec::new(),
-        ambiguous: Vec::new(),
-    };
+    let mut report = NameMatchReport::default();
     let mut used = HashSet::new();
     for (id, name, previous) in portraits {
         let key = name_key(&name);
@@ -229,11 +266,14 @@ pub fn match_by_name(db: &Repository, folders: Vec<ChildFolder>) -> DbResult<Nam
             continue;
         };
         used.insert(key.clone());
-        if found.len() > 1 || names[&key] > 1 {
+        // A match needs exactly one folder and exactly one portrait with this name.
+        let ([folder], 1) = (found.as_slice(), name_counts[&key]) else {
             report.ambiguous.push(name);
-        } else if previous
+            continue;
+        };
+        if previous
             .as_deref()
-            .is_some_and(|p| same_path(p, &found[0].path))
+            .is_some_and(|p| same_path(p, &folder.path))
         {
             report.already += 1;
         } else {
@@ -242,7 +282,7 @@ pub fn match_by_name(db: &Repository, folders: Vec<ChildFolder>) -> DbResult<Nam
                 id,
                 name,
                 previous,
-                path: found[0].path.clone(),
+                path: folder.path.clone(),
             });
         }
     }
@@ -261,7 +301,7 @@ pub async fn preview_folder_names(
     parent: String,
 ) -> DbResult<NameMatchReport> {
     use tauri::Manager;
-    let folders = tokio::time::timeout(
+    let scan = tokio::time::timeout(
         std::time::Duration::from_secs(15),
         tauri::async_runtime::spawn_blocking(move || child_folders(&parent)),
     )
@@ -270,12 +310,14 @@ pub async fn preview_folder_names(
         "The drive is taking too long to respond. Reconnect it and try again.".to_string()
     })?
     .map_err(|_| "Reading the folder was interrupted.".to_string())??;
-    tauri::async_runtime::spawn_blocking(move || {
+    let mut report = tauri::async_runtime::spawn_blocking(move || {
         app.state::<AppState>()
-            .with_db(|db| match_by_name(db, folders))
+            .with_db(|db| match_by_name(db, scan.folders))
     })
     .await
-    .map_err(|_| "Matching folder names was interrupted.".to_string())?
+    .map_err(|_| "Matching folder names was interrupted.".to_string())??;
+    report.unreadable = scan.unreadable;
+    Ok(report)
 }
 
 #[cfg(test)]
@@ -371,9 +413,10 @@ mod tests {
         add("twin", None);
         add("Notes", None);
         add("Nobody", None);
-        let folders = child_folders(parent.to_str().unwrap()).unwrap();
-        assert_eq!(folders.len(), 6);
-        let report = match_by_name(&db, folders).unwrap();
+        let scan = child_folders(parent.to_str().unwrap()).unwrap();
+        assert_eq!(scan.folders.len(), 6);
+        assert!(scan.unreadable.is_empty());
+        let report = match_by_name(&db, scan.folders).unwrap();
         let names: Vec<_> = report.changes.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(names, ["Anna Smith", "BEN"]);
         assert_eq!(report.changes[0].previous, None);
@@ -399,9 +442,23 @@ mod tests {
         };
         let mut stale = report.changes.clone();
         stale[1].previous = None;
-        assert!(crate::history::scope(&mut db, "Link", |db| repair(db, stale)).is_err());
+        let error =
+            crate::history::scope(&mut db, "Link", |db| link_by_name(db, stale)).unwrap_err();
+        assert!(error.contains("Choose the parent folder again"), "{error}");
         assert_eq!(link(&db, &anna), None);
-        crate::history::scope(&mut db, "Link", |db| repair(db, report.changes.clone())).unwrap();
+        // The drive-repair action never links a portrait that has no folder.
+        let error =
+            crate::history::scope(&mut db, "Repair", |db| repair(db, report.changes.clone()))
+                .unwrap_err();
+        assert_eq!(error, INVALID_SELECTION);
+        let mut board = report.changes.clone();
+        board[0].kind = LinkKind::Board;
+        assert_eq!(link_by_name(&mut db, board).unwrap_err(), INVALID_SELECTION);
+        assert_eq!(link(&db, &anna), None);
+        crate::history::scope(&mut db, "Link", |db| {
+            link_by_name(db, report.changes.clone())
+        })
+        .unwrap();
         assert_eq!(
             link(&db, &anna).as_deref(),
             Some(report.changes[0].path.as_str())
@@ -419,5 +476,87 @@ mod tests {
         );
         assert!(child_folders("relative").is_err());
         assert!(child_folders(dir.path().join("absent").to_str().unwrap()).is_err());
+    }
+
+    fn folder(parent: &Path, name: &str) -> ChildFolder {
+        ChildFolder {
+            name: name.into(),
+            path: parent.join(name).to_string_lossy().into_owned(),
+        }
+    }
+
+    #[test]
+    fn name_matching_edge_cases() {
+        let dir = tempfile::tempdir().unwrap();
+        let parent = dir.path().join("People");
+        let mut db = Repository::open(&dir.path().join("db")).unwrap();
+        let mut add = |name: &str, folder: Option<String>| {
+            db.save(crate::models::PortraitInput {
+                id: None,
+                tag_ids: None,
+                section_id: "blush".into(),
+                display_name: name.into(),
+                linked_folder_path: folder,
+                notes: String::new(),
+            })
+            .unwrap()
+        };
+        // Already linked to one of two folders whose names differ only by case.
+        add(
+            "Dana",
+            Some(parent.join("Dana").to_string_lossy().into_owned()),
+        );
+        // Linked with forward slashes and a trailing separator.
+        add(
+            "Eve",
+            Some(format!(
+                "{}/",
+                parent.join("Eve").to_string_lossy().replace('\\', "/")
+            )),
+        );
+        add("Fay", None);
+
+        let empty = match_by_name(&db, Vec::new()).unwrap();
+        assert!(empty.changes.is_empty());
+        assert_eq!(empty.already, 0);
+        assert_eq!(empty.unmatched, ["Dana", "Eve", "Fay"]);
+        assert!(empty.unused.is_empty() && empty.ambiguous.is_empty());
+
+        let report = match_by_name(
+            &db,
+            vec![
+                folder(&parent, "Dana"),
+                folder(&parent, "DANA"),
+                folder(&parent, "Eve"),
+                folder(&parent, "   "),
+            ],
+        )
+        .unwrap();
+        assert!(report.changes.is_empty());
+        assert_eq!(report.ambiguous, ["Dana"]);
+        assert_eq!(report.already, 1);
+        assert_eq!(report.unmatched, ["Fay"]);
+        // A blank folder name never matches and is not listed.
+        assert!(report.unused.is_empty());
+
+        assert!(child_folders("").is_err());
+        assert!(child_folders("   ").is_err());
+        assert_eq!(name_key("  Mary\tAnn   LEE "), "mary ann lee");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn folders_with_names_that_are_not_valid_unicode_are_skipped_and_listed() {
+        use std::os::windows::ffi::OsStringExt;
+        let dir = tempfile::tempdir().unwrap();
+        // An unpaired UTF-16 surrogate followed by "x": allowed by NTFS, not by Unicode.
+        let odd = std::ffi::OsString::from_wide(&[0xD800, u16::from(b'x')]);
+        std::fs::create_dir(dir.path().join(&odd)).unwrap();
+        std::fs::create_dir(dir.path().join("Gil")).unwrap();
+        let scan = child_folders(dir.path().to_str().unwrap()).unwrap();
+        let names: Vec<_> = scan.folders.iter().map(|f| f.name.as_str()).collect();
+        assert_eq!(names, ["Gil"]);
+        assert_eq!(scan.unreadable, ["\u{FFFD}x"]);
+        assert!(dir.path().join(&odd).is_dir());
     }
 }

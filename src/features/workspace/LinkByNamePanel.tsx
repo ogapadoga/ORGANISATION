@@ -8,6 +8,14 @@ import type { LinkChange, NameMatchReport } from "./types";
 
 const LIST_LIMIT = 200;
 
+/** "1 portrait" / "2 portraits". */
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+/** Portraits that have no folder yet; these are ticked by default. */
+const unlinkedIds = (changes: LinkChange[]) =>
+  new Set(changes.filter((c) => !c.previous).map((c) => c.id));
+
 function NameList({ title, names }: { title: string; names: string[] }) {
   if (!names.length) return null;
   const more = names.length - LIST_LIMIT;
@@ -25,7 +33,14 @@ function NameList({ title, names }: { title: string; names: string[] }) {
 }
 
 /** Links each portrait to the subfolder of a chosen parent folder with the same name. */
-export function LinkByNamePanel({ busy }: { busy: boolean }) {
+export function LinkByNamePanel({
+  busy,
+  onLinked,
+}: {
+  busy: boolean;
+  /** Called after links are saved, so checked folder statuses can be cleared. */
+  onLinked: () => void;
+}) {
   const ws = useContext(WorkspaceContext)!;
   const [parent, setParent] = useState(""),
     [report, setReport] = useState<NameMatchReport | null>(null),
@@ -50,9 +65,7 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
       const found = await workspaceApi.folderNames(path);
       setReport(found);
       setPage(0);
-      setChosen(
-        new Set(found.changes.filter((c) => !c.previous).map((c) => c.id)),
-      );
+      setChosen(unlinkedIds(found.changes));
     } catch (e) {
       setError(userMessage(e));
     } finally {
@@ -60,11 +73,11 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
     }
   }
 
-  const toggle = (c: LinkChange, on: boolean) =>
+  const toggle = (id: string, on: boolean) =>
     setChosen((v) => {
       const next = new Set(v);
-      if (on) next.add(c.id);
-      else next.delete(c.id);
+      if (on) next.add(id);
+      else next.delete(id);
       return next;
     });
   const changes = report?.changes ?? [];
@@ -88,13 +101,17 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
       {report && (
         <>
           <p role="status">
-            {changes.length} portraits can be linked
+            {count(changes.length, "portrait", "portraits")} can be linked
             {relinks
-              ? ` (${relinks} already have a different folder)`
-              : ""} · {report.already} already linked to their folder ·{" "}
+              ? ` (${relinks} ${relinks === 1 ? "already has" : "already have"} a different folder)`
+              : ""}{" "}
+            · {report.already} already linked to their folder ·{" "}
             {report.unmatched.length} without a matching folder
             {report.ambiguous.length
               ? ` · ${report.ambiguous.length} skipped because the name is not unique`
+              : ""}
+            {report.unreadable.length
+              ? ` · ${count(report.unreadable.length, "folder", "folders")} skipped because of unsupported characters in the name`
               : ""}
           </p>
           {relinks > 0 && (
@@ -111,15 +128,7 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
                 >
                   Select all
                 </button>
-                <button
-                  onClick={() =>
-                    setChosen(
-                      new Set(
-                        changes.filter((c) => !c.previous).map((c) => c.id),
-                      ),
-                    )
-                  }
-                >
+                <button onClick={() => setChosen(unlinkedIds(changes))}>
                   Only portraits without a folder
                 </button>
                 <button onClick={() => setChosen(new Set())}>
@@ -144,7 +153,7 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
                             type="checkbox"
                             aria-label={`Link ${c.name}`}
                             checked={chosen.has(c.id)}
-                            onChange={(e) => toggle(c, e.target.checked)}
+                            onChange={(e) => toggle(c.id, e.target.checked)}
                           />
                         </td>
                         <td>{c.name}</td>
@@ -161,7 +170,7 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
                 disabled={!chosen.size || ws.busy || busy}
                 onClick={() => setReview(true)}
               >
-                Link {chosen.size} selected folders
+                Link {count(chosen.size, "selected folder", "selected folders")}
               </button>
             </>
           )}
@@ -176,6 +185,10 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
           <NameList
             title="Folders without a matching portrait"
             names={report.unused}
+          />
+          <NameList
+            title="Skipped: the folder name has characters Windows cannot pass on safely. Rename the folder and choose the parent again"
+            names={report.unreadable}
           />
         </>
       )}
@@ -192,15 +205,18 @@ export function LinkByNamePanel({ busy }: { busy: boolean }) {
                 changes: changes.filter((c) => chosen.has(c.id)),
               })
               .then((ok) => {
-                if (ok) setReport(null);
+                if (ok) {
+                  setReport(null);
+                  onLinked();
+                }
                 return ok;
               })
           }
         >
           <p>
-            {chosen.size} portraits will be linked to the folders in your
-            preview. No folders or files will be moved or modified. Undo
-            restores all previous links together.
+            {count(chosen.size, "portrait", "portraits")} will be linked to the
+            folders in your preview. No folders or files will be moved or
+            modified. Undo restores all previous links together.
           </p>
         </ConfirmAction>
       )}

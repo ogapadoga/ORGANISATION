@@ -139,14 +139,8 @@ pub fn execute(db: &mut Repository, action: ToolsAction) -> DbResult<String> {
             Ok("Folder links repaired. Ctrl+Z undoes the entire repair.".into())
         }
         ToolsAction::LinkByName { changes } => {
-            if changes
-                .iter()
-                .any(|c| c.kind != crate::link_health::LinkKind::Portrait)
-            {
-                return Err("Review a valid selection of proposed folder links.".into());
-            }
             let count = changes.len();
-            crate::link_health::repair(db, changes)?;
+            crate::link_health::link_by_name(db, changes)?;
             Ok(format!(
                 "{count} {} linked by name. Ctrl+Z undoes them all.",
                 if count == 1 { "folder" } else { "folders" }

@@ -192,7 +192,7 @@ export function FolderHealthPanel({
         </table>
       </div>
       <Pages total={shown.length} page={current} onPage={setPage} />
-      <LinkByNamePanel busy={checking} />
+      <LinkByNamePanel busy={checking} onLinked={() => setStatuses({})} />
       <h3>Repair a moved parent folder or drive</h3>
       <p>
         Enter the old root and choose its replacement. Preview and select the
